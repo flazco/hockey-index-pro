@@ -7,3 +7,5 @@ node_modules/
 .DS_Store
 data_lake/tmp/
 renderer/out/
+data_lake/**/*.parquet
+*.parquet
