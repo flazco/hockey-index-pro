@@ -9,3 +9,4 @@ data_lake/tmp/
 renderer/out/
 data_lake/**/*.parquet
 *.parquet
+data_lake/**/*.json
