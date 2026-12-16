@@ -1,0 +1,519 @@
+@import url("https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap");
+
+/* ==========================================================================
+   HOCKEY INDEX PRO V2.2 — EDITORIAL REFERENCE SYSTEM (LEXEND / WCAG)
+   ========================================================================== */
+.tv2-shell {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.tv2-card {
+  --tv2-canvas: #eef2f6;
+  --tv2-module: #ffffff;
+  --tv2-rail: #f8fafc;
+  --tv2-border: rgba(15, 23, 42, 0.085);
+  --tv2-axis: #cbd5e1;
+  --tv2-ink: #0f172a;
+  --tv2-ink-2: #334155;
+  --tv2-ink-3: #64748b;
+
+  font-family: "Lexend", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-variant-numeric: tabular-nums lining-nums;
+  background: linear-gradient(180deg, #f3f6fa 0%, #e8eef5 100%);
+  color: var(--tv2-ink);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+.tv2-card *,
+.tv2-card *::before,
+.tv2-card *::after {
+  box-sizing: border-box;
+}
+
+.tv2-card.ratio-4x5 {
+  width: 1080px;
+  height: 1350px;
+  padding: 34px 38px;
+}
+
+.tv2-card.ratio-4x3 {
+  width: 1440px;
+  height: 1080px;
+  padding: 26px 34px;
+}
+
+.tv2-inner {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 14px;
+}
+
+/* ==================== EN-TETE EDITORIAL HERO (EPURE, ZERO PILULE NAV) ==================== */
+.tv2-header {
+  position: relative;
+  height: 146px;
+  flex-shrink: 0;
+  background:
+    radial-gradient(circle at 84% 18%, rgba(255, 255, 255, 0.14) 0%, transparent 46%),
+    linear-gradient(115deg, rgba(0, 0, 0, 0.2) 0%, transparent 48%, rgba(255, 255, 255, 0.06) 100%),
+    var(--h-bg, #111111);
+  color: var(--h-text, #ffffff);
+  border-radius: 16px;
+  padding: 16px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  overflow: hidden;
+  box-shadow: 0 12px 28px -14px rgba(15, 23, 42, 0.45);
+}
+
+.tv2-header::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--h-accent, #1d4ed8) 0%, var(--h-accent, #1d4ed8) 65%, rgba(255, 255, 255, 0.25) 100%);
+}
+
+.ratio-4x3 .tv2-header {
+  height: 132px;
+  padding: 14px 24px;
+}
+
+.tv2-watermark {
+  position: absolute;
+  right: 175px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-4deg);
+  height: 215px;
+  opacity: 0.11;
+  pointer-events: none;
+}
+
+.tv2-header-left {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.tv2-avatar {
+  width: 102px;
+  height: 102px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 255, 255, 0.22), rgba(0, 0, 0, 0.24));
+  border: 2.5px solid var(--h-accent, #ffffff);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.12), 0 8px 18px rgba(0, 0, 0, 0.28);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.ratio-4x3 .tv2-avatar {
+  width: 92px;
+  height: 92px;
+}
+
+.tv2-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+
+.tv2-ident {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tv2-name-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+.tv2-jersey {
+  font-size: 21px;
+  font-weight: 800;
+  color: var(--h-accent, #ffffff);
+  letter-spacing: -0.03em;
+}
+
+.tv2-name {
+  margin: 0;
+  font-size: 33px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.04;
+  color: var(--h-text, #ffffff);
+  white-space: nowrap;
+}
+
+.ratio-4x3 .tv2-name {
+  font-size: 35px;
+}
+
+.tv2-bio-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  font-size: 11.8px;
+  font-weight: 500;
+  color: var(--h-muted, #cbd5e1);
+}
+
+.tv2-bio-sep {
+  opacity: 0.35;
+}
+
+.tv2-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tv2-chip {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: var(--h-text, #ffffff);
+  text-transform: uppercase;
+}
+
+.tv2-chip.accent {
+  background: var(--h-accent, #1d4ed8);
+  border-color: transparent;
+  color: var(--h-accent-ink, #ffffff);
+}
+
+.tv2-chip.warn {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #dc2626;
+}
+
+/* Bloc droit de l'en-tete : centre verticalement sur le medaillon OVR */
+.tv2-header-right {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.tv2-season-kicker {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: var(--h-muted, #cbd5e1);
+  opacity: 0.85;
+  text-transform: uppercase;
+}
+
+.tv2-header-ovr {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 11px 18px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.36), rgba(0, 0, 0, 0.18));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-left: 4px solid var(--h-accent, #ffffff);
+}
+
+.tv2-header-ovr-num {
+  font-size: 44px;
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  color: var(--h-text, #ffffff);
+}
+
+.tv2-header-ovr-meta {
+  display: flex;
+  flex-direction: column;
+  font-size: 9.8px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.4;
+  color: var(--h-muted, #cbd5e1);
+  text-align: right;
+}
+
+/* ==================== CORPS & MODULES ELEVES ==================== */
+.tv2-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.tv2-mod {
+  background: var(--tv2-module);
+  border: 1px solid var(--tv2-border);
+  border-radius: 14px;
+  padding: 15px 18px;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  box-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.04),
+    0 8px 22px -12px rgba(15, 23, 42, 0.1);
+}
+
+.tv2-mod-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 9px;
+  margin-bottom: 11px;
+  border-bottom: 1px solid #edf2f7;
+}
+
+.tv2-mod-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--tv2-ink);
+  text-transform: uppercase;
+}
+
+.tv2-mod-title::before {
+  content: "";
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: #1d4ed8;
+  flex-shrink: 0;
+}
+
+.tv2-mod-sub {
+  font-size: 9.8px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--tv2-ink-3);
+  text-transform: uppercase;
+}
+
+/* Grilles */
+.tv2-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  min-height: 0;
+}
+
+.tv2-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  min-height: 0;
+}
+
+.tv2-grid-4 {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tv2-grid-6 {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tv2-cell {
+  background: #f8fafc;
+  border: 1px solid #e8eef5;
+  border-radius: 10px;
+  padding: 8px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tv2-cell-lbl {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--tv2-ink-3);
+  text-transform: uppercase;
+}
+
+.tv2-cell-val {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--tv2-ink);
+  line-height: 1.15;
+}
+
+/* Pastille semantique moderne */
+.tv2-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.tv2-pill.lg {
+  min-width: 44px;
+  height: 26px;
+  font-size: 13px;
+  border-radius: 7px;
+}
+
+/* Barres de progression en pilules */
+.tv2-bar-track {
+  position: relative;
+  height: 10px;
+  border-radius: 999px;
+  background: #edf2f7;
+  overflow: hidden;
+}
+
+.tv2-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.tv2-bar-mid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1.5px;
+  background: rgba(100, 116, 139, 0.45);
+  z-index: 2;
+}
+
+/* Bandeau Zone Time (inspire NHL EDGE) */
+.tv2-zone-rink {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px;
+  border-radius: 12px;
+  background:
+    linear-gradient(90deg, transparent 32.8%, rgba(37, 99, 235, 0.25) 32.8%, rgba(37, 99, 235, 0.25) 33.8%, transparent 33.8%, transparent 49.6%, rgba(220, 38, 38, 0.22) 49.6%, rgba(220, 38, 38, 0.22) 50.4%, transparent 50.4%, transparent 66.2%, rgba(37, 99, 235, 0.25) 66.2%, rgba(37, 99, 235, 0.25) 67.2%, transparent 67.2%),
+    #f8fafc;
+  border: 1px solid #e2e8f0;
+}
+
+.tv2-zone-card {
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid #e2e8f0;
+  border-radius: 9px;
+  padding: 7px 8px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+}
+
+/* Tableaux Slide 03 Full Log */
+.tv2-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.tv2-table th {
+  font-size: 9.2px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--tv2-ink-3);
+  text-transform: uppercase;
+  padding: 5px 7px;
+  border-bottom: 1px solid #e2e8f0;
+  text-align: right;
+}
+
+.tv2-table th.left,
+.tv2-table td.left {
+  text-align: left;
+}
+
+.tv2-table td {
+  padding: 6px 7px;
+  border-bottom: 1px solid #f1f5f9;
+  text-align: right;
+  font-weight: 600;
+  color: var(--tv2-ink);
+}
+
+.tv2-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+/* Pied de page minimaliste */
+.tv2-footer {
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.2px;
+  font-weight: 600;
+  color: var(--tv2-ink-3);
+}
+
+.tv2-footer-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--tv2-ink);
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.tv2-footer-badge {
+  font-size: 8.8px;
+  font-weight: 800;
+  padding: 2.5px 7px;
+  border-radius: 5px;
+  background: #0f172a;
+  color: #ffffff;
+  letter-spacing: 0.06em;
+}

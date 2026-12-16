@@ -8,11 +8,11 @@ import { SlateLedgerModule } from "./modules/SlateLedgerModule";
 import { WarModule } from "./modules/WarModule";
 import type {
   ManifestArtifact,
+  PlayerCardsArtifact,
   PlayoffArtifact,
   RecentGamesArtifact,
   SlateArtifact,
   SpatialArtifact,
-  WarBoardArtifact,
 } from "./types/artifacts";
 
 type TabId = "playoffs" | "slate" | "heatmaps" | "war" | "postgame";
@@ -30,7 +30,7 @@ export function App() {
   const [playoffs, setPlayoffs] = useState<PlayoffArtifact | null>(null);
   const [slate, setSlate] = useState<SlateArtifact | null>(null);
   const [spatial, setSpatial] = useState<SpatialArtifact | null>(null);
-  const [warBoard, setWarBoard] = useState<WarBoardArtifact | null>(null);
+  const [playerCards, setPlayerCards] = useState<PlayerCardsArtifact | null>(null);
   const [recentGames, setRecentGames] = useState<RecentGamesArtifact | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,21 +40,21 @@ export function App() {
       loadJson<PlayoffArtifact>("/data/playoffs.json"),
       loadJson<SlateArtifact>("/data/slate.json"),
       loadJson<SpatialArtifact>("/data/spatial_profiles.json"),
-      loadJson<WarBoardArtifact>("/data/war_board.json"),
+      loadJson<PlayerCardsArtifact>("/data/player_cards.json"),
       loadJson<RecentGamesArtifact>("/data/recent_games.json"),
     ])
-      .then(([m, p, s, sp, w, rg]) => {
+      .then(([m, p, s, sp, pc, rg]) => {
         setManifest(m);
         setPlayoffs(p);
         setSlate(s);
         setSpatial(sp);
-        setWarBoard(w);
+        setPlayerCards(pc);
         setRecentGames(rg);
       })
       .catch((err) => setError(String(err)));
   }, []);
 
-  const ready = Boolean(manifest && playoffs && slate && spatial && warBoard && recentGames);
+  const ready = Boolean(manifest && playoffs && slate && spatial && playerCards && recentGames);
 
   return (
     <div className="studio-shell">
@@ -113,7 +113,7 @@ export function App() {
         ) : tab === "heatmaps" ? (
           <HeatmapsModule data={spatial!} format={format} />
         ) : tab === "war" ? (
-          <WarModule data={warBoard!} format={format} />
+          <WarModule data={playerCards!} format={format} />
         ) : (
           <PostGameModule data={recentGames!} format={format} />
         )}

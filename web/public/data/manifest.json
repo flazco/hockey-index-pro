@@ -2,7 +2,7 @@
   "version": "1.0.0-pro",
   "season": "20262027",
   "season_label": "2026\u201327",
-  "updated_utc": "2026-12-13T11:05:55Z",
+  "updated_utc": "2026-12-14T14:00:32Z",
   "calibration": {
     "updated_utc": "2026-12-13T11:05:51Z",
     "graded_games": 378,
@@ -18,7 +18,8 @@
     "slate.json": 4931,
     "calibration.json": 230,
     "spatial_profiles.json": 390860,
-    "war_board.json": 402518,
+    "war_board.json": 405173,
+    "player_cards.json": 8533716,
     "recent_games.json": 257904
   }
 }

@@ -10,3 +10,8 @@ renderer/out/
 data_lake/**/*.parquet
 *.parquet
 data_lake/**/*.json
+
+# Secrets & exports locaux
+.env
+renderer/out/
+

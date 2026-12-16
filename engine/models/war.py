@@ -13,25 +13,31 @@ import polars as pl
 from engine.config import DATA_LAKE_DIR, GAMES_PER_SEASON, SALARY_CAP_MILLIONS, SEASON_ID
 from engine.schemas import PlayerValuation, WarBreakdown
 
-# Constantes de conversion NHL (standard recherche : ~6.0 buts au-dessus du remplacement = 1 WAR)
+# Conversion NHL : ~6.0 buts au-dessus du remplacement = 1 WAR
 GOALS_PER_WIN = 6.0
 MIN_SALARY_M = 0.85
-DOLLARS_PER_WAR_M = round(2.55 * (SALARY_CAP_MILLIONS / 104.0), 3)
+DOLLARS_PER_WAR_M = round(2.40 * (SALARY_CAP_MILLIONS / 104.0), 3)
 
-# Niveau de remplacement 5v5 (en xG/60 par rapport à la moyenne NHL = 0.0)
-REPL_5V5_OFF = {"F": -0.18, "D": -0.13}
-REPL_5V5_DEF = {"F": -0.08, "D": -0.14}
+# Dé-compression variance Ridge (demi-saison avec pénalité alpha*) + niveaux de remplacement 5v5
+RAPM_DESHRINK = 1.24
+REPL_5V5_OFF = {"F": -0.25, "D": -0.17}
+REPL_5V5_DEF = {"F": -0.12, "D": -0.18}
 
-# Priors Empirical Bayes (lissage des petits échantillons)
-FINISHING_PRIOR_XG = 45.0
+# Priors Empirical Bayes
+FINISHING_PRIOR_XG = 40.0
 PP_PRIOR_HRS = 2.0
 PK_PRIOR_HRS = 2.0
-PP_SKATER_SHARE = 0.30
-PK_SKATER_SHARE = 0.35
-ST_REPL_CREDIT_60 = 0.15  # Léger crédit de remplacement pour les minutes d'unités spéciales
+PP_SKATER_SHARE = 0.42
+PK_SKATER_SHARE = 0.38
+ST_REPL_CREDIT_60 = 0.18
+
+# Crédit de création individuelle (passes / playmaking au-dessus du remplacement)
+PLAYMAKING_PRIOR_GP = 20.0
+PLAYMAKING_REPL_APG = {"F": 0.18, "D": 0.14}
+PLAYMAKING_GOAL_WEIGHT = 0.24
 
 GOALIE_PRIOR_XG = 95.0
-GOALIE_REPL_RATE = 0.025  # Un gardien de remplacement concède ~4.5% de buts en plus que l'attendu
+GOALIE_REPL_RATE = 0.032
 
 VALID_POS = {"C", "LW", "RW", "D", "G"}
 
@@ -47,48 +53,57 @@ def _percentiles_against_pool(values: np.ndarray, qualified_mask: np.ndarray) ->
     return np.clip(pct, 1, 99)
 
 
+def _fair_market_value(war_84: float, is_goalie: bool) -> float:
+    """Courbe de valeur marchande ($104M cap) avec prime de rareté sur les vrais profils élite."""
+    if war_84 <= 0.0:
+        return MIN_SALARY_M
+    d_per_war = DOLLARS_PER_WAR_M * (0.72 if is_goalie else 1.0)
+    base_val = MIN_SALARY_M + war_84 * d_per_war
+    star_premium = (0.07 if is_goalie else 0.08) * (max(0.0, war_84 - 3.2) ** 2)
+    return round(min(18.5, max(MIN_SALARY_M, base_val + star_premium)), 2)
+
+
 def _skater_archetype(pos: str, evo: float, evd: float, pp: float, pk: float, fin: float, war: float) -> str:
     if pos == "G":
-        if war >= 2.5:
-            return "Elite Franchise Starter"
-        if war >= 1.2:
-            return "Quality Starter"
-        if war >= 0.3:
+        if war >= 3.2:
+            return "Vezina Franchise Starter"
+        if war >= 1.8:
+            return "Quality NHL Starter"
+        if war >= 0.7:
             return "Tandem / 1B Goalie"
         return "Replacement / Backup"
 
     if pos == "D":
-        if evo >= 0.8 and evd >= 0.7:
-            return "Norris Two-Way #1D"
-        if evo >= 0.8 or pp >= 0.4:
+        if war >= 3.6 and evo >= 1.5 and evd >= 0.9:
+            return "Norris Franchise #1D"
+        if evo >= 1.4 or pp >= 0.5:
             return "Offensive Quarterback D"
-        if evd >= 0.7 or pk >= 0.25:
-            return "Shutdown Defenseman"
-        if war >= 0.8:
+        if evd >= 1.1 or pk >= 0.35:
+            return "Shutdown Top-Pair D"
+        if war >= 1.6:
             return "Top-4 Two-Way D"
         return "Depth / 3rd-Pair D"
 
-    # Attaquants (C / LW / RW)
-    if evo >= 1.0 and evd >= 0.5:
-        return "Two-Way Superstar"
-    if fin >= 0.6 and evo >= 0.6:
+    if war >= 4.2 and evo >= 2.0:
+        return "Franchise MVP Center" if pos == "C" else "Franchise Superstar Winger"
+    if evo >= 1.6 and evd >= 0.7:
+        return "Two-Way 1st-Line Star"
+    if fin >= 0.55 and evo >= 1.1:
         return "Elite Sniper / Finisher"
-    if evo >= 0.9 or pp >= 0.45:
+    if evo >= 1.3 or pp >= 0.55:
         return "Playdriving Top-6 F"
-    if evd >= 0.6 or pk >= 0.25:
+    if evd >= 0.85 or pk >= 0.35:
         return "Selke / Shutdown Forward"
-    if war >= 1.0:
+    if war >= 1.8:
         return "Impact Top-6 Forward"
-    if war >= 0.3:
+    if war >= 0.7:
         return "Middle-6 Contributor"
     return "Depth / Replacement F"
 
 
-def _compute_special_teams(stints_xg_df: pl.DataFrame) -> tuple[dict[int, float], dict[int, float], dict[int, float], dict[int, float]]:
-    """
-    Extrait les minutes et xG en Supériorité (PP) et Infériorité (PK) pour chaque patineur
-    à partir de stints_xg.parquet (hors filet désert).
-    """
+def _compute_special_teams(
+    stints_xg_df: pl.DataFrame,
+) -> tuple[dict[int, float], dict[int, float], dict[int, float], dict[int, float]]:
     pp_sec: dict[int, float] = defaultdict(float)
     pp_xg: dict[int, float] = defaultdict(float)
     pk_sec: dict[int, float] = defaultdict(float)
@@ -147,7 +162,6 @@ def _compute_special_teams(stints_xg_df: pl.DataFrame) -> tuple[dict[int, float]
         hrs = sec / 3600.0
         if hrs <= 0:
             continue
-        # En PK, concéder MOINS que la moyenne PP de la ligue est positif
         raw_diff = lg_pp_rate - (pk_xga[pid] / hrs)
         shrunk_diff = raw_diff * (hrs / (hrs + PK_PRIOR_HRS))
         pk_gar_std[pid] = (shrunk_diff * PK_SKATER_SHARE + ST_REPL_CREDIT_60) * hrs
@@ -166,18 +180,15 @@ def build_war_valuations(
     penalties_df: pl.DataFrame | None = None,
 ) -> tuple[list[PlayerValuation], dict[str, Any]]:
     """
-    Calcule le WAR/84 décomposé (EVO, EVD, Finishing, PP, PK, Penalties, GSAx),
-    OVR (±CI) et la valeur marchande ($104M cap) pour tous les patineurs et gardiens,
-    validés par le contrat Pydantic PlayerValuation.
+    Calcule le WAR/84 décomposé (EVO incluant playmaking individuel, EVD, Finishing,
+    PP, PK, Penalties, GSAx), OVR (±CI) et valeur marchande ($104M cap).
     """
-    # Matchs joués par équipe (pour projeter proprement au rythme de 84 matchs)
     team_gp: dict[str, int] = defaultdict(int)
     for r in games_df.select(["home_team", "away_team"]).iter_rows():
         team_gp[str(r[0])] += 1
         team_gp[str(r[1])] += 1
     avg_team_gp = float(np.mean(list(team_gp.values()))) if team_gp else 1.0
 
-    # Registre maître des joueurs depuis rosters.parquet (dernier match joué)
     meta_df = (
         rosters_df.sort("game_id")
         .group_by("player_id")
@@ -191,12 +202,14 @@ def build_war_valuations(
     )
     meta_map = {int(r["player_id"]): r for r in meta_df.iter_rows(named=True)}
 
-    # Tables optionnelles (Âge, Cap Hit, Pénalités NST)
     age_map: dict[int, int] = {}
-    if bio_df is not None and bio_df.height > 0 and "age" in bio_df.columns:
-        for r in bio_df.select(["player_id", "age"]).iter_rows():
-            if r[1] is not None:
-                age_map[int(r[0])] = max(17, min(48, int(r[1])))
+    box_map: dict[int, dict[str, Any]] = {}
+    if bio_df is not None and bio_df.height > 0:
+        for r in bio_df.iter_rows(named=True):
+            pid = int(r["player_id"])
+            if r.get("age") is not None:
+                age_map[pid] = max(17, min(48, int(r["age"])))
+            box_map[pid] = r
 
     cap_map: dict[int, float] = {}
     if cap_df is not None and cap_df.height > 0 and "cap_hit_m" in cap_df.columns:
@@ -210,7 +223,7 @@ def build_war_valuations(
             if r[1] is not None:
                 pen_gar_map[int(r[0])] = float(r[1])
 
-    # 1. Finition individuelle (tirs non bloqués hors filet désert)
+    # 1. Finition individuelle (hors filet désert)
     non_en = shots_xg_df.filter(~pl.col("is_empty_net"))
     shooter_agg = (
         non_en.filter(pl.col("shooter_id").is_not_null())
@@ -240,13 +253,12 @@ def build_war_valuations(
     )
     goalie_stats = {int(r["goalie_id"]): r for r in goalie_agg.iter_rows(named=True)}
 
-    # 3. Unités spéciales (PP / PK)
+    # 3. Unités spéciales
     pp_gar_std, pk_gar_std, _pp_sec, _pk_sec = _compute_special_teams(stints_xg_df)
 
-    # 4. Indexation du RAPM 5v5
+    # 4. RAPM 5v5
     rapm_map = {int(r["player_id"]): r for r in rapm_df.iter_rows(named=True)}
 
-    # Assemblage de tous les joueurs actifs (patineurs RAPM + gardiens ayant affronté au moins 1 tir)
     candidate_ids = sorted(set(rapm_map.keys()) | set(goalie_stats.keys()))
     raw_records: list[dict[str, Any]] = []
 
@@ -254,6 +266,7 @@ def build_war_valuations(
         m = meta_map.get(pid)
         r_row = rapm_map.get(pid)
         g_row = goalie_stats.get(pid)
+        bx = box_map.get(pid)
 
         is_goalie = bool(m["is_goalie"]) if m else (r_row is None and g_row is not None)
         pos_raw = str((m["pos"] if m else (r_row["pos"] if r_row else "G")) or "C").upper()
@@ -291,8 +304,18 @@ def build_war_valuations(
             rapm_net = float(r_row["xg_net_60"])
             se_net = float(r_row["xg_se_net"])
 
-            evo_war = round(((rapm_off - REPL_5V5_OFF[pos_grp]) * toi_hrs_84) / GOALS_PER_WIN, 2)
-            evd_war = round(((rapm_def - REPL_5V5_DEF[pos_grp]) * toi_hrs_84) / GOALS_PER_WIN, 2)
+            # Impact 5v5 dé-compressé + création individuelle (playmaking / passes officielles)
+            evo_rapm_war = ((rapm_off * RAPM_DESHRINK - REPL_5V5_OFF[pos_grp]) * toi_hrs_84) / GOALS_PER_WIN
+            playmaking_war = 0.0
+            if bx and int(bx.get("gp") or 0) > 0:
+                p_gp = float(bx["gp"])
+                assists = float(bx.get("assists") or 0)
+                apg_diff = (assists / p_gp) - PLAYMAKING_REPL_APG[pos_grp]
+                shrunk_apg = apg_diff * (p_gp / (p_gp + PLAYMAKING_PRIOR_GP))
+                playmaking_war = (shrunk_apg * GAMES_PER_SEASON * PLAYMAKING_GOAL_WEIGHT) / GOALS_PER_WIN
+
+            evo_war = round(evo_rapm_war + playmaking_war, 2)
+            evd_war = round(((rapm_def * RAPM_DESHRINK - REPL_5V5_DEF[pos_grp]) * toi_hrs_84) / GOALS_PER_WIN, 2)
             fin_war = round((fin_gar_std.get(pid, 0.0) * scale_84) / GOALS_PER_WIN, 2)
             pp_war = round((pp_gar_std.get(pid, 0.0) * scale_84) / GOALS_PER_WIN, 2)
             pk_war = round((pk_gar_std.get(pid, 0.0) * scale_84) / GOALS_PER_WIN, 2)
@@ -308,12 +331,11 @@ def build_war_valuations(
                 penalties=pen_war,
                 gsax=0.0,
             )
-            ovr_ci = round(max(0.5, min(10.0, se_net * 14.0)), 1)
+            ovr_ci = round(max(0.5, min(10.0, se_net * 13.0)), 1)
             qualified = toi_5v5 >= 60.0
 
-        ovr = round(max(50.0, min(99.0, 73.0 + war_84 * 7.0)))
-        d_per_war = DOLLARS_PER_WAR_M * (0.72 if is_goalie else 1.0)
-        market_val = round(max(MIN_SALARY_M, MIN_SALARY_M + max(0.0, war_84) * d_per_war), 2)
+        ovr = round(max(50.0, min(99.0, 69.0 + war_84 * 4.5)))
+        market_val = _fair_market_value(war_84, is_goalie=is_goalie)
         cap_hit = round(cap_map.get(pid, 0.0), 2)
         surplus = round(market_val - cap_hit, 2) if cap_hit > 0.0 else 0.0
 
@@ -350,7 +372,6 @@ def build_war_valuations(
             }
         )
 
-    # Percentiles WAR/84 calculés sur le pool qualifié
     war_arr = np.array([r["war_84"] for r in raw_records], dtype=np.float64)
     qual_arr = np.array([r["_qualified"] for r in raw_records], dtype=bool)
     war_pcts = _percentiles_against_pool(war_arr, qual_arr)
@@ -379,9 +400,35 @@ def build_war_valuations(
     }
     return valuations, summary
 
+def _extract_moneypuck_penalties(season_dir) -> pl.DataFrame | None:
+    """Extrait la composante Penalties GAR (provoquées − prises, ~0.16 but/pénalité) avec shrinkage bayésien."""
+    mp_path = season_dir / "moneypuck_skaters.parquet"
+    if not mp_path.exists():
+        return None
+    df = pl.read_parquet(mp_path)
+    if "situation" in df.columns:
+        df = df.filter(pl.col("situation") == "all")
+    cols_low = {c.lower(): c for c in df.columns}
+    pid_col = cols_low.get("playerid")
+    drawn_col = cols_low.get("penaltiesdrawn") or cols_low.get("i_f_penaltiesdrawn")
+    taken_col = cols_low.get("penalties") or cols_low.get("i_f_penalties")
+    if not (pid_col and drawn_col and taken_col):
+        return None
+
+    rows = []
+    for r in df.select([pid_col, drawn_col, taken_col]).iter_rows():
+        if r[0] is None:
+            continue
+        drawn = float(r[1] or 0.0)
+        taken = float(r[2] or 0.0)
+        tot = drawn + taken
+        net = drawn - taken
+        # Shrinkage bayésien léger (prior = 14 pénalités) × valeur nette d'un PP (~0.16 but)
+        pen_gar = 0.16 * net * (tot / (tot + 14.0)) if tot > 0 else 0.0
+        rows.append({"player_id": int(r[0]), "pen_gar": round(pen_gar, 4)})
+    return pl.DataFrame(rows) if rows else None
 
 def run_war_pipeline(season: str = SEASON_ID) -> tuple[list[PlayerValuation], dict[str, Any]]:
-    """Exécute le modèle WAR/84 complet et sauvegarde war_valuations.parquet + war_board.json."""
     season_dir = DATA_LAKE_DIR / season
     rapm_df = pl.read_parquet(season_dir / "rapm_5v5.parquet")
     shots_df = pl.read_parquet(season_dir / "shots_xg.parquet")
@@ -389,9 +436,15 @@ def run_war_pipeline(season: str = SEASON_ID) -> tuple[list[PlayerValuation], di
     rosters_df = pl.read_parquet(season_dir / "rosters.parquet")
     games_df = pl.read_parquet(season_dir / "games.parquet")
 
-    bio_path = season_dir / "player_bio.parquet"
+    meta_path = season_dir / "player_meta.parquet"
     cap_path = season_dir / "cap_hits.parquet"
     pen_path = season_dir / "penalties_nst.parquet"
+
+    pen_df = (
+        pl.read_parquet(pen_path)
+        if pen_path.exists()
+        else _extract_moneypuck_penalties(season_dir)
+    )
 
     valuations, summary = build_war_valuations(
         rapm_df=rapm_df,
@@ -399,9 +452,9 @@ def run_war_pipeline(season: str = SEASON_ID) -> tuple[list[PlayerValuation], di
         stints_xg_df=stints_df,
         rosters_df=rosters_df,
         games_df=games_df,
-        bio_df=pl.read_parquet(bio_path) if bio_path.exists() else None,
+        bio_df=pl.read_parquet(meta_path) if meta_path.exists() else None,
         cap_df=pl.read_parquet(cap_path) if cap_path.exists() else None,
-        penalties_df=pl.read_parquet(pen_path) if pen_path.exists() else None,
+        penalties_df=pen_df,
     )
 
     flat_rows = []
@@ -421,27 +474,26 @@ def run_war_pipeline(season: str = SEASON_ID) -> tuple[list[PlayerValuation], di
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description="Compute decomposed WAR/84, OVR & Market Values")
+    parser = argparse.ArgumentParser(description="Compute recalibrated WAR/84, OVR & Market Values")
     parser.add_argument("--season", default=SEASON_ID, help="Saison cible (ex: 20262027)")
     args = parser.parse_args()
 
     vals, info = run_war_pipeline(season=args.season)
     print(
-        f"\n[WAR/84 V1 PRO — {args.season}] {info['total_players']} joueurs validés Pydantic "
-        f"({info['skaters']} patineurs, {info['goalies']} gardiens) | Cap=${info['salary_cap_m']}M"
+        f"\n[WAR/84 V2 PRO — {args.season}] {info['total_players']} joueurs validés Pydantic "
+        f"({info['skaters']} patineurs, {info['goalies']} gardiens) | Bio={info['has_bio_data']}"
     )
-    print("\n  Top 12 NHL WAR/84 (Patineurs) :")
-    skaters = [p for p in vals if p.pos != "G"][:12]
-    for rk, p in enumerate(skaters, start=1):
+    print("\n  Top 12 NHL WAR/84 (Patineurs recalibrés) :")
+    for rk, p in enumerate([x for x in vals if x.pos != "G"][:12], start=1):
         b = p.breakdown
         print(
-            f"   {rk:2d}. {p.name:21s} ({p.team} {p.pos:2s}) | WAR {p.war_84:+5.2f} | "
-            f"EVO {b.evo:+4.2f} EVD {b.evd:+4.2f} FIN {b.finishing:+4.2f} PP {b.pp:+4.2f} PK {b.pk:+4.2f} | "
+            f"   {rk:2d}. {p.name:21s} ({p.team} {p.pos:2s}, {p.age}y) | WAR {p.war_84:+5.2f} | "
+            f"EVO {b.evo:+4.2f} EVD {b.evd:+4.2f} FIN {b.finishing:+4.2f} PP {b.pp:+4.2f} | "
             f"OVR {p.ovr} (±{p.ovr_ci}) | Mkt ${p.market_value_m:5.2f}M"
         )
     print("\n  Top 5 Gardiens (GSAx WAR/84) :")
-    for rk, g in enumerate([p for p in vals if p.pos == "G"][:5], start=1):
+    for rk, g in enumerate([x for x in vals if x.pos == "G"][:5], start=1):
         print(
-            f"   {rk:2d}. {g.name:21s} ({g.team} G ) | WAR {g.war_84:+5.2f} | "
+            f"   {rk:2d}. {g.name:21s} ({g.team} G , {g.age}y) | WAR {g.war_84:+5.2f} | "
             f"OVR {g.ovr} (±{g.ovr_ci}) | Mkt ${g.market_value_m:5.2f}M | {g.archetype}"
         )

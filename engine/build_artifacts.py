@@ -17,6 +17,7 @@ from engine.models.rapm import run_rapm_pipeline
 from engine.models.simulator import run_simulator_pipeline
 from engine.models.war import run_war_pipeline
 from engine.models.xg import run_xg_pipeline
+from engine.models.player_cards import build_player_cards_artifact
 
 
 def build_recent_games_artifact(season: str, n_games: int = 16) -> dict[str, Any]:
@@ -111,6 +112,7 @@ def publish_public_artifacts(season: str = SEASON_ID, out_dir: Path = PUBLIC_DAT
         "calibration.json",
         "spatial_profiles.json",
         "war_board.json",
+        "player_cards.json",
     ]
     copied: dict[str, int] = {}
     for fname in required_files:
@@ -159,6 +161,7 @@ def run_all(
         run_heatmaps_pipeline(season=season)
         print("5/6 — Modèle WAR/84 & Valorisation Marchande...")
         run_war_pipeline(season=season)
+        build_player_cards_artifact(season=season)
         print("6/6 — Simulateur Monte Carlo (10 000 sims) & Ledger...")
         run_simulator_pipeline(season=season, refresh_schedule=refresh_schedule)
 
