@@ -99,7 +99,7 @@ def build_gradeboard_12d(
             items=[
                 GradeItem(key="p1_60", label="Primary Pts/60", pct=mp["p1_60"], detail=f"{ctx['p1_60']:.2f} P1/60"),
                 GradeItem(key="finishing", label="Finishing (G-ixG)", pct=mp["g_minus_ixg_60"], detail=f"{ctx['g_minus_ixg']:+.1f} G"),
-                GradeItem(key="pp_eff", label="Power Play", pct=mp["pp_eff"], detail=f"{ctx['toi_pp_min']:.0f}m" if mp["pp_eff"] is not None else "<15m"),
+                GradeItem(key="pp_eff", label="Power Play", pct=mp["pp_eff"], detail=(f"{ctx['rapm_pp_xg_60']:+.2f}/60" if (mp["pp_eff"] is not None and ctx.get("has_st_rapm_pp")) else (f"{ctx['toi_pp_min']:.0f}m" if mp["pp_eff"] is not None else "<15m"))),
             ],
         ),
         GradeDomain(
@@ -123,7 +123,7 @@ def build_gradeboard_12d(
             items=[
                 GradeItem(key="rapm_def", label="xGA/60 SAVED", pct=mp["rapm_xga_saved"], detail=f"{ctx['rapm_xga_saved_60']:+.2f}"),
                 GradeItem(key="xga_60", label="On-Ice xGA/60", pct=mp["xga_60_inv"], detail=f"{ctx['on_xga_60']:.2f}"),
-                GradeItem(key="pk_eff", label="Penalty Kill", pct=mp["pk_eff"], detail=f"{ctx['toi_pk_min']:.0f}m" if mp["pk_eff"] is not None else "<15m"),
+                GradeItem(key="pk_eff", label="Penalty Kill", pct=mp["pk_eff"], detail=(f"{ctx['rapm_pk_xga_saved_60']:+.2f}/60" if (mp["pk_eff"] is not None and ctx.get("has_st_rapm_pk")) else (f"{ctx['toi_pk_min']:.0f}m" if mp["pk_eff"] is not None else "<15m"))),
             ],
         ),
         GradeDomain(
@@ -197,7 +197,7 @@ def build_position_module(cohort: Cohort, ctx: dict[str, Any]) -> dict[str, Any]
     g = ctx["goalie"]
     return {
         "module_type": "GOALIE_PRESSURE",
-        "title": "HIGH-PRESSURE, REBOUND & FREEZE PROFILE",
+        "title": "PRESSURE, REBOUND & FREEZES",
         "ev_sv_pct": g["ev_sv_pct"],
         "pk_sv_pct": g["pk_sv_pct"],
         "close_sv_pct": g["close_sv_pct"],

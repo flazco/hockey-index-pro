@@ -212,7 +212,7 @@ export function Slide01Overview({ player, theme, ratio, salaryCapM }: Slide01Pro
   const verdictMod = (
     <div className="tv2-mod" style={{ flex: 0.85, padding: "14px 18px", justifyContent: "space-between", gap: 12 }}>
       <div className="tv2-mod-head" style={{ marginBottom: 0 }}>
-        <span className="tv2-mod-title">Verdict &amp; Dynamicss</span>
+        <span className="tv2-mod-title">Verdict &amp; Dynamics</span>
         <span className="tv2-mod-sub">{id.deployment_tag}</span>
       </div>
 

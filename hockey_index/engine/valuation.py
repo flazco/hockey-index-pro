@@ -17,7 +17,7 @@ from hockey_index.schemas.payload import (
     YearlyValuation,
 )
 
-DEFAULT_MIN_SALARY_M = 0.775
+DEFAULT_MIN_SALARY_M = 0.85
 DEFAULT_DOLLARS_PER_WAR_M = 2.05
 ELC_MAX_CAP_M = 1.05
 ELC_MAX_AGE = 24

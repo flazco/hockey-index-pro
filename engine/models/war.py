@@ -30,13 +30,14 @@ PK_PRIOR_HRS = 2.0
 PP_SKATER_SHARE = 0.42
 PK_SKATER_SHARE = 0.38
 ST_REPL_CREDIT_60 = 0.18
+ST_RAPM_SCALE = 0.80
 
 # Crédit de création individuelle (passes / playmaking au-dessus du remplacement)
 PLAYMAKING_PRIOR_GP = 20.0
 PLAYMAKING_REPL_APG = {"F": 0.18, "D": 0.14}
 PLAYMAKING_GOAL_WEIGHT = 0.24
 
-GOALIE_PRIOR_XG = 95.0
+GOALIE_PRIOR_XG = 220.0
 GOALIE_REPL_RATE = 0.032
 
 VALID_POS = {"C", "LW", "RW", "D", "G"}
@@ -178,6 +179,7 @@ def build_war_valuations(
     bio_df: pl.DataFrame | None = None,
     cap_df: pl.DataFrame | None = None,
     penalties_df: pl.DataFrame | None = None,
+    st_rapm_df: pl.DataFrame | None = None,
 ) -> tuple[list[PlayerValuation], dict[str, Any]]:
     """
     Calcule le WAR/84 décomposé (EVO incluant playmaking individuel, EVD, Finishing,
@@ -242,24 +244,58 @@ def build_war_valuations(
         fin_gar_std[pid] = raw_gax * (xg_val / (xg_val + FINISHING_PRIOR_XG)) if xg_val > 0 else 0.0
 
     # 2. Gardiens : GSAx (hors filet désert)
+    g_xg_col = "xg_flurry" if "xg_flurry" in non_en.columns else "xg_raw"
     goalie_agg = (
         non_en.filter(pl.col("goalie_id").is_not_null())
         .group_by("goalie_id")
         .agg(
             pl.col("is_goal").cast(pl.Int32).sum().alias("ga"),
-            pl.col("xg_raw").sum().alias("xga"),
+            pl.col(g_xg_col).sum().alias("xga"),
             pl.len().alias("shots_against"),
         )
     )
     goalie_stats = {int(r["goalie_id"]): r for r in goalie_agg.iter_rows(named=True)}
 
     # 3. Unités spéciales
-    pp_gar_std, pk_gar_std, _pp_sec, _pk_sec = _compute_special_teams(stints_xg_df)
+    pp_gar_std, pk_gar_std, pp_sec_cur, pk_sec_cur = _compute_special_teams(stints_xg_df)
+    if st_rapm_df is not None and st_rapm_df.height > 0:
+        st_map = {int(r["player_id"]): r for r in st_rapm_df.iter_rows(named=True)}
+        for pid, sec in pp_sec_cur.items():
+            st_r = st_map.get(pid)
+            if st_r is not None and float(st_r.get("pp_toi_min") or 0.0) >= 15.0:
+                hrs = sec / 3600.0
+                pp_gar_std[pid] = (float(st_r["pp_xg_off_60"]) * ST_RAPM_SCALE + ST_REPL_CREDIT_60) * hrs
+        for pid, sec in pk_sec_cur.items():
+            st_r = st_map.get(pid)
+            if st_r is not None and float(st_r.get("pk_toi_min") or 0.0) >= 15.0:
+                hrs = sec / 3600.0
+                pk_gar_std[pid] = (float(st_r["pk_xg_def_60"]) * ST_RAPM_SCALE + ST_REPL_CREDIT_60) * hrs
 
-    # 4. RAPM 5v5
+    # 4. RAPM 5v5 + TOI 5v5 r?el de la saison cible (emp?che l'inflation x3 d'un RAPM multi-saisons)
     rapm_map = {int(r["player_id"]): r for r in rapm_df.iter_rows(named=True)}
+    cur_toi_5v5_sec: dict[int, float] = defaultdict(float)
+    for dur, h_sk, a_sk in stints_xg_df.filter(pl.col("is_5v5") & (pl.col("duration_sec") > 0)).select(
+        ["duration_sec", "home_skaters", "away_skaters"]
+    ).iter_rows():
+        d_sec = float(dur)
+        for p_id in h_sk:
+            cur_toi_5v5_sec[int(p_id)] += d_sec
+        for p_id in a_sk:
+            cur_toi_5v5_sec[int(p_id)] += d_sec
 
-    candidate_ids = sorted(set(rapm_map.keys()) | set(goalie_stats.keys()))
+    use_cur_stints_toi = len(cur_toi_5v5_sec) >= 50
+    max_cur_toi_min = (max(cur_toi_5v5_sec.values()) / 60.0) if cur_toi_5v5_sec else 0.0
+    max_rapm_toi_min = float(rapm_df["toi_5v5_min"].max() or 0.0) if rapm_df.height > 0 else 0.0
+    is_multi_season_rapm = use_cur_stints_toi and max_cur_toi_min > 0.0 and (max_rapm_toi_min > 1.35 * max_cur_toi_min)
+    deshrink_5v5 = 1.0 if is_multi_season_rapm else RAPM_DESHRINK
+
+    if use_cur_stints_toi:
+        active_skaters = (
+            set(cur_toi_5v5_sec.keys()) | set(pp_sec_cur.keys()) | set(pk_sec_cur.keys())
+        ) & set(rapm_map.keys())
+        candidate_ids = sorted(active_skaters | set(goalie_stats.keys()))
+    else:
+        candidate_ids = sorted(set(rapm_map.keys()) | set(goalie_stats.keys()))
     raw_records: list[dict[str, Any]] = []
 
     for pid in candidate_ids:
@@ -295,7 +331,7 @@ def build_war_valuations(
         else:
             if not r_row:
                 continue
-            toi_5v5 = float(r_row["toi_5v5_min"])
+            toi_5v5 = (cur_toi_5v5_sec.get(pid, 0.0) / 60.0) if use_cur_stints_toi else float(r_row["toi_5v5_min"])
             toi_hrs_84 = (toi_5v5 / 60.0) * scale_84
             pos_grp = "D" if pos == "D" else "F"
 
@@ -305,7 +341,7 @@ def build_war_valuations(
             se_net = float(r_row["xg_se_net"])
 
             # Impact 5v5 dé-compressé + création individuelle (playmaking / passes officielles)
-            evo_rapm_war = ((rapm_off * RAPM_DESHRINK - REPL_5V5_OFF[pos_grp]) * toi_hrs_84) / GOALS_PER_WIN
+            evo_rapm_war = ((rapm_off * deshrink_5v5 - REPL_5V5_OFF[pos_grp]) * toi_hrs_84) / GOALS_PER_WIN
             playmaking_war = 0.0
             if bx and int(bx.get("gp") or 0) > 0:
                 p_gp = float(bx["gp"])
@@ -315,7 +351,7 @@ def build_war_valuations(
                 playmaking_war = (shrunk_apg * GAMES_PER_SEASON * PLAYMAKING_GOAL_WEIGHT) / GOALS_PER_WIN
 
             evo_war = round(evo_rapm_war + playmaking_war, 2)
-            evd_war = round(((rapm_def * RAPM_DESHRINK - REPL_5V5_DEF[pos_grp]) * toi_hrs_84) / GOALS_PER_WIN, 2)
+            evd_war = round(((rapm_def * deshrink_5v5 - REPL_5V5_DEF[pos_grp]) * toi_hrs_84) / GOALS_PER_WIN, 2)
             fin_war = round((fin_gar_std.get(pid, 0.0) * scale_84) / GOALS_PER_WIN, 2)
             pp_war = round((pp_gar_std.get(pid, 0.0) * scale_84) / GOALS_PER_WIN, 2)
             pk_war = round((pk_gar_std.get(pid, 0.0) * scale_84) / GOALS_PER_WIN, 2)
@@ -439,6 +475,7 @@ def run_war_pipeline(season: str = SEASON_ID) -> tuple[list[PlayerValuation], di
     meta_path = season_dir / "player_meta.parquet"
     cap_path = season_dir / "cap_hits.parquet"
     pen_path = season_dir / "penalties_nst.parquet"
+    st_rapm_path = season_dir / "rapm_special_teams.parquet"
 
     pen_df = (
         pl.read_parquet(pen_path)
@@ -455,6 +492,7 @@ def run_war_pipeline(season: str = SEASON_ID) -> tuple[list[PlayerValuation], di
         bio_df=pl.read_parquet(meta_path) if meta_path.exists() else None,
         cap_df=pl.read_parquet(cap_path) if cap_path.exists() else None,
         penalties_df=pen_df,
+        st_rapm_df=pl.read_parquet(st_rapm_path) if st_rapm_path.exists() else None,
     )
 
     flat_rows = []

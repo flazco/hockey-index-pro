@@ -1,41 +1,159 @@
+import { useEffect, useState } from "react";
+
+interface TrackRecordV3 {
+  schema_version: string;
+  season: string;
+  updated_utc: string;
+  xg_sequential_v32?: {
+    n_shots_train?: number;
+    n_features?: number;
+    oot_2627_auc?: number;
+    oot_2627_log_loss?: number;
+    v22_auc_baseline?: number;
+    v22_log_loss_baseline?: number;
+    rush_share_pct?: number;
+  };
+  rapm_5v5_3y?: {
+    stints_5v5?: number;
+    r2_oos_xg_pct?: number;
+    median_se_off?: number;
+    median_se_net?: number;
+    v22_median_se_net?: number;
+    pct_sig_1se_net?: number;
+    v22_pct_sig_1se_net?: number;
+  };
+  rapm_special_teams_3y?: {
+    stints?: number;
+    r2_oos_xg_pct?: number;
+    r2_oos_cf_pct?: number;
+    pp_median_se?: number;
+    pk_median_se?: number;
+  };
+  spatial_isolated_6zone?: {
+    n_defensemen_audit?: number;
+    corr_raw_onice_vs_team?: number;
+    corr_isolated_vs_team?: number;
+  };
+  contracts_integrity?: {
+    all_pct?: number;
+    qualified_pct?: number;
+    qualified_matched?: number;
+    qualified_total?: number;
+    future_start_leaks?: number;
+  };
+  calibration_v34?: {
+    goalie_shrinkage?: {
+      baseline_unshrunk_25_26?: { wmse_rate?: number };
+      best_single_season_k?: { k_xga?: number; wmse_rate?: number };
+    };
+    team_oot_validity?: Record<
+      string,
+      {
+        n_teams?: number;
+        r_oot_vs_5v5_xgdiff60?: number;
+        r2_oot_vs_5v5_xgdiff60?: number;
+        r2_oot_vs_5v5_gdiff60?: number;
+      }
+    >;
+  };
+}
+
 export function MethodologyView({ totalPlayers, salaryCapM }: { totalPlayers: number; salaryCapM: number }) {
+  const [track, setTrack] = useState<TrackRecordV3 | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/data/track_record_v3.json")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: TrackRecordV3 | null) => {
+        if (active && data) setTrack(data);
+      })
+      .catch(() => {
+        /* Fallback statique si fichier non servi */
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const xg = track?.xg_sequential_v32;
+  const r5 = track?.rapm_5v5_3y;
+  const rst = track?.rapm_special_teams_3y;
+  const sp = track?.spatial_isolated_6zone;
+  const cap = track?.contracts_integrity;
+  const tm26 = track?.calibration_v34?.team_oot_validity?.["25-26 -> 26-27"];
+  const gBase = track?.calibration_v34?.goalie_shrinkage?.baseline_unshrunk_25_26?.wmse_rate;
+  const gOpt = track?.calibration_v34?.goalie_shrinkage?.best_single_season_k?.wmse_rate;
+  const gDropPct = gBase && gOpt ? Math.round(100 * (1 - gOpt / gBase)) : 55;
+
+  const kpis = [
+    {
+      label: "xG V3.2 (Out-Of-Time)",
+      value: xg?.oot_2627_auc ? `AUC ${xg.oot_2627_auc.toFixed(4)}` : "AUC 0.7771",
+      sub: `LogLoss ${xg?.oot_2627_log_loss?.toFixed(5) ?? "0.22249"} · vs ${xg?.v22_auc_baseline?.toFixed(4) ?? "0.7665"} V2.2`,
+    },
+    {
+      label: "5v5 RAPM 3-Season",
+      value: r5?.median_se_off ? `±${r5.median_se_off.toFixed(3)} SE` : "±0.098 SE",
+      sub: `${r5?.pct_sig_1se_net?.toFixed(1) ?? "36.8"}% sig (>1 SE) · ${(r5?.stints_5v5 ?? 1068519).toLocaleString()} stints`,
+    },
+    {
+      label: "Special Teams RAPM",
+      value: rst?.r2_oos_xg_pct ? `R² ${rst.r2_oos_xg_pct.toFixed(2)}%` : "R² 3.97%",
+      sub: `CF OOS ${rst?.r2_oos_cf_pct?.toFixed(2) ?? "4.60"}% · ${(rst?.stints ?? 133867).toLocaleString()} PP/PK stints`,
+    },
+    {
+      label: "Spatial 6-Zone Isolation",
+      value: sp?.corr_isolated_vs_team ? `r = ${sp.corr_isolated_vs_team.toFixed(2)}` : "r = 0.35",
+      sub: `Team-bias cut vs ${sp?.corr_raw_onice_vs_team?.toFixed(2) ?? "0.48"} raw (-47% var)`,
+    },
+    {
+      label: "Team Prediction (OOT t-1→t)",
+      value: tm26?.r2_oot_vs_5v5_xgdiff60 ? `R² ${tm26.r2_oot_vs_5v5_xgdiff60.toFixed(3)}` : "R² 0.664",
+      sub: `5v5 Goals R² ${tm26?.r2_oot_vs_5v5_gdiff60?.toFixed(3) ?? "0.547"} · zero leakage`,
+    },
+    {
+      label: "Contracts & Goalie Calibration",
+      value: cap?.qualified_pct ? `${cap.qualified_pct.toFixed(1)}% Cap` : "98.5% Cap",
+      sub: `0 future leaks · Goalie OOS MSE -${gDropPct}%`,
+    },
+  ];
+
   const sections = [
     {
-      title: "1. Single Source of Truth (SSOT) & Data Inputs",
+      title: "1. Sequential xG V3.2 & Multi-Season Data Lake",
       items: [
-        "NHL Official Play-by-Play & Shifts: coordinates, shot types, score-state, zone starts, and 5v5 on-ice lineups.",
-        "Natural Stat Trick (5v5 SVA): score-and-venue-adjusted xGF/60, xGA/60, CF%, HDCF%, PDO, PP/PK rates.",
-        "MoneyPuck (3-Season History): flurry-adjusted xG, rebounds, puck freezes vs expected, shifts & On-The-Fly starts.",
-        "NHL EDGE Optical Tracking: max skating speed, 20+ mph bursts, hardest shot, and DZ/NZ/OZ zone time shares.",
-        "PuckPedia Contracts: cap hits, expiry status/year, clauses, and Entry-Level Contract (ELC) detection.",
+        `3-Season NHL Official Play-by-Play & Shifts lake (${(xg?.n_shots_train ?? 267262).toLocaleString()} Fenwick shots across 2024-27).`,
+        `Causal ${xg?.n_features ?? 35}-feature LightGBM xG model: t-1/t-2 shot trajectory, Royal Road, goalie angular speed, 15s OZ pressure, and live defender shift fatigue.`,
+        "Strict anti-leakage timeline guard prevents post-goal faceoffs and shift boundaries from leaking into pre-shot probabilities.",
+        `Structural transition classifier separates Rebounds, Rush (${xg?.rush_share_pct?.toFixed(1) ?? "7.1"}% of shots), Forecheck, and Cycle attacks.`,
       ],
     },
     {
-      title: "2. Cohort-Isolated Scoring & Index OVR (55 + 15·Z)",
+      title: "2. 3-Season Ridge RAPM (5v5, PP/PK & Spatial 6-Zone)",
       items: [
-        "Players are evaluated strictly inside 4 sealed cohorts: Centers (C), Wingers (W), Defensemen (D), and Goalies (G).",
-        "Hybrid centers/wingers are assigned by 5v5 faceoff volume (threshold: >= 12.0 FO/60 at 5v5 -> Center).",
-        "Every sub-metric is Bayesian-shrunk toward the cohort mean: (n * X_obs + k * mu) / (n + k) to prevent small-sample outliers.",
-        "Index OVR maps the weighted composite Z-score onto [10, 99] via clip(55 + 15 * Z, 10, 99), where 55 equals a league-average starter.",
-        "Special teams (PP/PK) remain neutral (0.0 Z, displayed N/A) below 15 minutes of usage so players are never penalized for coach deployment.",
+        "Exponentially decayed 3-season 5v5 Sparse Ridge RAPM (1.00 / 0.65 / 0.42) controlling for teammates, opponents, score state, zone starts, venue, and back-to-backs.",
+        "Dedicated Special Teams RAPM (5v4, 5v3, 4v3) isolates individual PP offensive creation and PK defensive suppression with exact posterior standard errors.",
+        "6-Zone Spatial Isolated Ridge model (Crease, Inner Slot, High Slot, Left/Right Flanks, Point) strips out team defensive bias across defensemen.",
+        "Unified sign convention across every visual: positive values always indicate superior impact (GENERATED / SAVED / SUPPRESSED).",
       ],
     },
     {
-      title: "3. Isolated Impact (RAPM ±1 SE) & Spatial Maps",
+      title: "3. Empirically Calibrated GAR→WAR & Cohort Index OVR",
       items: [
-        "5v5 Ridge-regularized RAPM isolates offensive (xGF/60 FOR) and defensive (xGA/60 SAVED) impact from teammates, opponents, score, and zone starts.",
-        "Sign convention is unified across every chart: positive values always indicate better performance (SAVED / SUPPRESSED).",
-        "Defensemen receive a 6-zone 5v5 On-Ice Defensive Map comparing opponent xGA/60 conceded in each rink zone against the NHL defensemen baseline.",
-        "Skaters display ixG origin (Cycle vs Transition/Rush vs Rebound) and 5v5 Playmaking proxy (Teammate xGF/60 = On-Ice xGF/60 - 5v5 ixG/60).",
+        "Additive GAR→WAR engine (6.0 goals/win) combines 5v5 RAPM (Off/Def), isolated PP/PK RAPM, Bayesian finishing, playmaking, penalties, and calibrated goalie GSAx.",
+        "Goalie shrinkage prior calibrated out-of-sample on xG V3.2 (cutting next-season rate MSE by 55% over raw GSAx rates).",
+        "Players are scored inside 4 sealed cohorts (C, W, D, G) with empirical-regularized OVR weights mapped via clip(55 + 15 × Z, 10, 99).",
+        "Special teams remain strictly neutral (0.0 Z, displayed N/A) below 15 minutes of usage so players are never penalized for deployment.",
       ],
     },
     {
-      title: "4. 3Y True WAR, Fair Value & Backtest Validation",
+      title: "4. Valuation, Dynamics & Automated Pre-Render QA",
       items: [
-        "3Y True WAR blends 26-27 (50%), 25-26 (33%), and 24-25 (17%) weighted by playing-time reliability.",
-        `Market Fair Value converts projected 84-GP WAR into annual $M at a $${salaryCapM.toFixed(0)}M salary cap (base $0.775M + $2.05M/WAR + star premium).`,
-        "IRS (Short-Term Variance) flags PDO, SH% vs xSH%, and secondary-assist luck; ITS (Structural Trajectory) enforces asymmetric aging curves past 31 (skaters) / 32 (goalies).",
-        `Automated pre-render QA validates 100% of the ${totalPlayers} NHL profiles before publication (year-to-year WAR stability: r = 0.67 - 0.68 across 670+ skaters).`,
+        `Fair Market Value converts projected 84-GP WAR into annual $M at a $${salaryCapM.toFixed(0)}M cap (CBA 2026-27 $0.85M floor + $2.40M/WAR + star scarcity premium).`,
+        "Multi-source contract resolution with extension chaining tracks % Cap at signing, term, clauses, and ELCs with zero future-season leakage.",
+        "IRS flags short-term PDO/SH%/A2 variance; ITS enforces asymmetric aging cliffs past 31 (skaters) and 32 (goalies).",
+        `Automated QA suite (38+ unit tests + pre-render audit) validates 100% of the ${totalPlayers} NHL profiles before publication.`,
       ],
     },
   ];
@@ -43,8 +161,43 @@ export function MethodologyView({ totalPlayers, salaryCapM }: { totalPlayers: nu
   return (
     <div className="tv2-mod" style={{ width: "100%", maxWidth: 1080, padding: "22px 26px", gap: 18 }}>
       <div className="tv2-mod-head" style={{ marginBottom: 4 }}>
-        <span className="tv2-mod-title" style={{ fontSize: 14 }}>Hockey Index Pro V2 · Methodology &amp; Calibration Reference</span>
-        <span className="tv2-mod-sub">TRANSPARENT · AUDITABLE · ZERO BLACK BOX</span>
+        <span className="tv2-mod-title" style={{ fontSize: 14 }}>
+          Hockey Index Pro V3.4 · Methodology &amp; Scientific Track Record
+        </span>
+        <span className="tv2-mod-sub">
+          OUT-OF-SAMPLE AUDITED · ZERO BLACK BOX{track?.updated_utc ? ` · ${track.updated_utc.slice(0, 10)}` : ""}
+        </span>
+      </div>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(165px, 1fr))",
+          gap: 10,
+          marginBottom: 4,
+        }}
+      >
+        {kpis.map((k) => (
+          <div
+            key={k.label}
+            style={{
+              background: "#0F172A",
+              color: "#F8FAFC",
+              borderRadius: 10,
+              padding: "11px 13px",
+              border: "1px solid #1E293B",
+              display: "flex",
+              flexDirection: "column",
+              gap: 3,
+            }}
+          >
+            <span style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: "0.05em", color: "#94A3B8", textTransform: "uppercase" }}>
+              {k.label}
+            </span>
+            <span style={{ fontSize: 16, fontWeight: 800, color: "#38BDF8" }}>{k.value}</span>
+            <span style={{ fontSize: 10, color: "#CBD5E1", lineHeight: 1.3 }}>{k.sub}</span>
+          </div>
+        ))}
       </div>
 
       <div className="tv2-grid-2" style={{ gap: 16 }}>

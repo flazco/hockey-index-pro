@@ -11,7 +11,7 @@ from typing import Any
 import numpy as np
 import polars as pl
 
-from engine.config import DATA_LAKE_DIR, GAMES_PER_SEASON, SALARY_CAP_MILLIONS, SEASON_ID
+from hockey_index.config.constants import DATA_LAKE_DIR, GAMES_PER_SEASON, SALARY_CAP_MILLIONS, SEASON_ID
 from hockey_index.config.team_themes import TEAM_THEMES
 from hockey_index.config.weights import Cohort
 from hockey_index.engine.aggregators import ZONE_NAMES, aggregate_shots, aggregate_stints, pct_breakdown
@@ -74,6 +74,8 @@ def build_v2_artifact(season: str = SEASON_ID, publish_web: bool = False) -> dic
 
     war_df = pl.read_parquet(season_dir / "war_valuations.parquet")
     rapm_map = load_indexed_parquet(season_dir / "rapm_5v5.parquet")
+    st_rapm_map = load_indexed_parquet(season_dir / "rapm_special_teams.parquet")
+    sp_iso_map = load_indexed_parquet(season_dir / "spatial_isolated_5v5.parquet")
     meta_map = load_indexed_parquet(season_dir / "player_meta.parquet")
     nst_sk = load_indexed_parquet(season_dir / "nst_skaters_5v5.parquet")
     edge_sk = load_indexed_parquet(season_dir / "edge_skaters.parquet")
@@ -105,6 +107,8 @@ def build_v2_artifact(season: str = SEASON_ID, publish_web: bool = False) -> dic
         tm = _clean_team(str(row["team"]))
         m = meta_map.get(pid, {})
         rp = rapm_map.get(pid, {})
+        st_rp = st_rapm_map.get(pid, {})
+        sp_iso = sp_iso_map.get(pid, {})
         oi = st_agg["oi"].get(pid, {})
         nst = nst_sk.get(pid, {})
         mpa, mp5 = mp_all.get(pid, {}), mp_5v5.get(pid, {})
@@ -281,6 +285,12 @@ def build_v2_artifact(season: str = SEASON_ID, publish_web: bool = False) -> dic
 
         zfin_raw = sh_agg["sk_zfin"].get(pid, {})
         zfin = {zk: {"shots": int(zfin_raw.get(zk, [0, 0, 0])[0]), "goals": int(zfin_raw.get(zk, [0, 0, 0])[1]), "xg": round(zfin_raw.get(zk, [0, 0, 0])[2], 2), "g_minus_xg": round(zfin_raw.get(zk, [0, 0, 0])[1] - zfin_raw.get(zk, [0, 0, 0])[2], 1)} for zk in ("slot", "flanks", "point")}
+        has_st_pp = bool(st_rp) and float(st_rp.get("pp_toi_min") or 0.0) >= 15.0
+        has_st_pk = bool(st_rp) and float(st_rp.get("pk_toi_min") or 0.0) >= 15.0
+        rapm_pp_xg = round(float(st_rp.get("pp_xg_off_60", 0.0)), 3) if has_st_pp else 0.0
+        rapm_pk_xg = round(float(st_rp.get("pk_xg_def_60", 0.0)), 3) if has_st_pk else 0.0
+        pp_xgf_60_val = round(7.68 + rapm_pp_xg, 2) if has_st_pp else round(float(nst.get("nst_pp_xgf_60") or 7.68), 2)
+        pk_xga_60_val = round(max(1.5, 7.68 - rapm_pk_xg), 2) if has_st_pk else round(float(nst.get("nst_pk_xga_60") or 7.68), 2)
 
         contexts.append(
             {
@@ -313,8 +323,10 @@ def build_v2_artifact(season: str = SEASON_ID, publish_web: bool = False) -> dic
                 "cf_pct_sva": round(100.0 * cf_s / max(1.0, cf_s + ca_s), 1), "gf_pct": round(100.0 * gf_s / max(1.0, gf_s + ga_s), 1),
                 "cf_60": cf_60, "ca_60": ca_60, "hdca_60": round(float(nst.get("nst_hdca_60") or (on_xga_60 * 4.0)), 2),
                 "hdcf_pct": round(float(nst.get("nst_hdcf_pct") or on_xgf_pct), 1), "scf_pct": round(float(nst.get("nst_scf_pct") or on_xgf_pct), 1),
-                "pdo": round(float(nst.get("nst_pdo") or 1.0), 3), "pp_xgf_60": round(float(nst.get("nst_pp_xgf_60") or 7.5), 2),
-                "pk_xga_60": round(float(nst.get("nst_pk_xga_60") or 7.5), 2), "oz_pct": oz_pct, "dzs_pct": round(100.0 - oz_pct, 1),
+                "pdo": round(float(nst.get("nst_pdo") or 1.0), 3), "pp_xgf_60": pp_xgf_60_val,
+                "pk_xga_60": pk_xga_60_val, "has_st_rapm_pp": has_st_pp, "has_st_rapm_pk": has_st_pk,
+                "rapm_pp_xg_60": rapm_pp_xg, "rapm_pk_xga_saved_60": rapm_pk_xg, "sp_iso": sp_iso,
+                "oz_pct": oz_pct, "dzs_pct": round(100.0 - oz_pct, 1),
                 "qoc_raw": float(oi.get("qoc_num", 0.0)) / max(1.0, toi5_sec), "qot_raw": float(oi.get("qot_num", 0.0)) / max(1.0, toi5_sec),
                 "oi_raw": oi, "xgf_sum": xgf_s, "xga_sum": xga_s, "toi5_sec": toi5_sec,
                 "rapm_xgf_60": float(rp.get("xg_off_60", 0.0)), "rapm_xga_saved_60": float(rp.get("xg_def_60", 0.0)),
@@ -451,7 +463,16 @@ def build_v2_artifact(season: str = SEASON_ID, publish_web: bool = False) -> dic
         a2_share = c["a2"] / max(1, c["a1"] + c["a2"])
         irs = compute_irs(z_fin, z_oish, z_oisv, (a2_share - 0.42) / 0.15 if not is_g else 0.0, pdo=None if is_g else c["pdo"], sh_diff=None if is_g else sh_diff)
         z_proc = ((c["on_xgf_pct"] - c["h25"]["xgf_pct"]) / 4.5) if (not is_g and c["h25"] and "xgf_pct" in c["h25"]) else 0.0
-        its = compute_its(coh, c["age"], z_proc, 0.0, c["prev_toi_min"], prev_2y_toi_min=c["prev_2y_toi_min"], proj_slope=proj_slope)
+        z_edge_val = 0.0
+        if not is_g:
+            eb_p, es_p = c.get("edge_bursts_20_pct"), c.get("edge_top_speed_pct")
+            if eb_p is not None and es_p is not None:
+                z_edge_val = round(((0.6 * float(eb_p) + 0.4 * float(es_p)) - 50.0) / 30.0, 2)
+            elif eb_p is not None:
+                z_edge_val = round((float(eb_p) - 50.0) / 30.0, 2)
+            elif es_p is not None:
+                z_edge_val = round((float(es_p) - 50.0) / 30.0, 2)
+        its = compute_its(coh, c["age"], z_proc, z_edge_val, c["prev_toi_min"], prev_2y_toi_min=c["prev_2y_toi_min"], proj_slope=proj_slope)
 
         g_info = c["goalie"]
         if is_g:
@@ -462,16 +483,31 @@ def build_v2_artifact(season: str = SEASON_ID, publish_web: bool = False) -> dic
             d_zones: dict[str, dict[str, Any]] = {}
             tot_sa = 0
             tot_xga_z = 0.0
+            sp_i = c.get("sp_iso") or {}
+            use_iso = bool(sp_i) and float(sp_i.get("toi_5v5_min") or 0.0) >= 30.0
             for z in ZONE_NAMES:
                 z_xg = sh_agg["oi_def_zxg"][pid][z]
                 z_cnt = int(sh_agg["oi_def_zcnt"][pid][z])
                 lg_r = max(0.02, lg_d_zxg60[z])
-                rate_60 = (z_xg + k_d * lg_r) / (d_hrs + k_d)
-                delta_pct = round(100.0 * (rate_60 - lg_r) / lg_r, 1)
+                if use_iso and f"def_{z}_xg60" in sp_i and f"def_{z}_pct" in sp_i:
+                    # def_{z}_xg60 > 0 = suppression (SAVED); convention DEFENSE_ON_ICE: delta_pct < 0 = suppression
+                    rate_60 = max(0.01, lg_r - float(sp_i[f"def_{z}_xg60"]))
+                    delta_pct = round(-float(sp_i[f"def_{z}_pct"]), 1)
+                else:
+                    rate_60 = (z_xg + k_d * lg_r) / (d_hrs + k_d)
+                    delta_pct = round(100.0 * (rate_60 - lg_r) / lg_r, 1)
                 tot_sa += z_cnt
                 tot_xga_z += z_xg
                 d_zones[z] = {"sa": z_cnt, "xga_60": round(rate_60, 2), "lg_xga_60": round(lg_r, 2), "delta_pct": delta_pct}
-            geo_block = {"map_type": "DEFENSE_ON_ICE", "zones": d_zones, "toi_5v5_min": round(c["toi_5v5_min"], 0), "total_sa": tot_sa, "total_xga": round(tot_xga_z, 1)}
+            geo_block = {
+                "map_type": "DEFENSE_ON_ICE",
+                "isolated": use_iso,
+                "zones": d_zones,
+                "toi_5v5_min": round(c["toi_5v5_min"], 0),
+                "total_sa": tot_sa,
+                "total_xga": round(tot_xga_z, 1),
+                "slot_def_iso_xg60": round(float(sp_i.get("slot_def_xg60", 0.0)), 3) if use_iso else None,
+            }
         else:
             geo_block = {"map_type": "SKATER_SHOTS", "shots": sh_agg["sk_shots"].get(pid, []), "fenwick": c["fenwick"], "slot_pct": c["slot_pct"], "avg_dist": c["avg_dist"], "hd_shots": c["hd_shots"]}
 
@@ -524,7 +560,7 @@ def build_v2_artifact(season: str = SEASON_ID, publish_web: bool = False) -> dic
                 ),
                 pace_84gp=f"{g_info['xga']:.1f} xGA · L5 {g_info['last5_gsax']:+.1f}" if is_g else f"{pace_g}G - {max(0, pace_p - pace_g)}A - {pace_p}P",
                 index_ovr=sc["index_ovr"], ovr_ci=c["ovr_ci"], cohort_pct=sc["cohort_pct"],
-                true_war_3y=c["true_war_3y"], season_war=c["season_war"],
+                true_war_3y=round(c["true_war_3y"], 1), season_war=round(c["season_war"], 1),
                 gradeboard_12d=build_gradeboard_12d(coh, c, sc), war_trajectory_5y=traj,
                 irs_dynamics=irs, its_dynamics=its,
                 with_vs_bench=None if is_g else WithVsBench(
@@ -552,7 +588,7 @@ def build_v2_artifact(season: str = SEASON_ID, publish_web: bool = False) -> dic
             ),
             full_log=FullLogBlock(
                 production_table={"GP": c["gp"], "G": c["goals"], "A1": c["a1"], "A2": c["a2"], "PTS": c["points"], "EN_G": c["en_goals"], "P/60": c["p_60"], "P1/60": c["p1_60"], "A1/60": c["a1_60"], "TOI/GP": c["toi_pg"], "SH%": c["sh_pct"], "xSH%": c["xsh_pct"]},
-                onice_sva_table={"xgf_pct": c["on_xgf_pct"], "rel_xgf_pct": c["rel_xgf_pct"], "xgf_60": c["on_xgf_60"], "xga_60": c["on_xga_60"], "cf_pct": c["cf_pct_sva"], "hdcf_pct": c["hdcf_pct"], "scf_pct": c["scf_pct"], "pdo": c["pdo"], "toi_5v5": round(c["toi_5v5_min"], 1), "toi_pp": round(c["toi_pp_min"], 1), "toi_pk": round(c["toi_pk_min"], 1), "avg_shift_sec": c["avg_shift_sec"], "otf_pct": c["otf_pct"], "teammate_xgf_60": c["teammate_xgf_60"]},
+                onice_sva_table={"xgf_pct": c["on_xgf_pct"], "rel_xgf_pct": c["rel_xgf_pct"], "xgf_60": c["on_xgf_60"], "xga_60": c["on_xga_60"], "cf_pct": c["cf_pct_sva"], "hdcf_pct": c["hdcf_pct"], "scf_pct": c["scf_pct"], "pdo": c["pdo"], "toi_5v5": round(c["toi_5v5_min"], 1), "toi_pp": round(c["toi_pp_min"], 1), "toi_pk": round(c["toi_pk_min"], 1), "avg_shift_sec": c["avg_shift_sec"], "otf_pct": c["otf_pct"], "teammate_xgf_60": c["teammate_xgf_60"], "pp_rapm_xg60": c["rapm_pp_xg_60"], "pk_rapm_xga_saved_60": c["rapm_pk_xga_saved_60"]},
                 score_state_splits=[] if is_g else [
                     ScoreStateSplit(label="ALL 5v5 xGF%", xgf_pct=c["on_xgf_pct"]),
                     ScoreStateSplit(label="CLOSE +/-1", xgf_pct=_split_pct("c_xgf", "c_xga")),
@@ -565,7 +601,7 @@ def build_v2_artifact(season: str = SEASON_ID, publish_web: bool = False) -> dic
                 contract_full_table={"cap_hit_m": val_3y.cap_hit_m, "cap_hit_net_m": val_3y.cap_hit_net_m, "cap_pct": val_3y.cap_pct, "fair_value_m": val_3y.fair_value_m, "surplus_m": val_3y.surplus_m, "value_3y_m": val_3y.value_3y_m, "is_elc": val_3y.is_elc, "expiry_status": val_3y.expiry_status, "expiry_year": val_3y.expiry_year, "clause": val_3y.clause},
                 rolling_10g={"games": r10_games, "l10_ixg_pg": l10_pg, "sea_ixg_pg": sea_pg, "delta_pg": round(l10_pg - sea_pg, 2)},
                 style_comps=comps_all.get(pid, []),
-                scouting_dna_text=build_scouting_dna_text(coh, sc["index_ovr"], c["ovr_ci"], sc["cohort_pct"], dep_tag, xgf_pct=c["on_xgf_pct"], rel_xgf_pct=c["rel_xgf_pct"], hd_sv_pct=g_info["hd_sv_pct"], rebound_ctrl=g_info["rebound_ctrl"], true_war_3y=c["true_war_3y"]),
+                scouting_dna_text=build_scouting_dna_text(coh, sc["index_ovr"], c["ovr_ci"], sc["cohort_pct"], dep_tag, xgf_pct=c["on_xgf_pct"], rel_xgf_pct=c["rel_xgf_pct"], hd_sv_pct=g_info["hd_sv_pct"], rebound_ctrl=g_info["rebound_ctrl"], true_war_3y=round(c["true_war_3y"], 1)),
             ),
             meta=MetaBlock(season_id=season, snapshot_utc=now_utc, format_ratio="4:5", version="v2.2"),
         )

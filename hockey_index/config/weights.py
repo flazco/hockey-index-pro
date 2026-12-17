@@ -50,7 +50,7 @@ BAYESIAN_K_MINUTES: dict[str, float] = {
     "hits_60": 500.0,
     "g_minus_ixg_60": 900.0,
 }
-GOALIE_BAYESIAN_K_XGA = 40.0
+GOALIE_BAYESIAN_K_XGA = 120.0
 
 # Poids des 5 sous-scores patineurs par cohorte (somme = 1.00 par bloc)
 OFF_WEIGHTS: dict[str, dict[str, float]] = {
@@ -92,9 +92,10 @@ LOAD_WEIGHTS: dict[str, float] = {
 
 # Ponderation finale vers Index OVR (somme = 1.00 par cohorte)
 OVR_WEIGHTS: dict[Cohort, dict[str, float]] = {
-    "C": {"off": 0.28, "ctrl": 0.25, "def_": 0.25, "det": 0.10, "load": 0.12},
-    "W": {"off": 0.34, "ctrl": 0.26, "def_": 0.18, "det": 0.12, "load": 0.10},
-    "D": {"off": 0.18, "ctrl": 0.25, "def_": 0.35, "det": 0.08, "load": 0.14},
+    # Calibration empirique V3.4 (compromis r?gularis? OOT t->t+1 + ?quilibre two-way)
+    "C": {"off": 0.34, "ctrl": 0.18, "def_": 0.18, "det": 0.10, "load": 0.20},
+    "W": {"off": 0.38, "ctrl": 0.20, "def_": 0.12, "det": 0.11, "load": 0.19},
+    "D": {"off": 0.24, "ctrl": 0.24, "def_": 0.25, "det": 0.09, "load": 0.18},
     "G": {"shot_stopping": 0.45, "consistency": 0.20, "zone_coverage": 0.20, "rebounds_volume": 0.15},
 }
 
