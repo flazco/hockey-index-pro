@@ -39,7 +39,7 @@ jobs:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       NST_API_KEY: ${{ secrets.NST_API_KEY }}
       TARGET_SEASON: ${{ github.event.inputs.season || '20262027' }}
-      LAKE_RELEASE_TAG: "data-lake-v3"
+      LAKE_RELEASE_TAG: "data_lake_v3"
 
     steps:
       - name: Checkout repository
