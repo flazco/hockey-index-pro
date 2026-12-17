@@ -1,4 +1,4 @@
-"""Export batch Playwright V2.2 — génère les 3 slides PNG @2x (4:5 ou 4:3) sans friction."""
+"""Export batch Playwright V2.2 — génère les 3 slides PNG @2x (4:5 ou 4:3) sans erreur d'onglet."""
 
 from __future__ import annotations
 
@@ -20,6 +20,11 @@ SLIDE_FILENAMES = {
     "overview": "01_overview.png",
     "role_dna": "02_role_dna.png",
     "full_log": "03_full_log.png",
+}
+SLIDE_MARKERS = {
+    "overview": "01 / 03",
+    "role_dna": "02 / 03",
+    "full_log": "03 / 03",
 }
 
 
@@ -81,6 +86,7 @@ def export_batch(
 
     viewport = {"width": 1240, "height": 1520} if ratio == "4:5" else {"width": 1600, "height": 1280}
     ratio_tag = ratio.replace(":", "x")
+    card_selector = f"#export-card.tv2-card.ratio-{ratio_tag}"
     exported_count = 0
 
     with sync_playwright() as pw:
@@ -91,6 +97,7 @@ def export_batch(
         for idx, p in enumerate(targets, start=1):
             ident = p["identity"]
             full_name = f"{ident['first_name']} {ident['last_name']}"
+            last_name = ident["last_name"]
             team_code = ident["team_code"]
             player_dir = out_root / season / ratio_tag / team_code / _slugify(full_name)
             player_dir.mkdir(parents=True, exist_ok=True)
@@ -101,29 +108,48 @@ def export_batch(
                 url = f"{base_url.rstrip('/')}/?{qs}"
                 page.goto(url, wait_until="networkidle")
 
-                # Bascule automatique sur l'onglet WAR & RAPM si l'app s'ouvre sur un autre module
-                if page.locator("#export-card").count() == 0:
+                # Bascule obligatoire sur WAR & RAPM tant que la carte V2 (.tv2-card) n'est pas montee
+                if page.locator("#export-card.tv2-card").count() == 0:
                     war_btn = page.locator("button:has-text('WAR')").first
-                    if war_btn.count() > 0:
-                        war_btn.click()
+                    war_btn.wait_for(state="visible", timeout=10000)
+                    war_btn.click()
 
-                card = page.locator("#export-card")
+                card = page.locator(card_selector)
                 card.wait_for(state="visible", timeout=15000)
+
+                # Verrouille que le bon joueur ET la bonne slide (01/03, 02/03, 03/03) sont rendus
+                expected_marker = SLIDE_MARKERS[slide]
+                page.wait_for_function(
+                    """({ sel, lastName, marker }) => {
+                        const root = document.querySelector(sel);
+                        if (!root) return false;
+                        const nameEl = root.querySelector('.tv2-name');
+                        const footEl = root.querySelector('.tv2-footer');
+                        if (!nameEl || !footEl) return false;
+                        return (
+                            nameEl.textContent.toLowerCase().includes(lastName.toLowerCase()) &&
+                            footEl.textContent.includes(marker)
+                        );
+                    }""",
+                    arg={"sel": card_selector, "lastName": last_name, "marker": expected_marker},
+                    timeout=15000,
+                )
 
                 # Attendre polices Lexend + portraits/logos charges
                 page.evaluate(
-                    """async () => {
+                    """async (sel) => {
                         if (document.fonts && document.fonts.ready) {
                             await document.fonts.ready;
                         }
-                        const imgs = Array.from(document.querySelectorAll('#export-card img'));
+                        const imgs = Array.from(document.querySelectorAll(`${sel} img`));
                         await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => {
                             img.addEventListener('load', res, { once: true });
                             img.addEventListener('error', res, { once: true });
                         })));
-                    }"""
+                    }""",
+                    card_selector,
                 )
-                page.wait_for_timeout(120)
+                page.wait_for_timeout(150)
 
                 out_file = player_dir / SLIDE_FILENAMES[slide]
                 card.screenshot(path=str(out_file))
