@@ -1,0 +1,115 @@
+name: Daily — Hockey Index Pro V3.4 Autonomous Pipeline
+
+on:
+  schedule:
+    # 09:30 UTC (10h30 CET / 11h30 CEST) : après clôture et consolidation des shifts de la côte Ouest NHL
+    - cron: "30 9 * * *"
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Saison NHL cible"
+        required: false
+        default: "20262027"
+      ingest:
+        description: "Télécharger les nouveaux matchs NHL"
+        type: boolean
+        default: true
+      refresh_external:
+        description: "Actualiser contrats & sources externes"
+        type: boolean
+        default: true
+      retrain_all_xg:
+        description: "Forcer la réécriture xG sur les 3 saisons"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-v34-pipeline
+  cancel-in-progress: false
+
+jobs:
+  update_and_publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PYTHONUTF8: "1"
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      NST_API_KEY: ${{ secrets.NST_API_KEY }}
+      TARGET_SEASON: ${{ github.event.inputs.season || '20262027' }}
+      LAKE_RELEASE_TAG: "data-lake-v3"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Setup Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install Python dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Restore 3-Season Data Lake from GitHub Release
+        run: |
+          mkdir -p /tmp/lake
+          gh release download "$LAKE_RELEASE_TAG" \
+            --pattern "history_2024_2026.tar.gz" \
+            --pattern "season_${TARGET_SEASON}.tar.gz" \
+            --dir /tmp/lake
+          python scripts/sync_data_lake.py unpack /tmp/lake/history_2024_2026.tar.gz
+          python scripts/sync_data_lake.py unpack "/tmp/lake/season_${TARGET_SEASON}.tar.gz"
+
+      - name: Run V3.4 Incremental Engine & Scientific Quality Gate
+        run: |
+          ARGS="--season ${TARGET_SEASON} --refresh-schedule --require-multi-season"
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.inputs.ingest }}" = "true" ]; then
+            ARGS="$ARGS --ingest"
+          fi
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ github.event.inputs.refresh_external }}" = "true" ]; then
+            ARGS="$ARGS --refresh-external"
+          fi
+          if [ "${{ github.event.inputs.retrain_all_xg }}" = "true" ]; then
+            ARGS="$ARGS --retrain-all-xg"
+          fi
+          echo "Running: python -m engine.build_artifacts $ARGS"
+          python -m engine.build_artifacts $ARGS
+
+      - name: Run Pytest verification suite
+        run: pytest -v
+
+      - name: Verify production frontend build
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+
+      - name: Persist updated season Data Lake back to Release
+        run: |
+          python scripts/sync_data_lake.py pack-season --season "$TARGET_SEASON" --out "/tmp/lake/season_${TARGET_SEASON}.tar.gz"
+          gh release upload "$LAKE_RELEASE_TAG" "/tmp/lake/season_${TARGET_SEASON}.tar.gz" --clobber
+
+      - name: Commit & push updated public artifacts
+        run: |
+          git config user.name "hockey-index-bot[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/public/data/*.json
+          if git diff --cached --quiet; then
+            echo "Aucune modification sur web/public/data — commit ignoré."
+          else
+            git commit -m "chore(data): daily V3.4 update (${TARGET_SEASON} · $(date -u +%Y-%m-%d))"
+            git push origin HEAD:main
+          fi

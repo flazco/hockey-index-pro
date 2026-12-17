@@ -15,3 +15,7 @@ data_lake/**/*.json
 .env
 renderer/out/
 
+
+exports/
+
+dist_lake/

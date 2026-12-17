@@ -1,4 +1,4 @@
-name: CI — Verify Engine & Contracts
+name: CI — Verify Engine, Contracts & Web Build
 
 on:
   push:
@@ -16,5 +16,20 @@ jobs:
           cache: "pip"
       - name: Install engine dependencies
         run: pip install -e ".[dev]"
-      - name: Run contract & invariant tests
-        run: pytest
+      - name: Run full V3.4 unit & contract test suite
+        run: pytest -v
+
+  web_build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+      - name: Install & build web frontend
+        working-directory: web
+        run: |
+          npm ci
+          npm run build

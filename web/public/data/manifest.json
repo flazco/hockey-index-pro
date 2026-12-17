@@ -1,8 +1,8 @@
 {
-  "version": "1.0.0-pro",
+  "version": "3.4.0-pro",
   "season": "20262027",
   "season_label": "2026\u201327",
-  "updated_utc": "2026-12-14T14:00:32Z",
+  "updated_utc": "2026-12-17T12:13:48Z",
   "calibration": {
     "updated_utc": "2026-12-13T11:05:51Z",
     "graded_games": 378,
@@ -13,13 +13,21 @@
     "xg_oof_auc": 0.7766,
     "xg_oof_brier": 0.0629
   },
+  "v34_summary": {
+    "xg_oot_auc": 0.7771,
+    "rapm_5v5_med_se_net": 0.1387,
+    "st_rapm_r2_oos_pct": 3.969,
+    "contracts_qualified_pct": 98.5
+  },
   "artifacts_bytes": {
     "playoffs.json": 16740,
     "slate.json": 4931,
     "calibration.json": 230,
     "spatial_profiles.json": 390860,
-    "war_board.json": 405173,
+    "war_board.json": 405555,
     "player_cards.json": 8533716,
-    "recent_games.json": 257904
+    "player_cards_v2.json": 8664327,
+    "track_record_v3.json": 6770,
+    "recent_games.json": 257941
   }
 }
