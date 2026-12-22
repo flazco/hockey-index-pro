@@ -200,7 +200,7 @@ export function Slide01Overview({ player, theme, ratio, salaryCapM }: Slide01Pro
     <div className="tv2-mod" style={{ flex: 1.15, padding: "14px 18px" }}>
       <div className="tv2-mod-head" style={{ marginBottom: 4 }}>
         <span className="tv2-mod-title">5-Year WAR Trajectory (P10-P90)</span>
-        <span className="tv2-mod-sub">ITS {ov.its_dynamics.z_score >= 0 ? "+" : ""}{ov.its_dynamics.z_score.toFixed(2)} SD</span>
+        <span className="tv2-mod-sub">TREND {ov.its_dynamics.z_score >= 0 ? "+" : ""}{ov.its_dynamics.z_score.toFixed(2)} SD</span>
       </div>
       <div style={{ flex: 1, display: "flex", alignItems: "center" }}>
         <Trajectory5YSvg points={ov.war_trajectory_5y} accent={lineAccent} />
@@ -218,7 +218,7 @@ export function Slide01Overview({ player, theme, ratio, salaryCapM }: Slide01Pro
 
       <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 14 }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
-          <span className="tv2-cell-lbl">SHORT-TERM VARIANCE (IRS)</span>
+          <span className="tv2-cell-lbl">SHORT-TERM VARIANCE</span>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             <span
               style={{
@@ -240,7 +240,7 @@ export function Slide01Overview({ player, theme, ratio, salaryCapM }: Slide01Pro
 
         <div style={{ display: "flex", flexDirection: "column", gap: 5, borderLeft: "1px solid #EDF2F7", paddingLeft: 14 }}>
           <span className="tv2-cell-lbl">{isG ? "WORKLOAD & L5 FORM" : "84-GAME PACE"}</span>
-          <span style={{ fontSize: 15, fontWeight: 800, color: "#0F172A", letterSpacing: "-0.015em" }}>{ov.pace_84gp}</span>
+          <span style={{ fontSize: 15, fontWeight: 800, color: "#0F172A", letterSpacing: "-0.015em" }}>{String(ov.pace_84gp).replace(/ - /g, " · ")}</span>
           <span style={{ fontSize: 10.5, color: "#64748B" }}>
             {ov.its_dynamics.label} · {hasCap ? `Cap ${val.cap_pct.toFixed(1)}%` : "Unsigned"}
           </span>

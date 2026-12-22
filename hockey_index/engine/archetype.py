@@ -101,12 +101,12 @@ def build_scouting_dna_text(
     """Produit le paragraphe exécutif Scouting DNA 100 % anglais, zéro emoji."""
     if cohort == "G":
         return (
-            f"Grades at {index_ovr} OVR ({cohort_pct}th pct among G, CI +/-{ovr_ci:.1f}) with "
+            f"Grades at {index_ovr} OVR ({cohort_pct}th pct among G, CI ±{ovr_ci:.1f}) with "
             f"{true_war_3y:+.1f} 3Y True WAR, {hd_sv_pct:.1f}% high-danger SV% and "
             f"{rebound_ctrl * 100:+.0f}% rebound control in {deployment_tag.lower()}."
         )
 
     return (
-        f"Grades at {index_ovr} OVR ({cohort_pct}th pct among {cohort}, CI +/-{ovr_ci:.1f}) with "
+        f"Grades at {index_ovr} OVR ({cohort_pct}th pct among {cohort}, CI ±{ovr_ci:.1f}) with "
         f"{xgf_pct:.1f}% 5v5 xGF ({rel_xgf_pct:+.1f}% RelTM) in {deployment_tag.lower()} usage."
     )

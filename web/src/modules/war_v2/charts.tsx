@@ -316,7 +316,7 @@ export function RapmWhiskersV2({ rows }: { rows: RapmRowV2[] }) {
             <span style={{ textAlign: "right", fontSize: 10.5, fontWeight: 700, color: col }}>
               {r.value >= 0 ? "+" : ""}
               {r.value.toFixed(dec)}{" "}
-              <span style={{ color: "#64748B", fontWeight: 500 }}>+/-{r.se.toFixed(dec)}</span>
+              <span style={{ color: "#64748B", fontWeight: 500 }}>±{r.se.toFixed(dec)}</span>
             </span>
           </div>
         );

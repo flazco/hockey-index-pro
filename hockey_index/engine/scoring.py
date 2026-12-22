@@ -152,10 +152,46 @@ def score_skater_cohort(cohort: Cohort, rows: list[dict[str, Any]]) -> dict[int,
         "rapm_xga_saved": _standardize_metric_map(rows, qual_mask, "rapm_xga_saved_60", "toi_5v5_min", 0.0),
     }
 
-    z_pp_raw = _standardize_metric_map(rows, qual_mask, "pp_xgf_60", "toi_pp_min", 0.0)
-    z_pk_raw = _standardize_metric_map(rows, qual_mask, "pk_xga_60", "toi_pk_min", 0.0, invert=True)
-    z["pp_eff"] = [special_team_effective_z(zv, float(r.get("toi_pp_min", 0.0))) for zv, r in zip(z_pp_raw, rows)]
-    z["pk_eff"] = [special_team_effective_z(zv, float(r.get("toi_pk_min", 0.0))) for zv, r in zip(z_pk_raw, rows)]
+    has_rapm_pp = sum(1 for r in rows if r.get("has_st_rapm_pp")) >= 3
+    has_rapm_pk = sum(1 for r in rows if r.get("has_st_rapm_pk")) >= 3
+
+    if has_rapm_pp:
+        pp_mask = [
+            ok and bool(r.get("has_st_rapm_pp")) and float(r.get("toi_pp_min", 0.0)) >= SPECIAL_TEAMS_MIN_TOI
+            for ok, r in zip(qual_mask, rows)
+        ]
+        if sum(pp_mask) < 3:
+            pp_mask = [bool(r.get("has_st_rapm_pp")) for r in rows]
+        z_pp_raw = _standardize_metric_map(rows, pp_mask, "rapm_pp_xg_60", "toi_pp_min", 0.0)
+        z["pp_eff"] = [
+            special_team_effective_z(zv, float(r.get("toi_pp_min", 0.0))) if r.get("has_st_rapm_pp") else 0.0
+            for zv, r in zip(z_pp_raw, rows)
+        ]
+    else:
+        pp_mask = [ok and float(r.get("toi_pp_min", 0.0)) >= SPECIAL_TEAMS_MIN_TOI for ok, r in zip(qual_mask, rows)]
+        if sum(pp_mask) < 3:
+            pp_mask = qual_mask
+        z_pp_raw = _standardize_metric_map(rows, pp_mask, "pp_xgf_60", "toi_pp_min", 0.0)
+        z["pp_eff"] = [special_team_effective_z(zv, float(r.get("toi_pp_min", 0.0))) for zv, r in zip(z_pp_raw, rows)]
+
+    if has_rapm_pk:
+        pk_mask = [
+            ok and bool(r.get("has_st_rapm_pk")) and float(r.get("toi_pk_min", 0.0)) >= SPECIAL_TEAMS_MIN_TOI
+            for ok, r in zip(qual_mask, rows)
+        ]
+        if sum(pk_mask) < 3:
+            pk_mask = [bool(r.get("has_st_rapm_pk")) for r in rows]
+        z_pk_raw = _standardize_metric_map(rows, pk_mask, "rapm_pk_xga_saved_60", "toi_pk_min", 0.0)
+        z["pk_eff"] = [
+            special_team_effective_z(zv, float(r.get("toi_pk_min", 0.0))) if r.get("has_st_rapm_pk") else 0.0
+            for zv, r in zip(z_pk_raw, rows)
+        ]
+    else:
+        pk_mask = [ok and float(r.get("toi_pk_min", 0.0)) >= SPECIAL_TEAMS_MIN_TOI for ok, r in zip(qual_mask, rows)]
+        if sum(pk_mask) < 3:
+            pk_mask = qual_mask
+        z_pk_raw = _standardize_metric_map(rows, pk_mask, "pk_xga_60", "toi_pk_min", 0.0, invert=True)
+        z["pk_eff"] = [special_team_effective_z(zv, float(r.get("toi_pk_min", 0.0))) for zv, r in zip(z_pk_raw, rows)]
 
     n = len(rows)
     z_off, p_off = _restandardize_block([_weighted_sum(z, OFF_WEIGHTS[cohort], i) for i in range(n)], qual_mask)

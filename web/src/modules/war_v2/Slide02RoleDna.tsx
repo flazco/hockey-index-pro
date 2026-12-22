@@ -180,7 +180,7 @@ function PositionModuleBox({ mod }: { mod: Record<string, unknown> }) {
           <span className="tv2-cell-val">{asNum(mod, "pk_sv_pct") > 0 ? asNum(mod, "pk_sv_pct").toFixed(3) : "N/A"}</span>
         </div>
         <div className="tv2-cell">
-          <span className="tv2-cell-lbl">CLOSE +/-1 SV%</span>
+          <span className="tv2-cell-lbl">CLOSE ±1 SV%</span>
           <span className="tv2-cell-val">{asNum(mod, "close_sv_pct").toFixed(1)}%</span>
         </div>
         <div className="tv2-cell">
@@ -327,7 +327,7 @@ export function Slide02RoleDna({ player, theme, ratio, goalieScatter }: Slide02P
                 <div className="tv2-mod">
                   <div className="tv2-mod-head">
                     <span className="tv2-mod-title">Bayesian RAPM · Isolated 5v5</span>
-                    <span className="tv2-mod-sub">POSITIVE = BETTER · +/-1 SE</span>
+                    <span className="tv2-mod-sub">POSITIVE = BETTER · ±1 SE</span>
                   </div>
                   <RapmWhiskersV2 rows={dna.bayesian_rapm} />
                 </div>
