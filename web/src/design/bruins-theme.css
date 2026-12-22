@@ -1,0 +1,218 @@
+/* ==========================================================================
+   BRUINS NUMBERS ? OFFICIAL THEME (NOIR / ANTHRACITE / OR / BLANC / MARRON)
+   Note: les surfaces data (.bc-bg / .tv2-module) restent blanc pur et
+         .tv2-header conserve dynamiquement les couleurs de l'equipe du joueur.
+   ========================================================================== */
+:root {
+  --bn-black: #0a0a0c;
+  --bn-anthracite: #16181c;
+  --bn-anthracite-hi: #22252c;
+  --bn-border: #2e323b;
+  --bn-gold: #ffb81c;
+  --bn-gold-soft: rgba(255, 184, 28, 0.16);
+  --bn-brown: #4a2c1d;
+  --bn-brown-hi: #6b4226;
+  --bn-white: #ffffff;
+  --bn-muted: #a1a7b3;
+
+  --ws-bg: #14161a;
+  --ws-panel: #1b1e24;
+  --ws-border: #2e323b;
+  --ws-muted: #9ca3af;
+}
+
+body {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(74, 44, 29, 0.28) 0%, transparent 42%),
+    radial-gradient(circle at 88% 0%, rgba(255, 184, 28, 0.08) 0%, transparent 38%),
+    var(--bn-anthracite) !important;
+}
+
+/* --- Topbar Noir + Filet Or --- */
+.studio-topbar {
+  background: rgba(10, 10, 12, 0.96) !important;
+  border-bottom: 1.5px solid var(--bn-gold) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45) !important;
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-logo-img {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid var(--bn-gold);
+  background: var(--bn-black);
+  flex-shrink: 0;
+}
+
+.brand-mark {
+  color: var(--bn-white) !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.brand-badge {
+  background: linear-gradient(135deg, var(--bn-brown) 0%, var(--bn-brown-hi) 100%) !important;
+  color: var(--bn-gold) !important;
+  border: 1px solid rgba(255, 184, 28, 0.45) !important;
+}
+
+/* --- Navigation & Format Switcher --- */
+.nav-btn {
+  color: #d4d8e1 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+}
+
+.nav-btn:hover:not(:disabled) {
+  color: var(--bn-white) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-color: rgba(255, 184, 28, 0.28) !important;
+}
+
+.nav-btn.active {
+  background: var(--bn-gold) !important;
+  color: var(--bn-black) !important;
+  border-color: var(--bn-gold) !important;
+  font-weight: 700 !important;
+}
+
+.format-switcher {
+  background: var(--bn-anthracite) !important;
+  border: 1px solid var(--bn-border) !important;
+}
+
+.fmt-btn {
+  color: #cbd5e1 !important;
+}
+
+.fmt-btn.active {
+  background: var(--bn-gold) !important;
+  color: var(--bn-black) !important;
+  font-weight: 700 !important;
+}
+
+/* --- Barre de contr?les Anthracite + Contour Or --- */
+.studio-controls-bar {
+  background: var(--bn-anthracite-hi) !important;
+  border: 1px solid var(--bn-border) !important;
+  border-top: 2px solid var(--bn-brown-hi) !important;
+  color: var(--bn-white) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28) !important;
+}
+
+.ctrl-label {
+  color: var(--bn-gold) !important;
+}
+
+.ctrl-btn {
+  background: var(--bn-anthracite) !important;
+  color: #e5e7eb !important;
+  border: 1px solid var(--bn-border) !important;
+}
+
+.ctrl-btn:hover {
+  border-color: var(--bn-gold) !important;
+  color: var(--bn-white) !important;
+}
+
+.ctrl-btn.active {
+  background: var(--bn-gold) !important;
+  color: var(--bn-black) !important;
+  border-color: var(--bn-gold) !important;
+}
+
+/* --- Toile de carte Triptyque V2 (chaude & sobre, header ?quipe intact) --- */
+.tv2-card {
+  --tv2-canvas: #f3f1ec;
+  --tv2-border: rgba(74, 44, 29, 0.14);
+  background: linear-gradient(180deg, #f7f5f0 0%, #edeae3 100%) !important;
+  border: 1px solid rgba(74, 44, 29, 0.18) !important;
+}
+
+/* Liser? or/marron discret sur les modules blancs */
+.tv2-mod {
+  border-color: rgba(74, 44, 29, 0.12) !important;
+}
+
+/* Footer Bruins Numbers bien ancr? */
+.tv2-footer {
+  border-top: 1.5px solid rgba(74, 44, 29, 0.22) !important;
+  padding-top: 10px !important;
+}
+
+/* --- Correctif contraste Topbar & Format Switcher --- */
+.studio-nav {
+  background: var(--bn-anthracite) !important;
+  border: 1px solid var(--bn-border) !important;
+}
+
+.nav-btn:disabled {
+  color: #6b7280 !important;
+  background: transparent !important;
+  opacity: 0.85 !important;
+}
+
+.fmt-btn {
+  background: transparent !important;
+  color: #cbd5e1 !important;
+}
+
+.fmt-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--bn-white) !important;
+}
+
+/* --- Ligne de filtres joueurs (ALL/C/W/D/G + Selects + Search) --- */
+.team-chip {
+  background: var(--bn-anthracite) !important;
+  color: #d4d8e1 !important;
+  border: 1px solid var(--bn-border) !important;
+}
+
+.team-chip:hover {
+  border-color: var(--bn-gold) !important;
+  color: var(--bn-white) !important;
+}
+
+.team-chip.active {
+  background: var(--bn-gold) !important;
+  color: var(--bn-black) !important;
+  border-color: var(--bn-gold) !important;
+  font-weight: 700 !important;
+}
+
+.ctrl-select,
+.ctrl-input {
+  background: var(--bn-black) !important;
+  color: var(--bn-white) !important;
+  border: 1px solid var(--bn-border) !important;
+  color-scheme: dark;
+}
+
+.ctrl-select:focus,
+.ctrl-input:focus {
+  outline: none !important;
+  border-color: var(--bn-gold) !important;
+  box-shadow: 0 0 0 2px rgba(255, 184, 28, 0.2) !important;
+}
+
+.ctrl-input::placeholder {
+  color: #8c95a6 !important;
+}
+
+.ctrl-select option {
+  background: var(--bn-anthracite) !important;
+  color: var(--bn-white) !important;
+}
+
+.ctrl-player-select {
+  min-width: 260px;
+  border-color: rgba(255, 184, 28, 0.55) !important;
+}

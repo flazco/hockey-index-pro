@@ -117,7 +117,7 @@ export function Slide01Overview({ player, theme, ratio, salaryCapM }: Slide01Pro
         <div style={{ flex: 1.5, display: "grid", gridTemplateColumns: `repeat(${kpiEntries.length}, minmax(0, 1fr))`, gap: 8 }}>
           {kpiEntries.map(([k, v]) => (
             <div key={k} style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              <span className="tv2-cell-lbl">{k}</span>
+              <span className="tv2-cell-lbl" style={k === "ixG" ? { textTransform: "none" } : undefined}>{k}</span>
               <span style={{ fontSize: 20, fontWeight: 800, letterSpacing: "-0.025em", color: "#0F172A", lineHeight: 1.1 }}>
                 {formatKpiValue(k, v)}
               </span>

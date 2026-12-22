@@ -90,6 +90,18 @@ export function WarV2Container({ format }: { format: CanvasFormat }) {
     });
   }, [artifact, cohortFilter, teamFilter, query]);
 
+  const isFiltered = teamFilter !== "ALL" || cohortFilter !== "ALL";
+
+  useEffect(() => {
+    if (isFiltered && query) setQuery("");
+  }, [isFiltered, query]);
+
+  useEffect(() => {
+    if (isFiltered && filtered.length > 0 && !filtered.some((p) => p.identity.nhl_id === selectedId)) {
+      setSelectedId(filtered[0].identity.nhl_id);
+    }
+  }, [isFiltered, filtered, selectedId]);
+
   if (error) {
     return <div style={{ padding: 24, color: "#DC2626", fontWeight: 700 }}>Failed to load player_cards_v2.json: {error}</div>;
   }
@@ -199,7 +211,25 @@ export function WarV2Container({ format }: { format: CanvasFormat }) {
             ))}
           </select>
 
-          <input
+          {isFiltered ? (
+            <select
+              className="ctrl-select ctrl-player-select"
+              value={filtered.some((p) => p.identity.nhl_id === selectedId) ? selectedId : (filtered[0]?.identity.nhl_id ?? "")}
+              onChange={(e) => setSelectedId(Number(e.target.value))}
+              aria-label="Select filtered player"
+            >
+              {filtered.length === 0 ? (
+                <option value="">No players found</option>
+              ) : (
+                filtered.map((p) => (
+                  <option key={p.identity.nhl_id} value={p.identity.nhl_id}>
+                    {`${p.identity.first_name} ${p.identity.last_name} (${[p.identity.cohort, ...(teamFilter === "ALL" ? [p.identity.team_code] : [])].join(" · ")}) — OVR ${p.overview.index_ovr}`}
+                  </option>
+                ))
+              )}
+            </select>
+          ) : (
+            <input
             className="ctrl-input"
             type="search"
             placeholder="Search player..."
@@ -213,6 +243,7 @@ export function WarV2Container({ format }: { format: CanvasFormat }) {
               }
             }}
           />
+          )}
         </div>
       </div>
 

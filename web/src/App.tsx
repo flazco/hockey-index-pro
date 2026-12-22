@@ -60,8 +60,9 @@ export function App() {
     <div className="studio-shell">
       <header className="studio-topbar">
         <div className="brand-lockup">
-          <span className="brand-mark">Hockey Index</span>
-          <span className="brand-badge">V1 PRO</span>
+          <img src="/brand/Bruins-Numbers-Badge.png" alt="Bruins Numbers" className="brand-logo-img" />
+          <span className="brand-mark">Bruins Numbers</span>
+          <span className="brand-badge">V3.4</span>
         </div>
 
         <nav className="studio-nav">

@@ -397,14 +397,14 @@ export function TriptyqueFooter({
         style={{ display: "flex", alignItems: "center", gap: "10px" }}
       >
         <img
-          src="/brand/Hockey-Index_LogoWB.png"
-          alt="Hockey Index"
+          src="/brand/Bruins-Numbers-Badge.png"
+          alt="Bruins Numbers"
           style={{
             width: "34px",
             height: "34px",
             borderRadius: "9999px",
             objectFit: "cover",
-            backgroundColor: "#0F172A",
+            backgroundColor: "#0A0A0C", border: "1.5px solid #FFB81C",
             display: "block",
             flexShrink: 0,
           }}
@@ -419,7 +419,7 @@ export function TriptyqueFooter({
             letterSpacing: "0.01em",
           }}
         >
-          @HockeyIndex
+          @Bruins_Numbers
         </span>
       </div>
       <div
