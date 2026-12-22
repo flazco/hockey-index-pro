@@ -128,7 +128,7 @@ def export_batch(
                         if (!nameEl || !footEl) return false;
                         return (
                             nameEl.textContent.toLowerCase().includes(lastName.toLowerCase()) &&
-                            footEl.textContent.includes(marker)
+                            (footEl.dataset.slideLabel || footEl.textContent || '').includes(marker)
                         );
                     }""",
                     arg={"sel": card_selector, "lastName": last_name, "marker": expected_marker},
@@ -154,7 +154,7 @@ def export_batch(
                 out_file = player_dir / SLIDE_FILENAMES[slide]
                 card.screenshot(path=str(out_file))
                 exported_count += 1
-                print(f"    -> {out_file.relative_to(ROOT_DIR)}")
+                print(f"    -> {(out_file.resolve().relative_to(ROOT_DIR.resolve()) if out_file.resolve().is_relative_to(ROOT_DIR.resolve()) else out_file.resolve())}")
 
         browser.close()
 

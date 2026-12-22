@@ -57,7 +57,7 @@ def build_gradeboard_12d(
                 items=[
                     GradeItem(key="qs_pct", label="Quality Starts", pct=mp["qs_pct"], detail=f"{g['qs_pct']:.0f}%"),
                     GradeItem(key="rbs_inv", label="Low Blowout Rate", pct=mp["rbs_inv"], detail=f"RBS {g['rbs_pct']:.0f}%"),
-                    GradeItem(key="close_sv", label="Close +/-1 SV%", pct=mp["close_sv_pct"], detail=f"{g['close_sv_pct']:.1f}%"),
+                    GradeItem(key="close_sv", label="Close ±1 SV%", pct=mp["close_sv_pct"], detail=f"{g['close_sv_pct']:.1f}%"),
                 ],
             ),
             GradeDomain(
@@ -80,7 +80,7 @@ def build_gradeboard_12d(
     g_det, l_det = bl["det"]["g_vs_avg"]
 
     det_third = (
-        GradeItem(key="fo_net", label="Faceoff Net/60", pct=mp["fo_net_60"], detail=f"FO {ctx['fo_pct']:.1f}%")
+        GradeItem(key="fo_net", label="Faceoff Net/60", pct=mp["fo_net_60"], detail=(f"{ctx['fo_net_60']:+.1f}/60 · {ctx['fo_pct']:.1f}%" if ctx.get("fo_net_60") is not None else f"FO {ctx['fo_pct']:.1f}%"))
         if cohort == "C"
         else (
             GradeItem(key="hardest_shot", label="Hardest Shot", pct=mp["hardest_shot"], detail=f"{ctx['hardest_shot_mph']:.1f} mph" if ctx["hardest_shot_mph"] > 0 else "N/A")
@@ -121,7 +121,7 @@ def build_gradeboard_12d(
             vs_avg_goals=g_def,
             vs_avg_label=l_def,
             items=[
-                GradeItem(key="rapm_def", label="xGA/60 SAVED", pct=mp["rapm_xga_saved"], detail=f"{ctx['rapm_xga_saved_60']:+.2f}"),
+                GradeItem(key="rapm_def", label="RAPM xGA/60 Saved", pct=mp["rapm_xga_saved"], detail=f"{ctx['rapm_xga_saved_60']:+.2f}"),
                 GradeItem(key="xga_60", label="On-Ice xGA/60", pct=mp["xga_60_inv"], detail=f"{ctx['on_xga_60']:.2f}"),
                 GradeItem(key="pk_eff", label="Penalty Kill", pct=mp["pk_eff"], detail=(f"{ctx['rapm_pk_xga_saved_60']:+.2f}/60" if (mp["pk_eff"] is not None and ctx.get("has_st_rapm_pk")) else (f"{ctx['toi_pk_min']:.0f}m" if mp["pk_eff"] is not None else "<15m"))),
             ],

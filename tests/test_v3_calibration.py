@@ -108,3 +108,55 @@ def test_gradeboard_displays_isolated_st_rapm_and_keeps_neutral_guard() -> None:
     pk_item = next(it for d in domains for it in d.items if it.key == "pk_eff")
     assert pp_item.detail == "+0.89/60"
     assert pk_item.pct is None and pk_item.detail == "<15m"
+
+
+def test_special_teams_rapm_percentiles_not_compressed_by_nst_fallback() -> None:
+    """Verifie que les taux NST bruts (<15m) ne compressent pas les percentiles RAPM PP/PK."""
+    from hockey_index.engine.scoring import score_skater_cohort
+
+    pp_vals = [0.90, 0.55, 0.30, 0.15, 0.05, -0.05, -0.15, -0.35]
+    pk_vals = [0.60, 0.35, 0.20, 0.08, 0.00, -0.10, -0.22, -0.40]
+    rows = []
+    for i, (pp_v, pk_v) in enumerate(zip(pp_vals, pk_vals), start=1):
+        rows.append(
+            {
+                "nhl_id": i,
+                "toi_5v5_min": 500.0,
+                "toi_all_min": 650.0,
+                "team_gp": 35.0,
+                "toi_pp_min": 120.0,
+                "toi_pk_min": 60.0,
+                "has_st_rapm_pp": True,
+                "has_st_rapm_pk": True,
+                "rapm_pp_xg_60": pp_v,
+                "rapm_pk_xga_saved_60": pk_v,
+                "pp_xgf_60": round(7.68 + pp_v, 2),
+                "pk_xga_60": round(7.68 - pk_v, 2),
+            }
+        )
+    # 4 joueurs <15m avec valeurs NST brutes aberrantes qui polluaient l'ecart-type
+    for j, (raw_pp, raw_pk) in enumerate([(28.0, 0.0), (0.0, 26.0), (22.0, 1.0), (0.5, 24.0)], start=101):
+        rows.append(
+            {
+                "nhl_id": j,
+                "toi_5v5_min": 450.0,
+                "toi_all_min": 460.0,
+                "team_gp": 35.0,
+                "toi_pp_min": 3.0,
+                "toi_pk_min": 2.0,
+                "has_st_rapm_pp": False,
+                "has_st_rapm_pk": False,
+                "rapm_pp_xg_60": 0.0,
+                "rapm_pk_xga_saved_60": 0.0,
+                "pp_xgf_60": raw_pp,
+                "pk_xga_60": raw_pk,
+            }
+        )
+
+    scored = score_skater_cohort("C", rows)
+    assert scored[1]["metric_pcts"]["pp_eff"] >= 95
+    assert scored[8]["metric_pcts"]["pp_eff"] <= 20
+    assert scored[1]["metric_pcts"]["pk_eff"] >= 95
+    assert scored[8]["metric_pcts"]["pk_eff"] <= 20
+    assert scored[101]["metric_pcts"]["pp_eff"] is None
+    assert scored[101]["metric_pcts"]["pk_eff"] is None

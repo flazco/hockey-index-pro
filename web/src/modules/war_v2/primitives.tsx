@@ -367,7 +367,7 @@ export function TriptyqueHeader({
           <div className="tv2-header-ovr-meta">
             <span>INDEX OVR</span>
             <span>
-              {ordinalV2(ov.cohort_pct).toUpperCase()} {id.cohort} · CI +/-{ov.ovr_ci.toFixed(1)}
+              {ordinalV2(ov.cohort_pct).toUpperCase()} {id.cohort} · CI ±{ov.ovr_ci.toFixed(1)}
             </span>
           </div>
           <span className="tv2-header-ovr-num">{ov.index_ovr}</span>
@@ -379,23 +379,58 @@ export function TriptyqueHeader({
 
 export function TriptyqueFooter({
   slideLabel,
-  teamCode,
-  snapshotUtc,
 }: {
-  slideLabel: string;
-  teamCode: string;
-  snapshotUtc: string;
+  slideLabel?: string;
+  teamCode?: string;
+  snapshotUtc?: string;
 }) {
-  const cleanDate = snapshotUtc.replace("T", " ").replace("Z", " UTC");
+  const now = new Date();
+  const exportDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
   return (
-    <footer className="tv2-footer">
-      <div className="tv2-footer-brand">
-        <span>HOCKEY INDEX</span>
-        <span className="tv2-footer-badge">PRO V2.2</span>
-        <span style={{ color: "#64748B", fontWeight: 500 }}>@HOCKEYINDEX</span>
+    <footer
+      className="tv2-footer"
+      data-slide-label={slideLabel ?? ""}
+      style={{ alignItems: "center" }}
+    >
+      <div
+        className="tv2-footer-brand"
+        style={{ display: "flex", alignItems: "center", gap: "10px" }}
+      >
+        <img
+          src="/brand/Hockey-Index_LogoWB.png"
+          alt="Hockey Index"
+          style={{
+            width: "34px",
+            height: "34px",
+            borderRadius: "9999px",
+            objectFit: "cover",
+            backgroundColor: "#0F172A",
+            display: "block",
+            flexShrink: 0,
+          }}
+        />
+        <span
+          style={{
+            color: "#0F172A",
+            fontSize: "15px",
+            fontWeight: 700,
+            lineHeight: 1,
+            textTransform: "none",
+            letterSpacing: "0.01em",
+          }}
+        >
+          @HockeyIndex
+        </span>
       </div>
-      <div>
-        {slideLabel} · {teamCode} · {cleanDate}
+      <div
+        style={{
+          color: "#64748B",
+          fontSize: "13px",
+          fontWeight: 600,
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
+        {exportDate}
       </div>
     </footer>
   );
