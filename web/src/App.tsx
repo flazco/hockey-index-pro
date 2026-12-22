@@ -5,6 +5,7 @@ import { HeatmapsModule } from "./modules/HeatmapsModule";
 import { PlayoffsModule } from "./modules/PlayoffsModule";
 import { PostGameModule } from "./modules/PostGameModule";
 import { SlateLedgerModule } from "./modules/SlateLedgerModule";
+import { BruinsWarRoom } from "./modules/bruins_war_room/BruinsWarRoom";
 import { WarModule } from "./modules/WarModule";
 import type {
   ManifestArtifact,
@@ -15,7 +16,7 @@ import type {
   SpatialArtifact,
 } from "./types/artifacts";
 
-type TabId = "playoffs" | "slate" | "heatmaps" | "war" | "postgame";
+type TabId = "warroom" | "playoffs" | "slate" | "heatmaps" | "war" | "postgame";
 
 async function loadJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -24,7 +25,10 @@ async function loadJson<T>(url: string): Promise<T> {
 }
 
 export function App() {
-  const [tab, setTab] = useState<TabId>("playoffs");
+  const [tab, setTab] = useState<TabId>(() => {
+    const sp = new URLSearchParams(window.location.search);
+    return sp.get("tab") === "war" || sp.has("player") || sp.has("slide") ? "war" : "warroom";
+  });
   const [format, setFormat] = useState<CanvasFormat>("full");
   const [manifest, setManifest] = useState<ManifestArtifact | null>(null);
   const [playoffs, setPlayoffs] = useState<PlayoffArtifact | null>(null);
@@ -66,6 +70,9 @@ export function App() {
         </div>
 
         <nav className="studio-nav">
+          <button className={`nav-btn ${tab === "warroom" ? "active" : ""}`} onClick={() => setTab("warroom")}>
+            Bruins War Room
+          </button>
           <button className={`nav-btn ${tab === "playoffs" ? "active" : ""}`} onClick={() => setTab("playoffs")}>
             <Trophy size={14} /> Playoffs & Bracket
           </button>
@@ -107,6 +114,13 @@ export function App() {
           <div style={{ color: "var(--ws-muted)", fontFamily: "var(--font-mono)", fontSize: 13 }}>
             Chargement des artefacts V1 PRO...
           </div>
+        ) : tab === "warroom" ? (
+          <BruinsWarRoom
+            onOpenPlayer={(nhlId) => {
+              sessionStorage.setItem("bn_focus_player_id", String(nhlId));
+              setTab("war");
+            }}
+          />
         ) : tab === "playoffs" ? (
           <PlayoffsModule data={playoffs!} calibration={manifest!.calibration} format={format} />
         ) : tab === "slate" ? (

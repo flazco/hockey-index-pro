@@ -64,7 +64,17 @@ export function WarV2Container({ format }: { format: CanvasFormat }) {
             return;
           }
         }
-        if (json.players.length) setSelectedId(json.players[0].identity.nhl_id);
+        const focusId = Number(sessionStorage.getItem("bn_focus_player_id") || "0");
+      if (focusId) {
+        sessionStorage.removeItem("bn_focus_player_id");
+        const focusHit = json.players.find((p) => p.identity.nhl_id === focusId);
+        if (focusHit) {
+          setTeamFilter(focusHit.identity.team_code);
+          setSelectedId(focusHit.identity.nhl_id);
+        } else if (json.players.length) {
+          setSelectedId(json.players[0].identity.nhl_id);
+        }
+      } else if (json.players.length) setSelectedId(json.players[0].identity.nhl_id);
       })
       .catch((err) => {
         if (active) setError(String(err));
