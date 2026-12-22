@@ -175,7 +175,7 @@ export function WarV2Container({ format, focusPlayerId, onSendToTrade }: { forma
 
   return (
     <div className="tv2-shell">
-      <div className="studio-controls-bar" style={{ maxWidth: ratio === "4:5" ? 1080 : 1440, width: "100%" }}>
+      <div className="studio-controls-bar" style={{ maxWidth: view === "board" || view === "methodology" ? "none" : ratio === "4:5" ? 1080 : 1440, width: "100%" }}>
         <div className="ctrl-pills">
           <button className={`ctrl-btn ${view === "overview" ? "active" : ""}`} onClick={() => setView("overview")}>
             01 · Overview
@@ -278,7 +278,7 @@ export function WarV2Container({ format, focusPlayerId, onSendToTrade }: { forma
       {view === "methodology" ? (
         <MethodologyView totalPlayers={artifact.summary.total_players} salaryCapM={artifact.summary.salary_cap_m} />
       ) : view === "board" ? (
-        <div className="tv2-mod" style={{ width: "100%", maxWidth: 1120 }}>
+        <div className="tv2-mod" style={{ width: "100%" }}>
           <div className="tv2-mod-head">
             <span className="tv2-mod-title">{BRAND.studioTitle} · Cohort Leaderboard</span>
             <span className="tv2-mod-sub">{artifact.summary.total_players} PLAYERS AUDITED · OVR = 55 + 15*Z</span>

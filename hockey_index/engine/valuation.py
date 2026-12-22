@@ -1,6 +1,7 @@
 """Valorisation contractuelle ($M, Surplus 3 ans, ELC), Style Comps complets et géométrie WOWY."""
 
 from __future__ import annotations
+from hockey_index.config.seasons import season_short_label
 
 import math
 from typing import Any
@@ -74,7 +75,7 @@ def build_valuation_3y(
     is_elc = detect_elc(age, raw_cap, expiry_status, explicit_elc=explicit_elc)
 
     yearly: list[YearlyValuation] = []
-    for idx, (season_lbl, fv_y) in enumerate([("26-27", fv_26), ("27-28", fv_27), ("28-29", fv_28)]):
+    for idx, (season_lbl, fv_y) in enumerate([(season_short_label(offset=0), fv_26), (season_short_label(offset=1), fv_27), (season_short_label(offset=2), fv_28)]):
         signed = eff_cap > 0 and idx < max(1, years_left)
         ch_y = eff_cap if signed else 0.0
         yearly.append(

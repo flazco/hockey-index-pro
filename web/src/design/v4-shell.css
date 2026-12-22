@@ -128,3 +128,45 @@
   .v4-sb-id, .v4-sb-text, .v4-sb-tag, .v4-sb-label, .v4-sb-card, .v4-fresh-pill { display: none; }
   .v4-headbar { padding: 0 12px; }
 }
+
+/* V4.0 ? SEASON SELECTOR & BRUINS PULSE MODULE */
+.v4-season-select {
+  font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 5px 10px;
+  border-radius: 7px; background: #14171e; border: 1px solid var(--v4-gold); color: #ffb81c; cursor: pointer;
+}
+.bp-shell { display: flex; flex-direction: column; gap: 14px; }
+.bp-kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.bp-kpi { background: #13151a; border: 1px solid #262a34; border-radius: 10px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+.bp-kpi-lbl { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.08em; color: #8b93a5; }
+.bp-kpi-val { font-family: var(--font-display); font-size: 24px; line-height: 1.05; color: #fff; }
+.bp-kpi-val.gold { color: #ffb81c; }
+.bp-kpi-sub { font-family: var(--font-mono); font-size: 10.5px; color: #94a3b8; }
+.bp-dots { display: flex; gap: 4px; margin-top: 3px; }
+.bp-dot { width: 9px; height: 9px; border-radius: 50%; }
+.bp-dot.w { background: #34d399; } .bp-dot.otl { background: #ffb81c; } .bp-dot.l { background: #f87171; }
+.bp-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.bp-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.bp-chip { font-family: var(--font-mono); font-size: 11px; font-weight: 700; padding: 6px 11px; border-radius: 7px; border: 1px solid #262a34; background: #13151a; color: #cbd5e1; cursor: pointer; }
+.bp-chip.active { background: #ffb81c; color: #0a0a0c; border-color: #ffb81c; }
+.bp-toolbar-r { display: flex; align-items: center; gap: 10px; }
+.bp-search { background: #13151a; border: 1px solid #262a34; border-radius: 7px; padding: 6px 11px; color: #f3f4f6; font-size: 12px; width: 220px; }
+.bp-log-card { background: #11141a; border: 1px solid #262a34; border-radius: 10px; overflow: hidden; }
+.bp-log-head { display: flex; justify-content: space-between; align-items: center; padding: 9px 14px; background: #0c0e13; border-bottom: 1px solid #262a34; font-family: var(--font-mono); font-size: 10.5px; color: #94a3b8; }
+.bp-log-scroll { max-height: 310px; overflow-y: auto; }
+.bp-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.bp-table thead th { position: sticky; top: 0; background: #0d1016; color: #8b93a5; font-family: var(--font-mono); font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; padding: 8px 12px; text-align: left; border-bottom: 1px solid #262a34; }
+.bp-table tbody tr { cursor: pointer; border-bottom: 1px solid #1e222d; transition: background 0.12s; }
+.bp-table tbody tr:nth-child(even) { background: #151922; }
+.bp-table tbody tr:hover { background: rgba(255, 184, 28, 0.1); }
+.bp-table tbody tr.active { background: rgba(255, 184, 28, 0.18) !important; box-shadow: inset 3px 0 0 #ffb81c; }
+.bp-table tbody td { padding: 8px 12px; color: #f3f4f6; }
+.bp-table .mono { font-family: var(--font-mono); font-size: 11.5px; }
+.bp-table .muted { color: #8b93a5; }
+.bp-matchup { display: inline-flex; align-items: center; gap: 7px; }
+.bp-venue { font-family: var(--font-mono); font-size: 10.5px; color: #8b93a5; width: 18px; }
+.bp-opp-logo { width: 20px; height: 20px; object-fit: contain; }
+.bp-res { font-family: var(--font-mono); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 5px; }
+.bp-res.w { background: rgba(52, 211, 153, 0.16); color: #34d399; }
+.bp-res.otl { background: rgba(255, 184, 28, 0.16); color: #ffb81c; }
+.bp-res.l { background: rgba(248, 113, 113, 0.16); color: #f87171; }
+@media (max-width: 1100px) { .bp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { CardFrame, type CanvasFormat } from "../components/CardFrame";
 import { getTeamColor, getTeamLogoUrl, NHL_TEAM_META } from "../design/teams";
 import type { RecentGame, RecentGamesArtifact, ShotEvent } from "../types/artifacts";
@@ -6,6 +6,10 @@ import type { RecentGame, RecentGamesArtifact, ShotEvent } from "../types/artifa
 interface PostGameProps {
   data: RecentGamesArtifact;
   format: CanvasFormat;
+  initialGameId?: number | null;
+  hideSelector?: boolean;
+  extraControls?: ReactNode;
+  onOpenInBruins?: (gameId: number) => void;
 }
 
 // Patinoire complète horizontale NHL : X in [-100, +100] -> [12..612], Y in [-42.5, +42.5] -> [12..267]
@@ -220,9 +224,14 @@ function XgGameFlowChart({
   );
 }
 
-export function PostGameModule({ data, format }: PostGameProps) {
-  const [selectedGid, setSelectedGid] = useState<number>(data.games[0]?.game_id ?? 0);
-  const game: RecentGame = data.games.find((g) => g.game_id === selectedGid) ?? data.games[0];
+export function PostGameModule({ data, format, initialGameId, hideSelector, extraControls, onOpenInBruins }: PostGameProps) {
+  const [selectedGid, setSelectedGid] = useState<number>(initialGameId ?? data.games[0]?.game_id ?? 0);
+  useEffect(() => {
+    if (initialGameId && data.games.some((g) => g.game_id === initialGameId)) setSelectedGid(initialGameId);
+    else if (!data.games.some((g) => g.game_id === selectedGid)) setSelectedGid(data.games[0]?.game_id ?? 0);
+  }, [data, initialGameId]);
+  const game: RecentGame | undefined = data.games.find((g) => g.game_id === selectedGid) ?? data.games[0];
+  if (!game) return <div style={{ color: "#94a3b8", fontFamily: "var(--font-mono)", fontSize: 13 }}>Aucun match disponible.</div>;
 
   const awayCol = getTeamColor(game.away_team);
   const homeCol = getTeamColor(game.home_team);
@@ -235,7 +244,7 @@ export function PostGameModule({ data, format }: PostGameProps) {
   const homeXgShare = (100 * game.home_xg) / totXg;
   const winnerColor = game.home_score >= game.away_score ? homeCol : resolvedAwayCol;
 
-  const controls = (
+  const controls = hideSelector && !extraControls ? undefined : (
     <>
       <span className="ctrl-label">Recent Final Games ({data.games.length})</span>
       <select

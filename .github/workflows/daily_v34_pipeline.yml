@@ -9,7 +9,7 @@ on:
       season:
         description: "Saison NHL cible"
         required: false
-        default: "20262027"
+        default: ""
       ingest:
         description: "Télécharger les nouveaux matchs NHL"
         type: boolean
@@ -38,7 +38,6 @@ jobs:
       PYTHONUTF8: "1"
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       NST_API_KEY: ${{ secrets.NST_API_KEY }}
-      TARGET_SEASON: ${{ github.event.inputs.season || '20262027' }}
       LAKE_RELEASE_TAG: "data_lake_v3"
 
     steps:
@@ -63,6 +62,15 @@ jobs:
       - name: Install Python dependencies
         run: pip install -e ".[dev]"
 
+      - name: Resolve active NHL season
+        run: |
+          SEASON="${{ github.event.inputs.season }}"
+          if [ -z "$SEASON" ]; then
+            SEASON=$(python -c "from hockey_index.config.seasons import resolve_active_season; print(resolve_active_season())")
+          fi
+          echo "TARGET_SEASON=$SEASON" >> "$GITHUB_ENV"
+          echo "Active NHL season resolved: $SEASON"
+
       - name: Restore 3-Season Data Lake from GitHub Release
         run: |
           mkdir -p /tmp/lake
@@ -71,7 +79,7 @@ jobs:
             --pattern "season_${TARGET_SEASON}.tar.gz" \
             --dir /tmp/lake
           python scripts/sync_data_lake.py unpack /tmp/lake/history_2024_2026.tar.gz
-          python scripts/sync_data_lake.py unpack "/tmp/lake/season_${TARGET_SEASON}.tar.gz"
+          [ -f "/tmp/lake/season_${TARGET_SEASON}.tar.gz" ] && python scripts/sync_data_lake.py unpack "/tmp/lake/season_${TARGET_SEASON}.tar.gz" || echo "Nouvelle saison initialisee"
 
       - name: Run V3.4 Incremental Engine & Scientific Quality Gate
         run: |

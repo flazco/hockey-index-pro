@@ -2,32 +2,55 @@
   "version": "3.4.0-pro",
   "season": "20262027",
   "season_label": "2026\u201327",
-  "updated_utc": "2026-12-22T10:16:50Z",
+  "available_seasons": [
+    {
+      "id": "20262027",
+      "label": "2026\u201327",
+      "is_current": true,
+      "bruins_games": 31
+    },
+    {
+      "id": "20252026",
+      "label": "2025\u201326",
+      "is_current": false,
+      "bruins_games": 82
+    },
+    {
+      "id": "20242025",
+      "label": "2024\u201325",
+      "is_current": false,
+      "bruins_games": 82
+    }
+  ],
+  "updated_utc": "2026-12-22T19:04:04Z",
   "calibration": {
-    "updated_utc": "2026-12-22T10:16:48Z",
-    "graded_games": 452,
-    "accuracy_pct": 57.96,
-    "brier_score": 0.23971,
-    "brier_skill_score": 0.0407,
-    "log_loss": 0.67215,
-    "xg_oof_auc": 0.7929,
-    "xg_oof_brier": 0.05897
+    "updated_utc": "2026-12-13T11:05:51Z",
+    "graded_games": 378,
+    "accuracy_pct": 58.47,
+    "brier_score": 0.23784,
+    "brier_skill_score": 0.0482,
+    "log_loss": 0.66837,
+    "xg_oof_auc": 0.7766,
+    "xg_oof_brier": 0.0629
   },
   "v34_summary": {
-    "xg_oot_auc": 0.7774,
-    "rapm_5v5_med_se_net": 0.1388,
-    "st_rapm_r2_oos_pct": 4.081,
-    "contracts_qualified_pct": 98.0
+    "xg_oot_auc": 0.7771,
+    "rapm_5v5_med_se_net": 0.1387,
+    "st_rapm_r2_oos_pct": 3.969,
+    "contracts_qualified_pct": 98.5
   },
   "artifacts_bytes": {
-    "playoffs.json": 15977,
-    "slate.json": 4756,
-    "calibration.json": 222,
-    "spatial_profiles.json": 366287,
-    "war_board.json": 410527,
-    "player_cards.json": 8792993,
-    "player_cards_v2.json": 8887802,
-    "track_record_v3.json": 6506,
-    "recent_games.json": 271582
+    "playoffs.json": 16740,
+    "slate.json": 4931,
+    "calibration.json": 230,
+    "spatial_profiles.json": 390860,
+    "war_board.json": 405555,
+    "player_cards.json": 8533716,
+    "player_cards_v2.json": 8674124,
+    "track_record_v3.json": 6770,
+    "recent_games.json": 257941,
+    "bruins_games_20262027.json": 441540,
+    "bruins_games_20252026.json": 1236548,
+    "bruins_games_20242025.json": 1176989
   }
 }

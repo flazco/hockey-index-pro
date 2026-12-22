@@ -1,6 +1,7 @@
 """Dynamiques de variance court terme (IRS), trajectoire structurelle (ITS) et WAR 5 ans."""
 
 from __future__ import annotations
+from hockey_index.config.seasons import season_short_label
 
 from typing import Literal
 
@@ -164,18 +165,18 @@ def build_war_trajectory_5y(
 
     war_sd = max(0.35, min(1.35, ovr_ci / 4.2))
     return [
-        TrajectoryPoint(season="24-25", war=round(y24_war, 2) if y24_war is not None else None),
-        TrajectoryPoint(season="25-26", war=round(y25_war, 2) if y25_war is not None else None),
-        TrajectoryPoint(season="26-27", war=round(season_war, 2)),
+        TrajectoryPoint(season=season_short_label(offset=-2), war=round(y24_war, 2) if y24_war is not None else None),
+        TrajectoryPoint(season=season_short_label(offset=-1), war=round(y25_war, 2) if y25_war is not None else None),
+        TrajectoryPoint(season=season_short_label(offset=0), war=round(season_war, 2)),
         TrajectoryPoint(
-            season="27-28P",
+            season=season_short_label(offset=1, projected=True),
             war=p27,
             p10=round(p27 - 1.15 * war_sd, 2),
             p90=round(p27 + 1.15 * war_sd, 2),
             projected=True,
         ),
         TrajectoryPoint(
-            season="28-29P",
+            season=season_short_label(offset=2, projected=True),
             war=p28,
             p10=round(p28 - 1.55 * war_sd, 2),
             p90=round(p28 + 1.55 * war_sd, 2),

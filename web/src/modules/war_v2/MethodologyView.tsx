@@ -150,7 +150,7 @@ export function MethodologyView({ totalPlayers, salaryCapM }: { totalPlayers: nu
     {
       title: "4. Valuation, Dynamics & Automated Pre-Render QA",
       items: [
-        `Fair Market Value converts projected 84-GP WAR into annual $M at a $${salaryCapM.toFixed(0)}M cap (CBA 2026-27 $0.85M floor + $2.40M/WAR + star scarcity premium).`,
+        `Fair Market Value converts projected 84-GP WAR into annual $M at a $${salaryCapM.toFixed(0)}M cap (CBA league-minimum $0.85M floor + $2.40M/WAR + star scarcity premium).`,
         "Multi-source contract resolution with extension chaining tracks % Cap at signing, term, clauses, and ELCs with zero future-season leakage.",
         "IRS flags short-term PDO/SH%/A2 variance; ITS enforces asymmetric aging cliffs past 31 (skaters) and 32 (goalies).",
         `Automated QA suite (38+ unit tests + pre-render audit) validates 100% of the ${totalPlayers} NHL profiles before publication.`,
@@ -159,7 +159,7 @@ export function MethodologyView({ totalPlayers, salaryCapM }: { totalPlayers: nu
   ];
 
   return (
-    <div className="tv2-mod" style={{ width: "100%", maxWidth: 1080, padding: "22px 26px", gap: 18 }}>
+    <div className="tv2-mod" style={{ width: "100%", padding: "22px 26px", gap: 18 }}>
       <div className="tv2-mod-head" style={{ marginBottom: 4 }}>
         <span className="tv2-mod-title" style={{ fontSize: 14 }}>
           Hockey Index Pro V3.4 · Methodology &amp; Scientific Track Record

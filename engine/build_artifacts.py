@@ -12,6 +12,7 @@ from typing import Any
 import polars as pl
 
 from engine.config import DATA_LAKE_DIR, PUBLIC_DATA_DIR, SEASON_ID, SEASON_LABEL
+from hockey_index.config.seasons import season_full_label, season_window
 from engine.ingest.contracts import fetch_nhl_contracts
 from engine.ingest.pbp_shifts import ingest_season
 from engine.ingest.stints import build_season_stints
@@ -27,7 +28,7 @@ from hockey_index.engine.builder import build_v2_artifact
 from hockey_index.qa.backtest_v3 import run_benchmark
 from hockey_index.qa.calibrate_v34 import build_track_record
 
-DEFAULT_HISTORY_SEASONS: tuple[str, ...] = ("20242025", "20252026")
+DEFAULT_HISTORY_SEASONS: tuple[str, ...] = tuple(season_window(SEASON_ID, years=3)[:-1])
 
 
 def resolve_training_seasons(
@@ -211,6 +212,56 @@ def build_recent_games_artifact(season: str, n_games: int = 16) -> dict[str, Any
     }
 
 
+
+def build_team_games_artifact(season: str, team_code: str = "BOS") -> dict[str, Any]:
+    """Extrait tous les matchs termines d'une equipe (par defaut BOS) pour une saison avec tirs xG."""
+    season_dir = DATA_LAKE_DIR / season
+    games_df = pl.read_parquet(season_dir / "games.parquet").filter(
+        (pl.col("home_team") == team_code) | (pl.col("away_team") == team_code)
+    ).sort(["game_date", "game_id"], descending=True)
+    if "away_score" in games_df.columns and "home_score" in games_df.columns:
+        games_df = games_df.filter(pl.col("away_score").is_not_null() & pl.col("home_score").is_not_null())
+    shots_df = pl.read_parquet(season_dir / "shots_xg.parquet")
+    rosters_df = pl.read_parquet(season_dir / "rosters.parquet")
+    gids = games_df["game_id"].to_list()
+    name_map = {
+        int(r[0]): str(r[1])
+        for r in rosters_df.filter(pl.col("game_id").is_in(gids))
+        .select(["player_id", "name"]).unique(subset=["player_id"]).iter_rows()
+    }
+    sub_shots = shots_df.filter(pl.col("game_id").is_in(gids)).sort(["game_id", "period", "period_sec", "event_id"])
+    shots_by_gid: dict[int, list[dict[str, Any]]] = {int(g): [] for g in gids}
+    for r in sub_shots.iter_rows(named=True):
+        gid = int(r["game_id"])
+        sid = r.get("shooter_id")
+        shots_by_gid[gid].append({
+            "sec": int(r["game_sec"]), "per": int(r["period"]), "team": str(r["event_team"]),
+            "is_home": bool(r["is_home_event"]), "is_goal": bool(r["is_goal"]),
+            "sog": r["type_key"] in ("goal", "shot-on-goal"), "state": str(r["xg_bucket"]),
+            "shot_type": str(r.get("shot_type") or ""), "x": round(float(r["x_norm"]), 1),
+            "y": round(float(r["y_norm"]), 1), "xg": round(float(r["xg_flurry"]), 4),
+            "shooter": name_map.get(int(sid), "") if sid is not None else "",
+        })
+    out_games: list[dict[str, Any]] = []
+    for g in games_df.iter_rows(named=True):
+        gid = int(g["game_id"])
+        gs = shots_by_gid.get(gid, [])
+        out_games.append({
+            "game_id": gid, "game_date": str(g["game_date"]),
+            "away_team": str(g["away_team"]), "home_team": str(g["home_team"]),
+            "away_score": int(g["away_score"]), "home_score": int(g["home_score"]),
+            "period_type": str(g["period_type"]),
+            "away_xg": round(sum(s["xg"] for s in gs if not s["is_home"]), 2),
+            "home_xg": round(sum(s["xg"] for s in gs if s["is_home"]), 2),
+            "away_xg_5v5": round(sum(s["xg"] for s in gs if not s["is_home"] and s["state"] == "5v5"), 2),
+            "home_xg_5v5": round(sum(s["xg"] for s in gs if s["is_home"] and s["state"] == "5v5"), 2),
+            "away_sog": sum(1 for s in gs if not s["is_home"] and s["sog"]),
+            "home_sog": sum(1 for s in gs if s["is_home"] and s["sog"]),
+            "shots": gs,
+        })
+    return {"season": season, "team": team_code, "updated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "games": out_games}
+
+
 def publish_public_artifacts(season: str = SEASON_ID, out_dir: Path = PUBLIC_DATA_DIR) -> dict[str, Any]:
     """Publie atomiquement les artefacts validés (V1 + V3.4) vers web/public/data/."""
     season_dir = DATA_LAKE_DIR / season
@@ -240,12 +291,31 @@ def publish_public_artifacts(season: str = SEASON_ID, out_dir: Path = PUBLIC_DAT
     recent_dst.write_text(json.dumps(recent_payload), encoding="utf-8")
     copied["recent_games.json"] = recent_dst.stat().st_size
 
+    available_seasons: list[dict[str, Any]] = []
+    lake_seasons = sorted(
+        [d.name for d in DATA_LAKE_DIR.iterdir() if d.is_dir() and len(d.name) == 8 and d.name.isdigit() and (d / "games.parquet").exists() and (d / "shots_xg.parquet").exists()],
+        reverse=True,
+    )
+    for sid in lake_seasons:
+        bos_payload = build_team_games_artifact(season=sid, team_code="BOS")
+        bos_fname = f"bruins_games_{sid}.json"
+        bos_dst = out_dir / bos_fname
+        bos_dst.write_text(json.dumps(bos_payload, separators=(",", ":")), encoding="utf-8")
+        copied[bos_fname] = bos_dst.stat().st_size
+        available_seasons.append({
+            "id": sid,
+            "label": season_full_label(sid),
+            "is_current": sid == season,
+            "bruins_games": len(bos_payload["games"]),
+        })
+
     cal = json.loads((out_dir / "calibration.json").read_text(encoding="utf-8"))
     track = json.loads((out_dir / "track_record_v3.json").read_text(encoding="utf-8"))
     manifest = {
         "version": "3.4.0-pro",
         "season": season,
-        "season_label": SEASON_LABEL,
+        "season_label": season_full_label(season),
+        "available_seasons": available_seasons,
         "updated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "calibration": cal,
         "v34_summary": {

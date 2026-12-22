@@ -163,7 +163,7 @@ export function Slide03FullLog({ player, theme, ratio }: Slide03Props) {
                 </thead>
                 <tbody>
                   <tr>
-                    <td className="left">2026-27</td>
+                    <td className="left">20{player.overview.valuation_3y.yearly?.[0]?.season ?? "26-27"}</td>
                     <td>{player.sample_guard.games_played} / {player.sample_guard.goalie_starts}</td>
                     <td>{String(kpi.REC ?? "—")}</td>
                     <td style={{ fontWeight: 800, color: "#1D4ED8" }}>{Number(kpi["SV%"] ?? 0).toFixed(3)}</td>
@@ -327,7 +327,7 @@ export function Slide03FullLog({ player, theme, ratio }: Slide03Props) {
         </thead>
         <tbody>
           <tr>
-            <td className="left">2026-27 Season</td>
+            <td className="left">20{player.overview.valuation_3y.yearly?.[0]?.season ?? "26-27"} Season</td>
             <td>{prod.GP}</td>
             <td>{prod.G}</td>
             <td>{prod.A1}</td>

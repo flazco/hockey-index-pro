@@ -1,3 +1,4 @@
+import { BRAND } from "../config/brand";
 import type { CSSProperties, ReactNode } from "react";
 
 export type CanvasFormat = "full" | "4x3" | "4x5";
@@ -68,8 +69,7 @@ export function CardFrame({
 
         <footer className="bc-footer">
           <span>
-            <strong>@HOCKEYINDEX</strong> · V1 PRO ENGINE (5v5 xG v2 · RIDGE RAPM · 10K MONTE CARLO)
-          </span>
+            <strong>{BRAND.cardSignature}</strong> ? {BRAND.engineVersion} ENGINE (5v5 xG V3.2 ? RIDGE RAPM ? 10K MONTE CARLO)</span>
           <span>UPDATED {dateShort}</span>
         </footer>
       </article>

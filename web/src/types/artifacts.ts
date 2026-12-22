@@ -53,7 +53,15 @@ export interface CalibrationSnapshot {
   xg_oof_brier: number;
 }
 
+export interface SeasonOption {
+  id: string;
+  label: string;
+  is_current?: boolean;
+  bruins_games?: number;
+}
+
 export interface ManifestArtifact {
+  available_seasons?: SeasonOption[];
   version: string;
   season: string;
   season_label: string;
