@@ -169,7 +169,7 @@ body {
 /* --- Conteneur Studio (Barre de pilotage HORS carte + Carte Blanche Pure) --- */
 .canvas-wrapper {
   width: 100%;
-  max-width: 1260px;
+  max-width: none;
   display: flex;
   flex-direction: column;
   align-items: center;

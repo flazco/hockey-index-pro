@@ -1,22 +1,26 @@
-import { useEffect, useState } from "react";
-import { Activity, Flame, Layers, Shield, Trophy } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import {
+  Activity, Archive, ArrowLeftRight, ChevronLeft, ChevronRight,
+  Flame, Radio, Search, Shield, Trophy, Users,
+} from "lucide-react";
 import type { CanvasFormat } from "./components/CardFrame";
+import { CommandPalette, type NavShortcut, type WorkspaceId } from "./components/CommandPalette";
+import { BRAND } from "./config/brand";
+import "./design/v4-shell.css";
+import { BruinsWarRoom } from "./modules/bruins_war_room/BruinsWarRoom";
 import { HeatmapsModule } from "./modules/HeatmapsModule";
 import { PlayoffsModule } from "./modules/PlayoffsModule";
 import { PostGameModule } from "./modules/PostGameModule";
 import { SlateLedgerModule } from "./modules/SlateLedgerModule";
-import { BruinsWarRoom } from "./modules/bruins_war_room/BruinsWarRoom";
 import { WarModule } from "./modules/WarModule";
+import type { PlayerCardsV2Artifact } from "./modules/war_v2/types";
 import type {
-  ManifestArtifact,
-  PlayerCardsArtifact,
-  PlayoffArtifact,
-  RecentGamesArtifact,
-  SlateArtifact,
-  SpatialArtifact,
+  ManifestArtifact, PlayoffArtifact, RecentGamesArtifact, SlateArtifact, SpatialArtifact,
 } from "./types/artifacts";
 
-type TabId = "warroom" | "playoffs" | "slate" | "heatmaps" | "war" | "postgame";
+type BruinsViewId = "pulse" | "roster" | "chemistry" | "trade" | "vault";
+type LeagueViewId = "slate" | "playoffs" | "scouting" | "heatmaps";
+type AnyViewId = BruinsViewId | LeagueViewId;
 
 async function loadJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
@@ -24,17 +28,55 @@ async function loadJson<T>(url: string): Promise<T> {
   return res.json();
 }
 
+const SHORTCUTS: NavShortcut[] = [
+  { id: "b-pulse", workspace: "bruins", viewId: "pulse", code: "01", label: "Pulse & Post-Game", hint: "Derniers matchs BOS, bilan et flux quotidien" },
+  { id: "b-roster", workspace: "bruins", viewId: "roster", code: "02", label: "Roster & Cap", hint: "Effectif BOS, contrats, Fair Value et courbe WAR 5 ans" },
+  { id: "b-chem", workspace: "bruins", viewId: "chemistry", code: "03", label: "Chemistry Lab", hint: "Matrice WOWY 5v5 et alignement Bruins (Jalon 4)" },
+  { id: "b-trade", workspace: "bruins", viewId: "trade", code: "04", label: "Trade & Target Lab", hint: "Scanner 31 équipes et simulateur d'échange BOS" },
+  { id: "b-vault", workspace: "bruins", viewId: "vault", code: "05", label: "Vault 1924", hint: "Archives, faits historiques et jalons carrière (Jalon 3)" },
+  { id: "l-slate", workspace: "league", viewId: "slate", code: "01", label: "Matchday & Slate", hint: "Matchs LNH du jour, modèle et probabilités" },
+  { id: "l-playoffs", workspace: "league", viewId: "playoffs", code: "02", label: "Playoffs & Race", hint: "Simulations Monte Carlo 32 équipes et classement" },
+  { id: "l-scout", workspace: "league", viewId: "scouting", code: "03", label: "Scouting 32", hint: "Cartes joueurs V3.4 WAR & RAPM et leaderboards" },
+  { id: "l-heat", workspace: "league", viewId: "heatmaps", code: "04", label: "Heatmaps KDE", hint: "Profils spatiaux xG des 32 équipes LNH" },
+];
+
+const EXPORTABLE_VIEWS = new Set<AnyViewId>(["pulse", "slate", "playoffs", "scouting", "heatmaps"]);
+
+function navIcon(viewId: AnyViewId) {
+  switch (viewId) {
+    case "pulse": return <Radio size={15} />;
+    case "roster": return <Users size={15} />;
+    case "chemistry": return <Flame size={15} />;
+    case "trade": return <ArrowLeftRight size={15} />;
+    case "vault": return <Archive size={15} />;
+    case "slate": return <Activity size={15} />;
+    case "playoffs": return <Trophy size={15} />;
+    case "scouting": return <Shield size={15} />;
+    case "heatmaps": return <Flame size={15} />;
+  }
+}
+
 export function App() {
-  const [tab, setTab] = useState<TabId>(() => {
+  const [workspace, setWorkspace] = useState<WorkspaceId>(() => {
     const sp = new URLSearchParams(window.location.search);
-    return sp.get("tab") === "war" || sp.has("player") || sp.has("slide") ? "war" : "warroom";
+    return sp.get("tab") === "war" || sp.has("player") || sp.has("slide") ? "league" : "bruins";
   });
+  const [bruinsView, setBruinsView] = useState<BruinsViewId>("roster");
+  const [leagueView, setLeagueView] = useState<LeagueViewId>(() => {
+    const sp = new URLSearchParams(window.location.search);
+    return sp.get("tab") === "war" || sp.has("player") || sp.has("slide") ? "scouting" : "slate";
+  });
+  const [collapsed, setCollapsed] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
   const [format, setFormat] = useState<CanvasFormat>("full");
+  const [focusPlayerId, setFocusPlayerId] = useState<number | null>(null);
+  const [tradeBridge, setTradeBridge] = useState<{ nhlId: number; seq: number } | null>(null);
+
   const [manifest, setManifest] = useState<ManifestArtifact | null>(null);
   const [playoffs, setPlayoffs] = useState<PlayoffArtifact | null>(null);
   const [slate, setSlate] = useState<SlateArtifact | null>(null);
   const [spatial, setSpatial] = useState<SpatialArtifact | null>(null);
-  const [playerCards, setPlayerCards] = useState<PlayerCardsArtifact | null>(null);
+  const [cardsV2, setCardsV2] = useState<PlayerCardsV2Artifact | null>(null);
   const [recentGames, setRecentGames] = useState<RecentGamesArtifact | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -44,95 +86,213 @@ export function App() {
       loadJson<PlayoffArtifact>("/data/playoffs.json"),
       loadJson<SlateArtifact>("/data/slate.json"),
       loadJson<SpatialArtifact>("/data/spatial_profiles.json"),
-      loadJson<PlayerCardsArtifact>("/data/player_cards.json"),
+      loadJson<PlayerCardsV2Artifact>("/data/player_cards_v2.json"),
       loadJson<RecentGamesArtifact>("/data/recent_games.json"),
     ])
-      .then(([m, p, s, sp, pc, rg]) => {
-        setManifest(m);
-        setPlayoffs(p);
-        setSlate(s);
-        setSpatial(sp);
-        setPlayerCards(pc);
-        setRecentGames(rg);
+      .then(([m, p, s, sp, c2, rg]) => {
+        setManifest(m); setPlayoffs(p); setSlate(s); setSpatial(sp); setCardsV2(c2); setRecentGames(rg);
       })
       .catch((err) => setError(String(err)));
   }, []);
 
-  const ready = Boolean(manifest && playoffs && slate && spatial && playerCards && recentGames);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const activeView: AnyViewId = workspace === "bruins" ? bruinsView : leagueView;
+  const sideItems = useMemo(() => SHORTCUTS.filter((s) => s.workspace === workspace), [workspace]);
+  const activeMeta = useMemo(() => SHORTCUTS.find((s) => s.workspace === workspace && s.viewId === activeView), [workspace, activeView]);
+
+  useEffect(() => {
+    if (activeMeta) document.title = BRAND.viewTitle(activeMeta.label);
+  }, [activeMeta]);
+
+  const handleNavigate = useCallback((ws: WorkspaceId, viewId: string) => {
+    setWorkspace(ws);
+    if (ws === "bruins") setBruinsView(viewId as BruinsViewId);
+    else setLeagueView(viewId as LeagueViewId);
+  }, []);
+
+  const handleOpenPlayer = useCallback((nhlId: number) => {
+    sessionStorage.setItem("bn_focus_player_id", String(nhlId));
+    setFocusPlayerId(nhlId);
+    setWorkspace("league");
+    setLeagueView("scouting");
+  }, []);
+
+  const handleSendToTrade = useCallback((nhlId: number) => {
+    setTradeBridge((prev) => ({ nhlId, seq: (prev?.seq ?? 0) + 1 }));
+    setWorkspace("bruins");
+    setBruinsView("trade");
+  }, []);
+
+  const ready = Boolean(manifest && playoffs && slate && spatial && cardsV2 && recentGames);
+  const manMeta = manifest as { season_label?: string; updated_utc?: string } | null;
+  const seasonLabel = manMeta?.season_label ?? (cardsV2 ? `${cardsV2.season.slice(0, 4)}–${cardsV2.season.slice(6, 8)}` : "2026–27");
+  const updatedStr = useMemo(() => {
+    const raw = manMeta?.updated_utc ?? cardsV2?.summary.updated_utc;
+    if (!raw) return "MAJ auto";
+    const d = new Date(raw);
+    return Number.isNaN(d.getTime()) ? "MAJ auto" : `MAJ ${d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+  }, [manMeta, cardsV2]);
+
+  const bosCount = useMemo(() => cardsV2?.players.filter((p) => p.identity.team_code === "BOS").length ?? 0, [cardsV2]);
 
   return (
-    <div className="studio-shell">
-      <header className="studio-topbar">
-        <div className="brand-lockup">
-          <img src="/brand/Bruins-Numbers-Badge.png" alt="Bruins Numbers" className="brand-logo-img" />
-          <span className="brand-mark">Bruins Numbers</span>
-          <span className="brand-badge">V3.4</span>
+    <div className={`v4-layout ws-${workspace}`}>
+      {/* SIDE BAR */}
+      <aside className={`v4-sidebar ${collapsed ? "collapsed" : ""}`}>
+        <div className="v4-sb-brand">
+          <img src="/brand/Bruins-Numbers-Badge.png" alt={BRAND.author} className="v4-sb-logo" />
+          {!collapsed && (
+            <div className="v4-sb-id">
+              <span className="v4-sb-name">{BRAND.studioTitle}</span>
+              <span className="v4-sb-sub">{workspace === "bruins" ? "Bruins HQ" : "NHL League"}</span>
+            </div>
+          )}
         </div>
 
-        <nav className="studio-nav">
-          <button className={`nav-btn ${tab === "warroom" ? "active" : ""}`} onClick={() => setTab("warroom")}>
-            Bruins War Room
-          </button>
-          <button className={`nav-btn ${tab === "playoffs" ? "active" : ""}`} onClick={() => setTab("playoffs")}>
-            <Trophy size={14} /> Playoffs & Bracket
-          </button>
-          <button className={`nav-btn ${tab === "slate" ? "active" : ""}`} onClick={() => setTab("slate")}>
-            <Activity size={14} /> Slate & Ledger
-          </button>
-          <button className={`nav-btn ${tab === "heatmaps" ? "active" : ""}`} onClick={() => setTab("heatmaps")}>
-            <Flame size={14} /> KDE Heatmaps
-          </button>
-          <button className={`nav-btn ${tab === "war" ? "active" : ""}`} onClick={() => setTab("war")}>
-            <Shield size={14} /> WAR & RAPM
-          </button>
-          <button className={`nav-btn ${tab === "postgame" ? "active" : ""}`} onClick={() => setTab("postgame")}>
-            <Layers size={14} /> Post-Game
-          </button>
+        <nav className="v4-sb-nav" aria-label="Navigation principale">
+          {!collapsed && (
+            <div className="v4-sb-label">{workspace === "bruins" ? "Boston Bruins OS" : "Référentiel 32 Équipes"}</div>
+          )}
+          {sideItems.map((item) => {
+            const isAct = activeView === item.viewId;
+            return (
+              <button
+                key={item.id}
+                className={`v4-sb-item ${isAct ? "active" : ""}`}
+                onClick={() => handleNavigate(item.workspace, item.viewId)}
+                title={item.label}
+              >
+                <span className="v4-sb-icon">{navIcon(item.viewId as AnyViewId)}</span>
+                {!collapsed && <span className="v4-sb-text">{item.code} · {item.label}</span>}
+                {!collapsed && (item.viewId === "vault" || item.viewId === "chemistry") && (
+                  <span className="v4-sb-tag">{item.viewId === "vault" ? "J3" : "J4"}</span>
+                )}
+              </button>
+            );
+          })}
         </nav>
 
-        <div className="format-switcher">
-          {(
-            [
-              ["full", "FULL"],
-              ["4x3", "X 4:3"],
-              ["4x5", "MOB 4:5"],
-            ] as [CanvasFormat, string][]
-          ).map(([f, label]) => (
-            <button key={f} className={`fmt-btn ${format === f ? "active" : ""}`} onClick={() => setFormat(f)}>
-              {label}
-            </button>
-          ))}
+        <div className="v4-sb-bottom">
+          {!collapsed && (
+            <div className="v4-sb-card">
+              <div className="v4-sb-card-k">Saison active · {seasonLabel}</div>
+              <div className="v4-sb-card-v">
+                {bosCount} Bruins · {cardsV2?.summary.total_players ?? 0} profils LNH
+              </div>
+            </div>
+          )}
+          <button className="v4-sb-toggle" onClick={() => setCollapsed((c) => !c)} title="Replier / déplier la barre">
+            {collapsed ? <ChevronRight size={15} /> : <><ChevronLeft size={15} /> Réduire</>}
+          </button>
         </div>
-      </header>
+      </aside>
 
-      <main className="studio-stage">
-        {error ? (
-          <div style={{ color: "#dc2626", fontFamily: "var(--font-mono)", fontSize: 13 }}>
-            Erreur de chargement : {error}
+      {/* COLONNE PRINCIPALE */}
+      <div className="v4-main-col">
+        <header className="v4-headbar">
+          <div className="v4-ws-switch" role="tablist" aria-label="Espace de travail">
+            <button className={`v4-ws-btn bruins ${workspace === "bruins" ? "active" : ""}`} onClick={() => setWorkspace("bruins")}>
+              Bruins HQ
+            </button>
+            <button className={`v4-ws-btn league ${workspace === "league" ? "active" : ""}`} onClick={() => setWorkspace("league")}>
+              NHL League
+            </button>
           </div>
-        ) : !ready ? (
-          <div style={{ color: "var(--ws-muted)", fontFamily: "var(--font-mono)", fontSize: 13 }}>
-            Chargement des artefacts V1 PRO...
+
+          <button className="v4-cmd-trigger" onClick={() => setCmdOpen(true)}>
+            <span className="v4-cmd-trigger-l"><Search size={14} /> Rechercher un joueur, équipe ou vue...</span>
+            <kbd className="v4-kbd">Ctrl+K</kbd>
+          </button>
+
+          <div className="v4-hb-right">
+            <span className="v4-season-pill">{seasonLabel}</span>
+            <span className="v4-fresh-pill"><span className="v4-fresh-dot" />{updatedStr}</span>
           </div>
-        ) : tab === "warroom" ? (
-          <BruinsWarRoom
-            onOpenPlayer={(nhlId) => {
-              sessionStorage.setItem("bn_focus_player_id", String(nhlId));
-              setTab("war");
-            }}
-          />
-        ) : tab === "playoffs" ? (
-          <PlayoffsModule data={playoffs!} calibration={manifest!.calibration} format={format} />
-        ) : tab === "slate" ? (
-          <SlateLedgerModule slate={slate!} calibration={manifest!.calibration} format={format} />
-        ) : tab === "heatmaps" ? (
-          <HeatmapsModule data={spatial!} format={format} />
-        ) : tab === "war" ? (
-          <WarModule data={playerCards!} format={format} />
-        ) : (
-          <PostGameModule data={recentGames!} format={format} />
-        )}
-      </main>
+        </header>
+
+        <main className="v4-stage">
+          {activeMeta && (
+            <div className="v4-view-header">
+              <div>
+                <div className="v4-crumb">
+                  {workspace === "bruins" ? "BRUINS HQ" : "NHL LEAGUE"} / {activeMeta.code} · {activeMeta.label}
+                </div>
+                <h1 className="v4-view-title">{activeMeta.label}</h1>
+              </div>
+
+              {EXPORTABLE_VIEWS.has(activeView) && (
+                <div className="v4-fmt-bar">
+                  {([["full", "FULL"], ["4x3", "X 4:3"], ["4x5", "MOB 4:5"]] as [CanvasFormat, string][]).map(([f, lbl]) => (
+                    <button key={f} className={`v4-fmt-btn ${format === f ? "active" : ""}`} onClick={() => setFormat(f)}>
+                      {lbl}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {error ? (
+            <div style={{ color: "#f87171", fontFamily: "var(--font-mono)", fontSize: 13 }}>Erreur de chargement : {error}</div>
+          ) : !ready ? (
+            <div style={{ color: "#94a3b8", fontFamily: "var(--font-mono)", fontSize: 13 }}>Chargement de la plateforme {BRAND.author}...</div>
+          ) : workspace === "bruins" ? (
+            bruinsView === "pulse" ? (
+              <PostGameModule data={recentGames!} format={format} />
+            ) : bruinsView === "vault" ? (
+              <div className="bwr-placeholder">
+                <h3>05 · Bruins Vault 1924 (Jalon 3)</h3>
+                <p>
+                  Mémoire historique centenaire (Ce jour-là, bannières, ères), radar de jalons carrière des Bruins actifs
+                  et archives multi-saisons (2024–25, 2025–26, {seasonLabel}) alimentés directement depuis ta base Boston Bruins.
+                </p>
+              </div>
+            ) : (
+              <BruinsWarRoom
+                activeView={bruinsView}
+                artifactData={cardsV2}
+                externalTrade={tradeBridge}
+                onOpenPlayer={handleOpenPlayer}
+              />
+            )
+          ) : leagueView === "slate" ? (
+            <SlateLedgerModule slate={slate!} calibration={manifest!.calibration} format={format} />
+          ) : leagueView === "playoffs" ? (
+            <PlayoffsModule data={playoffs!} calibration={manifest!.calibration} format={format} />
+          ) : leagueView === "scouting" ? (
+            <WarModule format={format} focusPlayerId={focusPlayerId} onSendToTrade={handleSendToTrade} />
+          ) : (
+            <HeatmapsModule data={spatial!} format={format} />
+          )}
+        </main>
+
+        <footer className="v4-footer">
+          <span><strong>© {new Date().getFullYear()} {BRAND.author}</strong> · {BRAND.subtitle} ({BRAND.engineVersion})</span>
+          <span>
+            Modèle xG/RAPM · {manifest?.calibration.graded_games ?? 0} matchs calibrés (AUC {(manifest?.calibration.xg_oof_auc ?? 0).toFixed(3)} · Brier {(manifest?.calibration.brier_score ?? 0).toFixed(3)}) · Sources NHL API &amp; EDGE
+          </span>
+        </footer>
+      </div>
+
+      <CommandPalette
+        open={cmdOpen}
+        onClose={() => setCmdOpen(false)}
+        players={cardsV2?.players ?? []}
+        shortcuts={SHORTCUTS}
+        onNavigate={handleNavigate}
+        onOpenPlayer={handleOpenPlayer}
+        onSendToTrade={handleSendToTrade}
+      />
     </div>
   );
 }

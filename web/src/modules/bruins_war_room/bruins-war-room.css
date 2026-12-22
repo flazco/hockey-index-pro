@@ -3,7 +3,7 @@
    ========================================================================== */
 .bwr-shell {
   width: 100%;
-  max-width: 1320px;
+  max-width: none;
   margin: 0 auto;
   display: flex;
   flex-direction: column;
@@ -638,4 +638,406 @@
   font-size: 13.5px;
   line-height: 1.55;
   color: #9ca3af;
+}
+
+/* ==========================================================================
+   LOT 2 ? TRADE SIMULATOR & NHL TARGET SCANNER
+   ========================================================================== */
+.bwr-trade-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bwr-sim-box {
+  border-top: 2px solid #ffb81c;
+  gap: 14px;
+}
+
+.bwr-sim-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .bwr-sim-cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.bwr-sim-side {
+  background: #101216;
+  border: 1px solid #282c36;
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bwr-sim-side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.bwr-sim-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border-radius: 5px;
+}
+
+.bwr-sim-tag.out {
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+  border: 1px solid rgba(239, 68, 68, 0.35);
+}
+
+.bwr-sim-tag.in {
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+.bwr-sim-cap-sum {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #ffb81c;
+}
+
+.bwr-select-dark,
+.bwr-input-dark {
+  background: #0a0a0c;
+  color: #ffffff;
+  border: 1px solid #2e323b;
+  border-radius: 7px;
+  padding: 7px 10px;
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  color-scheme: dark;
+}
+
+.bwr-select-dark:focus,
+.bwr-input-dark:focus {
+  outline: none;
+  border-color: #ffb81c;
+}
+
+.bwr-select-dark.compact {
+  padding: 6px 9px;
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+}
+
+.bwr-input-dark {
+  min-width: 230px;
+  flex: 1;
+}
+
+.bwr-piece-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bwr-piece-empty {
+  font-size: 12px;
+  color: #6b7280;
+  border: 1px dashed #2e323b;
+  border-radius: 8px;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.bwr-piece-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #16181c;
+  border: 1px solid #2e323b;
+  border-left: 3px solid #f87171;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+
+.bwr-piece-row.in {
+  border-left-color: #34d399;
+}
+
+.bwr-piece-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #ffb81c;
+  background: #0a0a0c;
+  flex-shrink: 0;
+}
+
+.bwr-piece-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.bwr-piece-name {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.bwr-piece-team {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: #4a2c1d;
+  color: #ffb81c;
+}
+
+.bwr-piece-ovr {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #ffb81c;
+}
+
+.bwr-piece-meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #9ca3af;
+  margin-top: 2px;
+}
+
+.bwr-ret-btn {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 4px 7px;
+  border-radius: 5px;
+  border: 1px solid #2e323b;
+  background: #0a0a0c;
+  color: #cbd5e1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bwr-ret-btn.active {
+  background: #4a2c1d;
+  color: #ffb81c;
+  border-color: #ffb81c;
+}
+
+.bwr-rm-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 5px;
+  border: 1px solid #2e323b;
+  background: transparent;
+  color: #9ca3af;
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.bwr-rm-btn:hover {
+  background: #dc2626;
+  color: #ffffff;
+  border-color: #dc2626;
+}
+
+.bwr-impact-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  background: #0f1115;
+  border: 1px solid #282c36;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+@media (max-width: 1024px) {
+  .bwr-impact-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.bwr-imp-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bwr-imp-val {
+  font-family: var(--font-mono);
+  font-size: 17px;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.bwr-imp-val.pos { color: #34d399; }
+.bwr-imp-val.neg { color: #f87171; }
+.bwr-imp-val.gold { color: #ffb81c; }
+
+.bwr-dom-deltas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+
+.bwr-dom-chip {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: #1b1e25;
+  color: #cbd5e1;
+}
+
+.bwr-dom-chip.pos {
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+}
+
+.bwr-dom-chip.neg {
+  background: rgba(248, 113, 113, 0.16);
+  color: #f87171;
+}
+
+.bwr-clause-alert {
+  background: rgba(74, 44, 29, 0.45);
+  border: 1px solid rgba(255, 184, 28, 0.45);
+  color: #fde68a;
+  font-size: 12px;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+
+/* --- Barre de filtres Scanner --- */
+.bwr-scanner-filters {
+  background: #16181c;
+  padding: 12px 18px;
+  border-bottom: 1px solid #2e323b;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.bwr-inline-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #d4d8e1;
+  background: #0a0a0c;
+  border: 1px solid #2e323b;
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+
+.bwr-inline-ctrl strong {
+  color: #ffb81c;
+}
+
+.bwr-inline-ctrl input[type="range"] {
+  width: 72px;
+  accent-color: #ffb81c;
+}
+
+.bwr-check-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #e5e7eb;
+  cursor: pointer;
+}
+
+.bwr-check-ctrl input {
+  accent-color: #ffb81c;
+}
+
+.bwr-team-badge {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #0a0a0c;
+  color: #ffb81c;
+}
+
+.bwr-mini-blocks {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 4px;
+}
+
+.bwr-mb {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+
+.bwr-mb.elite { background: #dbeafe; color: #1d4ed8; }
+.bwr-mb.good  { background: #d1fae5; color: #047857; }
+.bwr-mb.avg   { background: #fef3c7; color: #b45309; }
+.bwr-mb.low   { background: #fee2e2; color: #b91c1c; }
+.bwr-mb.muted { background: #f1f5f9; color: #64748b; }
+
+.bwr-action-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bwr-trade-add-btn {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 5px 9px;
+  border-radius: 6px;
+  border: 1px solid #4a2c1d;
+  background: #f5efea;
+  color: #4a2c1d;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.bwr-trade-add-btn:hover {
+  background: #4a2c1d;
+  color: #ffb81c;
+}
+
+.bwr-trade-add-btn.added {
+  background: #047857;
+  color: #ffffff;
+  border-color: #047857;
+}
+
+.bwr-row-selected {
+  background: #f0fdf4 !important;
+}
+
+.bwr-load-more {
+  padding: 14px;
+  text-align: center;
+  background: #faf9f6;
+  border-top: 1px solid #eef0f4;
 }

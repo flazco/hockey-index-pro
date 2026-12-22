@@ -1,12 +1,12 @@
 import type { CanvasFormat } from "../components/CardFrame";
-import type { PlayerCardsArtifact } from "../types/artifacts";
 import { WarV2Container } from "./war_v2/WarV2Container";
 
 interface WarModuleProps {
-  data: PlayerCardsArtifact;
   format: CanvasFormat;
+  focusPlayerId?: number | null;
+  onSendToTrade?: (nhlId: number) => void;
 }
 
-export function WarModule({ format }: WarModuleProps) {
-  return <WarV2Container format={format} />;
+export function WarModule({ format, focusPlayerId, onSendToTrade }: WarModuleProps) {
+  return <WarV2Container format={format} focusPlayerId={focusPlayerId} onSendToTrade={onSendToTrade} />;
 }

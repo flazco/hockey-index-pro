@@ -1,3 +1,4 @@
+import { BRAND } from "../../config/brand";
 import { useEffect, useMemo, useState } from "react";
 import type { CanvasFormat } from "../../components/CardFrame";
 import "../../design/triptyque-v2.css";
@@ -23,7 +24,7 @@ const FALLBACK_THEME: TeamThemeV2 = {
   header_muted: "#CBD5E1",
 };
 
-export function WarV2Container({ format }: { format: CanvasFormat }) {
+export function WarV2Container({ format, focusPlayerId, onSendToTrade }: { format: CanvasFormat; focusPlayerId?: number | null; onSendToTrade?: (nhlId: number) => void }) {
   const [artifact, setArtifact] = useState<PlayerCardsV2Artifact | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<ViewMode>("overview");
@@ -33,6 +34,18 @@ export function WarV2Container({ format }: { format: CanvasFormat }) {
   const [query, setQuery] = useState<string>("");
   const [selectedId, setSelectedId] = useState<number>(0);
   const [exportState, setExportState] = useState<ExportState>("idle");
+
+  useEffect(() => {
+    if (!focusPlayerId || !artifact) return;
+    const hit = artifact.players.find((p) => p.identity.nhl_id === focusPlayerId);
+    if (hit) {
+      setTeamFilter(hit.identity.team_code);
+      setCohortFilter("ALL");
+      setQuery("");
+      setSelectedId(hit.identity.nhl_id);
+      setView("overview");
+    }
+  }, [focusPlayerId, artifact]);
 
   useEffect(() => {
     if (format === "4x5") setRatio("4:5");
@@ -116,7 +129,7 @@ export function WarV2Container({ format }: { format: CanvasFormat }) {
     return <div style={{ padding: 24, color: "#DC2626", fontWeight: 700 }}>Failed to load player_cards_v2.json: {error}</div>;
   }
   if (!artifact || !artifact.players.length) {
-    return <div style={{ padding: 24, color: "#64748B", fontWeight: 600 }}>Loading Hockey Index Pro V2 Triptyque...</div>;
+    return <div style={{ padding: 24, color: "#64748B", fontWeight: 600 }}>Loading {BRAND.studioTitle} Triptyque...</div>;
   }
 
   const player = artifact.players.find((p) => p.identity.nhl_id === selectedId) ?? filtered[0] ?? artifact.players[0];
@@ -254,6 +267,11 @@ export function WarV2Container({ format }: { format: CanvasFormat }) {
             }}
           />
           )}
+          {onSendToTrade && selectedId > 0 && (
+            <button type="button" className="v4-bridge-trade-btn" onClick={() => onSendToTrade(selectedId)}>
+              ⇄ Trade Lab BOS
+            </button>
+          )}
         </div>
       </div>
 
@@ -262,10 +280,10 @@ export function WarV2Container({ format }: { format: CanvasFormat }) {
       ) : view === "board" ? (
         <div className="tv2-mod" style={{ width: "100%", maxWidth: 1120 }}>
           <div className="tv2-mod-head">
-            <span className="tv2-mod-title">Hockey Index Pro V2 · Cohort Leaderboard</span>
+            <span className="tv2-mod-title">{BRAND.studioTitle} · Cohort Leaderboard</span>
             <span className="tv2-mod-sub">{artifact.summary.total_players} PLAYERS AUDITED · OVR = 55 + 15*Z</span>
           </div>
-          <table className="tv2-table">
+          <table className="tv2-dark-board tv2-table">
             <thead>
               <tr>
                 <th className="left">#</th>

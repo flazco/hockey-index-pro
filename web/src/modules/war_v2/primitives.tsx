@@ -1,3 +1,4 @@
+import { BRAND } from "../../config/brand";
 import type { CSSProperties } from "react";
 import { getTeamLogoUrl } from "../../design/teams";
 import { proxyNhlAsset } from "./exportClipboard";
@@ -398,7 +399,7 @@ export function TriptyqueFooter({
       >
         <img
           src="/brand/Bruins-Numbers-Badge.png"
-          alt="Bruins Numbers"
+          alt={BRAND.author}
           style={{
             width: "34px",
             height: "34px",
@@ -419,7 +420,7 @@ export function TriptyqueFooter({
             letterSpacing: "0.01em",
           }}
         >
-          @Bruins_Numbers
+          {BRAND.cardSignature}
         </span>
       </div>
       <div

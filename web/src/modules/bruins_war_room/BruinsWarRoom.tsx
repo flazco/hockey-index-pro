@@ -1,5 +1,7 @@
+import { BRAND } from "../../config/brand";
 import { useEffect, useMemo, useState } from "react";
 import type { PlayerCardV2, PlayerCardsV2Artifact } from "../war_v2/types";
+import { TradeScanner } from "./TradeScanner";
 import "./bruins-war-room.css";
 
 type SubView = "roster" | "trade" | "chemistry";
@@ -9,6 +11,9 @@ type SortKey = "ovr" | "war3y" | "cap" | "fair" | "surplus" | "age" | "expiry";
 
 interface BruinsWarRoomProps {
   onOpenPlayer: (nhlId: number) => void;
+  activeView?: SubView;
+  externalTrade?: { nhlId: number; seq: number } | null;
+  artifactData?: PlayerCardsV2Artifact | null;
 }
 
 function hasClause(clause: string | undefined): boolean {
@@ -41,8 +46,8 @@ function seasonEndYear(seasonLabel: string): number {
   return m4 ? Number(m4[1]) : 2027;
 }
 
-export function BruinsWarRoom({ onOpenPlayer }: BruinsWarRoomProps) {
-  const [artifact, setArtifact] = useState<PlayerCardsV2Artifact | null>(null);
+export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifactData }: BruinsWarRoomProps) {
+  const [artifact, setArtifact] = useState<PlayerCardsV2Artifact | null>(artifactData ?? null);
   const [error, setError] = useState<string | null>(null);
   const [subView, setSubView] = useState<SubView>("roster");
 
@@ -53,6 +58,7 @@ export function BruinsWarRoom({ onOpenPlayer }: BruinsWarRoomProps) {
   const [trajMode, setTrajMode] = useState<"all" | "signed">("all");
 
   useEffect(() => {
+    if (artifactData) { setArtifact(artifactData); return; }
     let alive = true;
     fetch("/data/player_cards_v2.json")
       .then((r) => {
@@ -68,7 +74,7 @@ export function BruinsWarRoom({ onOpenPlayer }: BruinsWarRoomProps) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [artifactData]);
 
   const bruins = useMemo(() => {
     if (!artifact) return [] as PlayerCardV2[];
@@ -235,9 +241,10 @@ export function BruinsWarRoom({ onOpenPlayer }: BruinsWarRoomProps) {
 
   return (
     <section className="bwr-shell">
+      {!activeView && (
       <div className="bwr-hero">
         <div className="bwr-hero-left">
-          <img src="/brand/Bruins-Numbers-Badge.png" alt="Bruins Numbers" className="bwr-hero-logo" />
+          <img src="/brand/Bruins-Numbers-Badge.png" alt={BRAND.author} className="bwr-hero-logo" />
           <div>
             <div className="bwr-kicker">
               BOSTON BRUINS · FRONT-OFFICE COMMAND · SEASON {artifact.season.slice(0, 4)}-{artifact.season.slice(6, 8)}
@@ -254,7 +261,7 @@ export function BruinsWarRoom({ onOpenPlayer }: BruinsWarRoomProps) {
             01 · Roster &amp; Cap
           </button>
           <button className={`bwr-subtab ${subView === "trade" ? "active" : ""}`} onClick={() => setSubView("trade")}>
-            02 · Trade Scanner <span className="bwr-soon-tag">LOT 2</span>
+            02 · Trade Scanner
           </button>
           <button className={`bwr-subtab ${subView === "chemistry" ? "active" : ""}`} onClick={() => setSubView("chemistry")}>
             03 · Chemistry Lab <span className="bwr-soon-tag">LOT 3</span>
@@ -262,7 +269,9 @@ export function BruinsWarRoom({ onOpenPlayer }: BruinsWarRoomProps) {
         </div>
       </div>
 
-      {subView === "roster" ? (
+      )}
+
+      {(activeView ?? subView) === "roster" ? (
         <>
           <div className="bwr-kpi-grid">
             <div className="bwr-kpi-card">
@@ -564,7 +573,7 @@ export function BruinsWarRoom({ onOpenPlayer }: BruinsWarRoomProps) {
                         </td>
                         <td className="num-col">
                           <div className="bwr-cell-main">{fmtWar(p.overview.true_war_3y)}</div>
-                          <div className="bwr-cell-sub">26-27: {fmtWar(p.overview.season_war)}</div>
+                          <div className="bwr-cell-sub">{artifact.season.slice(2, 4)}-{artifact.season.slice(6, 8)}: {fmtWar(p.overview.season_war)}</div>
                         </td>
                         <td className="num-col">
                           <div className="bwr-cell-main">{fmtMoney(v.cap_hit_m)}</div>
@@ -603,20 +612,22 @@ export function BruinsWarRoom({ onOpenPlayer }: BruinsWarRoomProps) {
             </div>
           </div>
         </>
-      ) : subView === "trade" ? (
-        <div className="bwr-placeholder">
-          <h3>02 · Trade &amp; Target Scanner (Lot 2)</h3>
-          <p>
-            Prochaine brique prête à brancher directement sur les {artifact.summary.total_players - metrics.counts.all} joueurs des 31 autres équipes :
-            scanner de cibles par besoin (poste, OVR, Cap Hit, UFA/RFA, surplus positif) + simulateur d&apos;échange BOS avec delta Cap &amp; WAR 3 ans en temps réel.
-          </p>
-        </div>
+      ) : (activeView ?? subView) === "trade" ? (
+        <TradeScanner
+          artifact={artifact}
+          bruins={bruins}
+          capCeiling={metrics.capCeiling}
+          currentBosCap={metrics.totalCap}
+          currentEndYear={metrics.currentEndYear}
+          onOpenPlayer={onOpenPlayer}
+          incomingPlayer={externalTrade}
+        />
       ) : (
         <div className="bwr-placeholder">
           <h3>03 · Chemistry &amp; Lineup Lab (Lot 3)</h3>
           <p>
             Matrice WOWY 5v5 complète des duos et trios des Bruins extraite de <code>stints_xg.parquet</code> + constructeur d&apos;alignement
-            (L1–L4, D1–D3, PP/PK) et export PNG siglé @Bruins_Numbers.
+            (L1–L4, D1–D3, PP/PK) et export PNG siglé {BRAND.cardSignature}.
           </p>
         </div>
       )}

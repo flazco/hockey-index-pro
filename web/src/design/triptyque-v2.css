@@ -517,3 +517,35 @@
   color: #ffffff;
   letter-spacing: 0.06em;
 }
+
+/* V4.0 FIX ? SCOUTING 32 LEADERBOARD DARK CONTRAST */
+table.tv2-dark-board {
+  background: #101319 !important;
+}
+table.tv2-dark-board thead th {
+  background: #0b0d12 !important;
+  color: #94a3b8 !important;
+  border-bottom: 1px solid #262a34 !important;
+}
+table.tv2-dark-board tbody tr:nth-child(odd) {
+  background: #101319 !important;
+}
+table.tv2-dark-board tbody tr:nth-child(even) {
+  background: #171b24 !important;
+}
+table.tv2-dark-board tbody tr:hover {
+  background: rgba(255, 184, 28, 0.12) !important;
+}
+table.tv2-dark-board tbody td {
+  color: #f3f4f6;
+  border-bottom: 1px solid #222632;
+}
+
+/* V4.0 FIX ? FULL-WIDTH LEADERBOARD */
+.v4-stage div:has(table.tv2-dark-board) {
+  max-width: none !important;
+  width: 100% !important;
+}
+table.tv2-dark-board {
+  width: 100% !important;
+}
