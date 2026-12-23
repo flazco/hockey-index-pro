@@ -1,3 +1,4 @@
+import { CompetitiveWindowChart } from "./CompetitiveWindowChart";
 import { BRAND } from "../../config/brand";
 import { useEffect, useMemo, useState } from "react";
 import type { PlayerCardV2, PlayerCardsV2Artifact } from "../war_v2/types";
@@ -7,7 +8,7 @@ import "./bruins-war-room.css";
 type SubView = "roster" | "trade" | "chemistry";
 type PosGroup = "ALL" | "F" | "D" | "G";
 type ContractFilter = "ALL" | "UFA" | "RFA" | "CLAUSE";
-type SortKey = "ovr" | "war3y" | "cap" | "fair" | "surplus" | "age" | "expiry";
+type SortKey = "ovr" | "war3y" | "cap" | "fair" | "surplus" | "AGE" | "expiry";
 
 interface BruinsWarRoomProps {
   onOpenPlayer: (nhlId: number) => void;
@@ -181,7 +182,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
         case "cap": return p.overview.valuation_3y.cap_hit_m;
         case "fair": return p.overview.valuation_3y.fair_value_m;
         case "surplus": return p.overview.valuation_3y.surplus_m;
-        case "age": return p.identity.age;
+        case "AGE": return p.identity.age;
         case "expiry": return p.overview.valuation_3y.expiry_year;
       }
     };
@@ -197,7 +198,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
       setSortDir((d) => (d === "desc" ? "asc" : "desc"));
     } else {
       setSortKey(key);
-      setSortDir(key === "age" || key === "expiry" ? "asc" : "desc");
+      setSortDir(key === "AGE" || key === "expiry" ? "asc" : "desc");
     }
   };
 
@@ -244,14 +245,14 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
       {!activeView && (
       <div className="bwr-hero">
         <div className="bwr-hero-left">
-          <img src="/brand/Bruins-Numbers-Badge.png" alt={BRAND.author} className="bwr-hero-logo" />
+          <img src="/brand/flazco-bear-gold.png" alt={BRAND.author} className="bwr-hero-logo" />
           <div>
             <div className="bwr-kicker">
               BOSTON BRUINS · FRONT-OFFICE COMMAND · SEASON {artifact.season.slice(0, 4)}-{artifact.season.slice(6, 8)}
             </div>
             <h1 className="bwr-title">Bruins War Room</h1>
             <div className="bwr-sub">
-              {metrics.counts.all} joueurs BOS évalués sur la base complète LNH ({artifact.summary.total_players} profils) · Cap LNH ${metrics.capCeiling.toFixed(1)}M
+              {metrics.counts.all} players BOS évalués sur la base complète LNH ({artifact.summary.total_players} profils) · Cap LNH ${metrics.capCeiling.toFixed(1)}M
             </div>
           </div>
         </div>
@@ -275,7 +276,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
         <>
           <div className="bwr-kpi-grid">
             <div className="bwr-kpi-card">
-              <span className="bwr-kpi-lbl">Masse salariale BOS</span>
+              <span className="bwr-kpi-lbl">BOS Cap Hit</span>
               <span className="bwr-kpi-val gold">{fmtMoney(metrics.totalCap)}</span>
               <div className="bwr-cap-bar">
                 <div
@@ -284,17 +285,17 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
                 />
               </div>
               <span className="bwr-kpi-sub">
-                {metrics.capDelta >= 0 ? `Marge ${fmtMoney(metrics.capDelta)}` : `Écart ${fmtMoney(metrics.capDelta, true)}`} vs ${metrics.capCeiling.toFixed(1)}M ({metrics.capPct.toFixed(0)}%)
+                {metrics.capDelta >= 0 ? `Cap Space ${fmtMoney(metrics.capDelta)}` : `Écart ${fmtMoney(metrics.capDelta, true)}`} vs ${metrics.capCeiling.toFixed(1)}M ({metrics.capPct.toFixed(0)}%)
               </span>
             </div>
 
             <div className="bwr-kpi-card">
-              <span className="bwr-kpi-lbl">Surplus Net Effectif</span>
+              <span className="bwr-kpi-lbl">Net Roster Surplus</span>
               <span className={`bwr-kpi-val ${metrics.totalSurplus >= 0 ? "pos" : "neg"}`}>
                 {fmtMoney(metrics.totalSurplus, true)}
               </span>
               <span className="bwr-kpi-sub">
-                Fair Value totale {fmtMoney(metrics.totalFair)} vs Cap {fmtMoney(metrics.totalCap)}
+                Total Fair Value {fmtMoney(metrics.totalFair)} vs Cap {fmtMoney(metrics.totalCap)}
               </span>
             </div>
 
@@ -302,17 +303,17 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
               <span className="bwr-kpi-lbl">Noyau WAR (3 ans)</span>
               <span className="bwr-kpi-val pos">{fmtWar(metrics.totalWar3y)}</span>
               <span className="bwr-kpi-sub">
-                Saison en cours : {fmtWar(metrics.totalSeasonWar)} WAR cumulé
+                Current season : {fmtWar(metrics.totalSeasonWar)} WAR cumulative
               </span>
             </div>
 
             <div className="bwr-kpi-card heritage">
-              <span className="bwr-kpi-lbl">OVR Moyen Secteurs</span>
+              <span className="bwr-kpi-lbl">Unit Avg OVR</span>
               <span className="bwr-kpi-val">
                 {metrics.fwdOvr} <span style={{ color: "#64748b", fontSize: 14 }}>/</span> {metrics.defOvr}{" "}
                 <span style={{ color: "#64748b", fontSize: 14 }}>/</span> {metrics.gOvr}
               </span>
-              <span className="bwr-kpi-sub">Top-12 ATT · Top-6 DEF · Top-2 G</span>
+              <span className="bwr-kpi-sub">Top-12 F · Top-6 D · Top-2 G</span>
             </div>
 
             <div className="bwr-kpi-card heritage">
@@ -320,112 +321,19 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
               <span className="bwr-kpi-val">
                 {metrics.pendingUfa} UFA · {metrics.pendingRfa} RFA
               </span>
-              <span className="bwr-kpi-sub">{metrics.protectedCount} contrats avec clause NMC/NTC</span>
+              <span className="bwr-kpi-sub">{metrics.protectedCount} contracts with NMC/NTC</span>
             </div>
           </div>
 
           <div className="bwr-analytics-row">
             <div className="bwr-dark-panel">
-              <div className="bwr-panel-head">
-                <div>
-                  <div className="bwr-panel-title">Fenêtre Compétitive BOS · Trajectoire WAR 5 ans</div>
-                  <div className="bwr-panel-sub">
-                    {trajMode === "all"
-                      ? `Projection agrégée des ${metrics.counts.all} Bruins (courbe d'âge & ITS)`
-                      : "Joueurs encore sous contrat uniquement (visualise le vide UFA)"}
-                  </div>
-                </div>
-                <div className="bwr-toggle-group">
-                  <button
-                    className={`bwr-toggle-btn ${trajMode === "all" ? "active" : ""}`}
-                    onClick={() => setTrajMode("all")}
-                  >
-                    Effectif complet
-                  </button>
-                  <button
-                    className={`bwr-toggle-btn ${trajMode === "signed" ? "active" : ""}`}
-                    onClick={() => setTrajMode("signed")}
-                  >
-                    Sous contrat
-                  </button>
-                </div>
-              </div>
-
-              <svg viewBox={`0 0 ${svgW} ${svgH}`} style={{ width: "100%", height: "auto", overflow: "visible" }}>
-                {[0, 0.5, 1].map((t) => {
-                  const val = minW + t * (maxW - minW);
-                  const y = yAt(val);
-                  return (
-                    <g key={t}>
-                      <line x1={padL} x2={svgW - padR} y1={y} y2={y} stroke="#262932" strokeWidth={1} />
-                      <text x={padL - 8} y={y + 4} textAnchor="end" fill="#6b7280" fontSize={10} fontFamily="JetBrains Mono, monospace">
-                        {val >= 0 ? `+${Math.round(val)}` : Math.round(val)}
-                      </text>
-                    </g>
-                  );
-                })}
-                {solidPath && <path d={solidPath} fill="none" stroke="#ffb81c" strokeWidth={3} strokeLinecap="round" />}
-                {dashedPath && (
-                  <path
-                    d={dashedPath}
-                    fill="none"
-                    stroke="#ffb81c"
-                    strokeWidth={2.5}
-                    strokeDasharray="6 5"
-                    strokeOpacity={0.85}
-                  />
-                )}
-                {teamTrajectory.map((d, i) => {
-                  const cx = xAt(i);
-                  const cy = yAt(d.war);
-                  return (
-                    <g key={d.season}>
-                      <circle
-                        cx={cx}
-                        cy={cy}
-                        r={d.projected ? 5 : 5.5}
-                        fill={d.projected ? "#16181c" : "#ffb81c"}
-                        stroke="#ffb81c"
-                        strokeWidth={2.5}
-                      />
-                      <text
-                        x={cx}
-                        y={cy - 11}
-                        textAnchor="middle"
-                        fill="#ffffff"
-                        fontSize={11}
-                        fontWeight={700}
-                        fontFamily="JetBrains Mono, monospace"
-                      >
-                        {fmtWar(d.war)}
-                      </text>
-                      <text
-                        x={cx}
-                        y={svgH - 12}
-                        textAnchor="middle"
-                        fill={d.projected ? "#9ca3af" : "#ffb81c"}
-                        fontSize={10.5}
-                        fontWeight={d.projected ? 500 : 700}
-                        fontFamily="JetBrains Mono, monospace"
-                      >
-                        {d.season}
-                      </text>
-                      {trajMode === "signed" && d.projected && (
-                        <text
-                          x={cx}
-                          y={svgH - 1}
-                          textAnchor="middle"
-                          fill="#6b7280"
-                          fontSize={9}
-                          fontFamily="JetBrains Mono, monospace"
-                        >
-                          ({d.activeCount} signés)
-                        </text>
-                      )}
-                    </g>
-                  );
-                })}
-              </svg>
+              {void [solidPath, dashedPath]}
+              <CompetitiveWindowChart
+                data={teamTrajectory}
+                mode={trajMode}
+                onModeChange={setTrajMode}
+                totalCount={metrics.counts.all}
+              />
             </div>
 
             <div className="bwr-dark-panel">
@@ -438,7 +346,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
 
               <div className="bwr-val-grid">
                 <div>
-                  <div className="bwr-val-col-title pos">Top Surplus (Aubaines)</div>
+                  <div className="bwr-val-col-title pos">Top Surplus Value</div>
                   {metrics.topSteals.map((p) => (
                     <div key={p.identity.nhl_id} className="bwr-val-item" onClick={() => onOpenPlayer(p.identity.nhl_id)}>
                       <div>
@@ -452,7 +360,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
                   ))}
                 </div>
                 <div>
-                  <div className="bwr-val-col-title neg">Contrats sous pression</div>
+                  <div className="bwr-val-col-title neg">Underwater Contracts</div>
                   {metrics.topDrags.map((p) => (
                     <div key={p.identity.nhl_id} className="bwr-val-item" onClick={() => onOpenPlayer(p.identity.nhl_id)}>
                       <div>
@@ -474,8 +382,8 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
                   <div style={{ width: `${pctG.toFixed(1)}%`, background: "#e5e7eb" }} title={`Gardiens ${pctG.toFixed(0)}%`} />
                 </div>
                 <div className="bwr-alloc-legend">
-                  <span><strong style={{ color: "#ffb81c" }}>■</strong> ATT {fmtMoney(metrics.capF)} ({pctF.toFixed(0)}%)</span>
-                  <span><strong style={{ color: "#b67c56" }}>■</strong> DEF {fmtMoney(metrics.capD)} ({pctD.toFixed(0)}%)</span>
+                  <span><strong style={{ color: "#ffb81c" }}>■</strong> FWD {fmtMoney(metrics.capF)} ({pctF.toFixed(0)}%)</span>
+                  <span><strong style={{ color: "#b67c56" }}>■</strong> D {fmtMoney(metrics.capD)} ({pctD.toFixed(0)}%)</span>
                   <span><strong style={{ color: "#e5e7eb" }}>■</strong> G {fmtMoney(metrics.capG)} ({pctG.toFixed(0)}%)</span>
                 </div>
               </div>
@@ -486,15 +394,15 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
             <div className="bwr-roster-toolbar">
               <div className="bwr-roster-heading">
                 <h2>Boston Bruins · Roster &amp; Cap Ledger</h2>
-                <span>{displayedPlayers.length} / {metrics.counts.all} joueurs</span>
+                <span>{displayedPlayers.length} / {metrics.counts.all} players</span>
               </div>
 
               <div className="bwr-filter-row">
                 {(
                   [
                     ["ALL", `ALL (${metrics.counts.all})`],
-                    ["F", `ATT (${metrics.counts.f})`],
-                    ["D", `DEF (${metrics.counts.d})`],
+                    ["F", `FWD (${metrics.counts.f})`],
+                    ["D", `D (${metrics.counts.d})`],
                     ["G", `G (${metrics.counts.g})`],
                   ] as [PosGroup, string][]
                 ).map(([k, lbl]) => (
@@ -507,7 +415,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
 
                 {(
                   [
-                    ["ALL", "Tous contrats"],
+                    ["ALL", "All Contracts"],
                     ["UFA", "UFA"],
                     ["RFA", "RFA"],
                     ["CLAUSE", "NMC/NTC"],
@@ -529,7 +437,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
                 <thead>
                   <tr>
                     <th>Joueur &amp; Rôle</th>
-                    <th className="sortable num-col" onClick={() => handleSort("age")}>Âge{sortArrow("age")}</th>
+                    <th className="sortable num-col" onClick={() => handleSort("AGE")}>AGE{sortArrow("AGE")}</th>
                     <th className="sortable num-col" onClick={() => handleSort("ovr")}>OVR{sortArrow("ovr")}</th>
                     <th className="sortable num-col" onClick={() => handleSort("war3y")}>3Y WAR{sortArrow("war3y")}</th>
                     <th className="sortable num-col" onClick={() => handleSort("cap")}>Cap Hit{sortArrow("cap")}</th>
@@ -601,7 +509,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
                               onOpenPlayer(p.identity.nhl_id);
                             }}
                           >
-                            Carte →
+                            Card →
                           </button>
                         </td>
                       </tr>

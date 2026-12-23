@@ -1,5 +1,6 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { CardFrame, type CanvasFormat } from "../components/CardFrame";
+import { MatchCenter } from "../components/MatchCenter";
 import { getTeamColor, getTeamLogoUrl, NHL_TEAM_META } from "../design/teams";
 import type { RecentGame, RecentGamesArtifact, ShotEvent } from "../types/artifacts";
 
@@ -10,6 +11,7 @@ interface PostGameProps {
   hideSelector?: boolean;
   extraControls?: ReactNode;
   onOpenInBruins?: (gameId: number) => void;
+  onOpenPlayer?: (nhlId: number) => void;
 }
 
 // Patinoire complète horizontale NHL : X in [-100, +100] -> [12..612], Y in [-42.5, +42.5] -> [12..267]
@@ -224,14 +226,15 @@ function XgGameFlowChart({
   );
 }
 
-export function PostGameModule({ data, format, initialGameId, hideSelector, extraControls, onOpenInBruins }: PostGameProps) {
+
+export function PostGameModule({ data, format, initialGameId, hideSelector, extraControls, onOpenInBruins, onOpenPlayer }: PostGameProps) {
   const [selectedGid, setSelectedGid] = useState<number>(initialGameId ?? data.games[0]?.game_id ?? 0);
   useEffect(() => {
     if (initialGameId && data.games.some((g) => g.game_id === initialGameId)) setSelectedGid(initialGameId);
     else if (!data.games.some((g) => g.game_id === selectedGid)) setSelectedGid(data.games[0]?.game_id ?? 0);
   }, [data, initialGameId]);
   const game: RecentGame | undefined = data.games.find((g) => g.game_id === selectedGid) ?? data.games[0];
-  if (!game) return <div style={{ color: "#94a3b8", fontFamily: "var(--font-mono)", fontSize: 13 }}>Aucun match disponible.</div>;
+  if (!game) return <div style={{ color: "#94a3b8", fontFamily: "var(--font-mono)", fontSize: 13 }}>No games available.</div>;
 
   const awayCol = getTeamColor(game.away_team);
   const homeCol = getTeamColor(game.home_team);
@@ -262,7 +265,7 @@ export function PostGameModule({ data, format, initialGameId, hideSelector, extr
     </>
   );
 
-  return (
+  const exportCard = (
     <CardFrame
       kicker={`POST-GAME ANALYTICS REPORT · ${game.game_date} · ${game.period_type}`}
       title={`${game.away_team} ${game.away_score} — ${game.home_score} ${game.home_team}`}
@@ -270,7 +273,7 @@ export function PostGameModule({ data, format, initialGameId, hideSelector, extr
       format={format}
       updatedUtc={data.updated_utc}
       accentColor={winnerColor}
-      controls={controls}
+      controls={undefined}
       meta={[
         { label: "All-Sit xG", value: `${game.away_xg.toFixed(2)} — ${game.home_xg.toFixed(2)}` },
         { label: "5v5 xG", value: `${game.away_xg_5v5.toFixed(2)} — ${game.home_xg_5v5.toFixed(2)}` },
@@ -358,5 +361,12 @@ export function PostGameModule({ data, format, initialGameId, hideSelector, extr
         </div>
       </div>
     </CardFrame>
+  );
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      {controls && <div className="studio-controls-bar">{controls}</div>}
+      <MatchCenter season={data.season} game={game} exportCard={exportCard} onOpenPlayer={onOpenPlayer} />
+    </div>
   );
 }

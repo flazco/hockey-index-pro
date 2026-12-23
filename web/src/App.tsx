@@ -4,6 +4,7 @@ import {
   Flame, Layers, Radio, Search, Shield, Trophy, Users,
 } from "lucide-react";
 import type { CanvasFormat } from "./components/CardFrame";
+import { ViewErrorBoundary } from "./components/ErrorBoundary";
 import { CommandPalette, type NavShortcut, type WorkspaceId } from "./components/CommandPalette";
 import { BRAND } from "./config/brand";
 import "./design/v4-shell.css";
@@ -25,21 +26,21 @@ type AnyViewId = BruinsViewId | LeagueViewId;
 
 async function loadJson<T>(url: string): Promise<T> {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`HTTP ${res.status} sur ${url}`);
+  if (!res.ok) throw new Error(`HTTP ${res.status} on ${url}`);
   return res.json();
 }
 
 const SHORTCUTS: NavShortcut[] = [
-  { id: "b-pulse", workspace: "bruins", viewId: "pulse", code: "01", label: "Pulse & Matchs BOS", hint: "Tous les matchs Boston Bruins saison par saison (Shot Map & Game Flow)" },
-  { id: "b-roster", workspace: "bruins", viewId: "roster", code: "02", label: "Roster & Cap", hint: "Effectif BOS, contrats, Fair Value et courbe WAR 5 ans" },
-  { id: "b-chem", workspace: "bruins", viewId: "chemistry", code: "03", label: "Chemistry Lab", hint: "Matrice WOWY 5v5 et alignement Bruins (Jalon 4)" },
-  { id: "b-trade", workspace: "bruins", viewId: "trade", code: "04", label: "Trade & Target Lab", hint: "Scanner 31 équipes et simulateur d'échange BOS" },
-  { id: "b-vault", workspace: "bruins", viewId: "vault", code: "05", label: "Vault 1924", hint: "Archives, faits historiques et jalons carrière (Jalon 3)" },
-  { id: "l-slate", workspace: "league", viewId: "slate", code: "01", label: "Matchday & Slate", hint: "Matchs LNH du jour, modèle et probabilités" },
-  { id: "l-post", workspace: "league", viewId: "postgame", code: "02", label: "Post-Game 32", hint: "Tous les matchs récents LNH (y compris BOS), Shot Map & Game Flow" },
-  { id: "l-playoffs", workspace: "league", viewId: "playoffs", code: "03", label: "Playoffs & Race", hint: "Simulations Monte Carlo 32 équipes et classement" },
-  { id: "l-scout", workspace: "league", viewId: "scouting", code: "04", label: "Scouting 32", hint: "Cartes joueurs V3.4 WAR & RAPM et leaderboards" },
-  { id: "l-heat", workspace: "league", viewId: "heatmaps", code: "05", label: "Heatmaps KDE", hint: "Profils spatiaux xG des 32 équipes LNH" },
+  { id: "b-pulse", workspace: "bruins", viewId: "pulse", code: "01", label: "Pulse & BOS Games", hint: "Every Boston Bruins game by season — Match Center, Boxscore & Shot Map" },
+  { id: "b-roster", workspace: "bruins", viewId: "roster", code: "02", label: "Roster & Cap", hint: "BOS roster, contracts, Fair Value & 5-year WAR trajectory" },
+  { id: "b-chem", workspace: "bruins", viewId: "chemistry", code: "03", label: "Chemistry Lab", hint: "5v5 WOWY matrix & Bruins line combinations (Milestone 4)" },
+  { id: "b-trade", workspace: "bruins", viewId: "trade", code: "04", label: "Trade & Target Lab", hint: "31-team trade scanner & BOS cap simulator" },
+  { id: "b-vault", workspace: "bruins", viewId: "vault", code: "05", label: "Vault 1924", hint: "Franchise history, banners & career milestones (Milestone 3)" },
+  { id: "l-slate", workspace: "league", viewId: "slate", code: "01", label: "Matchday & Slate", hint: "Daily NHL matchups, win probabilities & leverage" },
+  { id: "l-post", workspace: "league", viewId: "postgame", code: "02", label: "Post-Game 32", hint: "All recent NHL games (including BOS) — Match Center & Shot Map" },
+  { id: "l-playoffs", workspace: "league", viewId: "playoffs", code: "03", label: "Playoffs & Race", hint: "10K Monte Carlo playoff odds & standings across 32 teams" },
+  { id: "l-scout", workspace: "league", viewId: "scouting", code: "04", label: "Scouting 32", hint: "V3.4 WAR & RAPM player cards and cohort leaderboards" },
+  { id: "l-heat", workspace: "league", viewId: "heatmaps", code: "05", label: "Heatmaps KDE", hint: "32-team isolated xG spatial profiles" },
 ];
 
 const EXPORTABLE_VIEWS = new Set<AnyViewId>(["pulse", "slate", "postgame", "playoffs", "scouting", "heatmaps"]);
@@ -150,7 +151,7 @@ export function App() {
   const seasonOptions = useMemo(() => {
     if (manifest?.available_seasons?.length) return manifest.available_seasons;
     const id = manifest?.season ?? cardsV2?.season ?? "20262027";
-    return [{ id, label: manifest?.season_label ?? `${id.slice(0, 4)}–${id.slice(6, 8)}`, is_current: true }];
+    return [{ id, label: manifest?.season_label ?? `${id.slice(0, 4)}?${id.slice(6, 8)}`, is_current: true }];
   }, [manifest, cardsV2]);
 
   const currentSeasonId = selectedSeason || seasonOptions[0].id;
@@ -158,9 +159,11 @@ export function App() {
 
   const updatedStr = useMemo(() => {
     const raw = manifest?.updated_utc ?? cardsV2?.summary.updated_utc;
-    if (!raw) return "MAJ auto";
+    if (!raw) return "Auto Sync";
     const d = new Date(raw);
-    return Number.isNaN(d.getTime()) ? "MAJ auto" : `MAJ ${d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" })} · ${d.toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" })}`;
+    return Number.isNaN(d.getTime())
+      ? "Auto Sync"
+      : `UPD ${d.toLocaleDateString("en-US", { month: "short", day: "2-digit" })} · ${d.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: false })}`;
   }, [manifest, cardsV2]);
 
   const bosCount = useMemo(() => cardsV2?.players.filter((p) => p.identity.team_code === "BOS").length ?? 0, [cardsV2]);
@@ -169,7 +172,7 @@ export function App() {
     <div className={`v4-layout ws-${workspace}`}>
       <aside className={`v4-sidebar ${collapsed ? "collapsed" : ""}`}>
         <div className="v4-sb-brand">
-          <img src="/brand/Bruins-Numbers-Badge.png" alt={BRAND.author} className="v4-sb-logo" />
+          <img src={workspace === "bruins" ? BRAND.logoGold : BRAND.logoDark} alt={BRAND.osName} className="v4-sb-logo" onError={(e) => { e.currentTarget.src = "/brand/Bruins-Numbers-Badge.png"; }} />
           {!collapsed && (
             <div className="v4-sb-id">
               <span className="v4-sb-name">{BRAND.studioTitle}</span>
@@ -178,9 +181,9 @@ export function App() {
           )}
         </div>
 
-        <nav className="v4-sb-nav" aria-label="Navigation principale">
+        <nav className="v4-sb-nav" aria-label="Main navigation">
           {!collapsed && (
-            <div className="v4-sb-label">{workspace === "bruins" ? "Boston Bruins OS" : "Référentiel 32 Équipes"}</div>
+            <div className="v4-sb-label">{workspace === "bruins" ? "Boston Bruins OS" : "32-Team League Hub"}</div>
           )}
           {sideItems.map((item) => (
             <button
@@ -192,7 +195,7 @@ export function App() {
               <span className="v4-sb-icon">{navIcon(item.viewId as AnyViewId)}</span>
               {!collapsed && <span className="v4-sb-text">{item.code} · {item.label}</span>}
               {!collapsed && (item.viewId === "vault" || item.viewId === "chemistry") && (
-                <span className="v4-sb-tag">{item.viewId === "vault" ? "J3" : "J4"}</span>
+                <span className="v4-sb-tag">{item.viewId === "vault" ? "M3" : "M4"}</span>
               )}
             </button>
           ))}
@@ -201,25 +204,25 @@ export function App() {
         <div className="v4-sb-bottom">
           {!collapsed && (
             <div className="v4-sb-card">
-              <div className="v4-sb-card-k">Saison affichée · {currentSeasonLabel}</div>
-              <div className="v4-sb-card-v">{bosCount} Bruins · {cardsV2?.summary.total_players ?? 0} profils LNH</div>
+              <div className="v4-sb-card-k">Active Season · {currentSeasonLabel}</div>
+              <div className="v4-sb-card-v">{bosCount} Bruins · {cardsV2?.summary.total_players ?? 0} NHL profiles</div>
             </div>
           )}
           <button className="v4-sb-toggle" onClick={() => setCollapsed((c) => !c)}>
-            {collapsed ? <ChevronRight size={15} /> : <><ChevronLeft size={15} /> Réduire</>}
+            {collapsed ? <ChevronRight size={15} /> : <><ChevronLeft size={15} /> Collapse</>}
           </button>
         </div>
       </aside>
 
       <div className="v4-main-col">
         <header className="v4-headbar">
-          <div className="v4-ws-switch" role="tablist" aria-label="Espace de travail">
+          <div className="v4-ws-switch" role="tablist" aria-label="Workspace">
             <button className={`v4-ws-btn bruins ${workspace === "bruins" ? "active" : ""}`} onClick={() => setWorkspace("bruins")}>Bruins HQ</button>
             <button className={`v4-ws-btn league ${workspace === "league" ? "active" : ""}`} onClick={() => setWorkspace("league")}>NHL League</button>
           </div>
 
           <button className="v4-cmd-trigger" onClick={() => setCmdOpen(true)}>
-            <span className="v4-cmd-trigger-l"><Search size={14} /> Rechercher un joueur, équipe ou vue...</span>
+            <span className="v4-cmd-trigger-l"><Search size={14} /> Search player, team, or view...</span>
             <kbd className="v4-kbd">Ctrl+K</kbd>
           </button>
 
@@ -228,11 +231,11 @@ export function App() {
               className="v4-season-select"
               value={currentSeasonId}
               onChange={(e) => setSelectedSeason(e.target.value)}
-              aria-label="Sélectionner la saison"
+              aria-label="Select season"
             >
               {seasonOptions.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.label}{s.bruins_games ? ` (${s.bruins_games} MJ BOS)` : ""}
+                  {s.label}{s.bruins_games ? ` (${s.bruins_games} BOS GP)` : ""}
                 </option>
               ))}
             </select>
@@ -257,44 +260,47 @@ export function App() {
             </div>
           )}
 
-          {error ? (
-            <div style={{ color: "#f87171", fontFamily: "var(--font-mono)", fontSize: 13 }}>Erreur de chargement : {error}</div>
-          ) : !ready ? (
-            <div style={{ color: "#94a3b8", fontFamily: "var(--font-mono)", fontSize: 13 }}>Chargement de la plateforme {BRAND.author}...</div>
-          ) : workspace === "bruins" ? (
-            bruinsView === "pulse" ? (
-              <BruinsPulseModule
-                season={currentSeasonId}
-                seasonLabel={currentSeasonLabel}
-                format={format}
-                focusGameId={focusBosGameId}
-                onSwitchToLeagueGames={() => { setWorkspace("league"); setLeagueView("postgame"); }}
-              />
-            ) : bruinsView === "vault" ? (
-              <div className="bwr-placeholder">
-                <h3>05 · Bruins Vault 1924 (Jalon 3)</h3>
-                <p>Mémoire historique centenaire (Ce jour-là, bannières, ères), radar de jalons carrière des Bruins actifs et archives multi-saisons.</p>
-              </div>
+          <ViewErrorBoundary resetKey={`${workspace}-${activeView}-${currentSeasonId}`}>
+            {error ? (
+              <div style={{ color: "#f87171", fontFamily: "var(--font-mono)", fontSize: 13 }}>Loading error: {error}</div>
+            ) : !ready ? (
+              <div style={{ color: "#94a3b8", fontFamily: "var(--font-mono)", fontSize: 13 }}>Loading {BRAND.osName} OS...</div>
+            ) : workspace === "bruins" ? (
+              bruinsView === "pulse" ? (
+                <BruinsPulseModule
+                  season={currentSeasonId}
+                  seasonLabel={currentSeasonLabel}
+                  format={format}
+                  focusGameId={focusBosGameId}
+                  onSwitchToLeagueGames={() => { setWorkspace("league"); setLeagueView("postgame"); }}
+                  onOpenPlayer={handleOpenPlayer}
+                />
+              ) : bruinsView === "vault" ? (
+                <div className="bwr-placeholder">
+                  <h3>05 · Bruins Vault 1924 (Milestone 3)</h3>
+                  <p>Centennial franchise memory (On This Day, banners, eras), active Bruins career milestone radar &amp; multi-season archives.</p>
+                </div>
+              ) : (
+                <BruinsWarRoom activeView={bruinsView} artifactData={cardsV2} externalTrade={tradeBridge} onOpenPlayer={handleOpenPlayer} />
+              )
+            ) : leagueView === "slate" ? (
+              <SlateLedgerModule slate={slate!} calibration={manifest!.calibration} format={format} />
+            ) : leagueView === "postgame" ? (
+              <PostGameModule data={recentGames!} format={format} onOpenInBruins={handleOpenBosGameFromLeague} onOpenPlayer={handleOpenPlayer} />
+            ) : leagueView === "playoffs" ? (
+              <PlayoffsModule data={playoffs!} calibration={manifest!.calibration} format={format} />
+            ) : leagueView === "scouting" ? (
+              <WarModule format={format} focusPlayerId={focusPlayerId} onSendToTrade={handleSendToTrade} />
             ) : (
-              <BruinsWarRoom activeView={bruinsView} artifactData={cardsV2} externalTrade={tradeBridge} onOpenPlayer={handleOpenPlayer} />
-            )
-          ) : leagueView === "slate" ? (
-            <SlateLedgerModule slate={slate!} calibration={manifest!.calibration} format={format} />
-          ) : leagueView === "postgame" ? (
-            <PostGameModule data={recentGames!} format={format} onOpenInBruins={handleOpenBosGameFromLeague} />
-          ) : leagueView === "playoffs" ? (
-            <PlayoffsModule data={playoffs!} calibration={manifest!.calibration} format={format} />
-          ) : leagueView === "scouting" ? (
-            <WarModule format={format} focusPlayerId={focusPlayerId} onSendToTrade={handleSendToTrade} />
-          ) : (
-            <HeatmapsModule data={spatial!} format={format} />
-          )}
+              <HeatmapsModule data={spatial!} format={format} />
+            )}
+          </ViewErrorBoundary>
         </main>
 
         <footer className="v4-footer">
-          <span><strong>© {new Date().getFullYear()} {BRAND.author}</strong> · {BRAND.subtitle} ({BRAND.engineVersion})</span>
+          <span><strong>{BRAND.osName}</strong> · © {new Date().getFullYear()} {BRAND.author} · {BRAND.subtitle} ({BRAND.engineVersion})</span>
           <span>
-            Modèle xG/RAPM · {manifest?.calibration.graded_games ?? 0} matchs calibrés (AUC {(manifest?.calibration.xg_oof_auc ?? 0).toFixed(3)} · Brier {(manifest?.calibration.brier_score ?? 0).toFixed(3)}) · Sources NHL API &amp; EDGE
+            xG/RAPM Engine · {manifest?.calibration.graded_games ?? 0} graded games (AUC {(manifest?.calibration.xg_oof_auc ?? 0).toFixed(3)} · Brier {(manifest?.calibration.brier_score ?? 0).toFixed(3)}) · Sources: NHL API &amp; EDGE
           </span>
         </footer>
       </div>

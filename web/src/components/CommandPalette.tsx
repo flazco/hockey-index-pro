@@ -91,7 +91,7 @@ export function CommandPalette({
   if (!open) return null;
 
   return (
-    <div className="v4-cmd-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Recherche globale">
+    <div className="v4-cmd-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-label="Global Search">
       <div className="v4-cmd-modal" onClick={(e) => e.stopPropagation()}>
         <div className="v4-cmd-input-row">
           <Search size={16} color="#ffb81c" />
@@ -99,7 +99,7 @@ export function CommandPalette({
             ref={inputRef}
             className="v4-cmd-input"
             type="text"
-            placeholder="Chercher un joueur (BOS ou LNH), une équipe ou un module..."
+            placeholder="Search player (BOS or NHL), team, or view..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
           />
@@ -107,7 +107,7 @@ export function CommandPalette({
         </div>
         <div className="v4-cmd-list">
           {items.length === 0 ? (
-            <div className="v4-cmd-empty">Aucun résultat pour &laquo; {query} &raquo;.</div>
+            <div className="v4-cmd-empty">No results for "{query}".</div>
           ) : (
             items.map((item, idx) => {
               const active = idx === activeIdx;

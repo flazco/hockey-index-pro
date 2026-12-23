@@ -358,7 +358,7 @@ export function TradeScanner({
           <div>
             <div className="bwr-panel-title">Simulateur d&apos;échange BOS · Impact Cap, WAR &amp; 4 Blocs</div>
             <div className="bwr-panel-sub">
-              Sélectionne les Bruins sortants à gauche et clique sur &laquo; + Trade &raquo; dans le scanner LNH ci-dessous. Clique sur % Rétention pour simuler 0% / 25% / 50%.
+              Sélectionne les Bruins sortants à gauche et clique sur &laquo; + Trade &raquo; dans le scanner LNH ci-dessous. Clique sur % Retained pour simuler 0% / 25% / 50%.
             </div>
           </div>
           {impact.hasActiveTrade && (
@@ -369,7 +369,7 @@ export function TradeScanner({
                 setInPieces([]);
               }}
             >
-              Réinitialiser l&apos;échange
+              Reset l&apos;échange
             </button>
           )}
         </div>
@@ -378,8 +378,8 @@ export function TradeScanner({
           {/* Colonne BOS OUT */}
           <div className="bwr-sim-side">
             <div className="bwr-sim-side-head">
-              <span className="bwr-sim-tag out">BOS ENVOIE (OUT)</span>
-              <span className="bwr-sim-cap-sum">Libère {fmtMoney(impact.capCleared)}</span>
+              <span className="bwr-sim-tag out">BOS SENDS (OUT)</span>
+              <span className="bwr-sim-cap-sum">Frees {fmtMoney(impact.capCleared)}</span>
             </div>
 
             <select
@@ -388,7 +388,7 @@ export function TradeScanner({
               onChange={(e) => addBosOut(e.target.value)}
               aria-label="Ajouter un Bruin sortant"
             >
-              <option value="">+ Ajouter un joueur des Bruins à envoyer...</option>
+              <option value="">+ Add outgoing Bruins player...</option>
               {bruins
                 .filter((p) => !outIds.has(p.identity.nhl_id))
                 .map((p) => (
@@ -441,8 +441,8 @@ export function TradeScanner({
           {/* Colonne BOS IN */}
           <div className="bwr-sim-side">
             <div className="bwr-sim-side-head">
-              <span className="bwr-sim-tag in">BOS REÇOIT (IN)</span>
-              <span className="bwr-sim-cap-sum">Ajoute {fmtMoney(impact.capAdded)}</span>
+              <span className="bwr-sim-tag in">BOS RECEIVES (IN)</span>
+              <span className="bwr-sim-cap-sum">Adds {fmtMoney(impact.capAdded)}</span>
             </div>
 
             <div className="bwr-piece-list" style={{ marginTop: 4 }}>
@@ -497,7 +497,7 @@ export function TradeScanner({
               {fmtMoney(impact.deltaCap, true)}
             </span>
             <span className="bwr-kpi-sub">
-              Masse projetée : {fmtMoney(impact.newBosCap)}
+              Projected Cap : {fmtMoney(impact.newBosCap)}
             </span>
           </div>
 
@@ -507,7 +507,7 @@ export function TradeScanner({
               {fmtMoney(impact.newCapSpace, impact.newCapSpace < 0)}
             </span>
             <span className="bwr-kpi-sub">
-              {impact.newCapSpace >= 0 ? `Conforme au plafond $${capCeiling.toFixed(1)}M` : "Dépassement du plafond LNH"}
+              {impact.newCapSpace >= 0 ? `Cap compliant $${capCeiling.toFixed(1)}M` : "Over the cap LNH"}
             </span>
           </div>
 
@@ -552,8 +552,8 @@ export function TradeScanner({
       <div className="bwr-roster-card">
         <div className="bwr-roster-toolbar">
           <div className="bwr-roster-heading">
-            <h2>NHL Target Scanner · 31 autres équipes</h2>
-            <span>{filteredTargets.length} cibles trouvées / {leagueTargets.length} joueurs</span>
+            <h2>NHL Target Scanner · 31 Other Teams</h2>
+            <span>{filteredTargets.length} targets found / {leagueTargets.length} players</span>
           </div>
 
           {/* Presets Front-Office BOS */}
@@ -564,8 +564,8 @@ export function TradeScanner({
                 ["TOP6_W", "Top-6 W"],
                 ["TOP4_D", "Top-4 D"],
                 ["RENTAL", `Rental UFA ${currentEndYear}`],
-                ["BARGAIN", "Aubaines +$"],
-                ["U25", "Jeunes U25"],
+                ["BARGAIN", "Bargains +$"],
+                ["U25", "Youth U25"],
                 ["NONE", "Reset"],
               ] as [PresetId, string][]
             ).map(([id, lbl]) => (
@@ -585,7 +585,7 @@ export function TradeScanner({
           <input
             type="search"
             className="bwr-input-dark"
-            placeholder="Chercher un joueur, équipe ou archétype..."
+            placeholder="Search player, team, or archetype..."
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -614,7 +614,7 @@ export function TradeScanner({
             onChange={(e) => setTeamFilter(e.target.value)}
             aria-label="Filtrer par équipe"
           >
-            <option value="ALL">31 équipes</option>
+            <option value="ALL">All 31 Teams</option>
             {otherTeams.map((t) => (
               <option key={t} value={t}>
                 {t}
@@ -631,7 +631,7 @@ export function TradeScanner({
             }}
             aria-label="Statut contractuel"
           >
-            <option value="ALL">Tous statuts</option>
+            <option value="ALL">All Statuses</option>
             <option value="RENTAL">Rental UFA {currentEndYear}</option>
             <option value="UFA">Tous UFA</option>
             <option value="RFA">Tous RFA</option>
@@ -644,7 +644,7 @@ export function TradeScanner({
             onChange={(e) => setMaxCap(e.target.value)}
             aria-label="Plafond Cap Hit"
           >
-            <option value="ALL">Cap: Tous</option>
+            <option value="ALL">Cap: Any</option>
             <option value="SPACE">Dans marge BOS (≤{fmtMoney(availableCapForScanner)})</option>
             <option value="10">Cap ≤ $10M</option>
             <option value="7">Cap ≤ $7M</option>
@@ -691,7 +691,7 @@ export function TradeScanner({
                 setPreset("NONE");
               }}
             />
-            Surplus + uniquement
+            Surplus + Only
           </label>
         </div>
 
@@ -814,7 +814,7 @@ export function TradeScanner({
                               onOpenPlayer(p.identity.nhl_id);
                             }}
                           >
-                            Carte →
+                            Card →
                           </button>
                         </div>
                       </td>

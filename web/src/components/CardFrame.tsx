@@ -69,7 +69,7 @@ export function CardFrame({
 
         <footer className="bc-footer">
           <span>
-            <strong>{BRAND.cardSignature}</strong> ? {BRAND.engineVersion} ENGINE (5v5 xG V3.2 ? RIDGE RAPM ? 10K MONTE CARLO)</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}><img src={BRAND.logoCutout} alt="FLAZCO" style={{ height: 30, width: "auto", objectFit: "contain", borderRadius: 0, border: "none", background: "transparent", boxShadow: "none", padding: 0, display: "block", flexShrink: 0 }} /><strong>{BRAND.cardSignature}</strong></span> · {BRAND.engineVersion} ENGINE (5v5 xG V3.2 · RIDGE RAPM · 10K MONTE CARLO)</span>
           <span>UPDATED {dateShort}</span>
         </footer>
       </article>

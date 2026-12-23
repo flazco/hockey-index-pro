@@ -398,18 +398,8 @@ export function TriptyqueFooter({
         style={{ display: "flex", alignItems: "center", gap: "10px" }}
       >
         <img
-          src="/brand/Bruins-Numbers-Badge.png"
-          alt={BRAND.author}
-          style={{
-            width: "34px",
-            height: "34px",
-            borderRadius: "9999px",
-            objectFit: "cover",
-            backgroundColor: "#0A0A0C", border: "1.5px solid #FFB81C",
-            display: "block",
-            flexShrink: 0,
-          }}
-        />
+          src="/brand/flazco-bear-cutout.png"
+          alt={BRAND.author} style={{ height: 30, width: "auto", objectFit: "contain", borderRadius: 0, border: "none", background: "transparent", boxShadow: "none", padding: 0, display: "block", flexShrink: 0 }} />
         <span
           style={{
             color: "#0F172A",

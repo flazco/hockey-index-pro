@@ -11,6 +11,7 @@ interface BruinsPulseProps {
   format: CanvasFormat;
   focusGameId?: number | null;
   onSwitchToLeagueGames: () => void;
+  onOpenPlayer?: (nhlId: number) => void;
 }
 
 type FilterMode = "ALL" | "HOME" | "AWAY" | "W" | "L" | "OT";
@@ -33,7 +34,7 @@ function evalBos(g: RecentGame) {
 }
 
 export function BruinsPulseModule({
-  season, seasonLabel, format, focusGameId, onSwitchToLeagueGames,
+  season, seasonLabel, format, focusGameId, onSwitchToLeagueGames, onOpenPlayer,
 }: BruinsPulseProps) {
   const [data, setData] = useState<RecentGamesArtifact | null>(null);
   const [err, setErr] = useState<string | null>(null);
@@ -46,7 +47,7 @@ export function BruinsPulseModule({
     setErr(null);
     fetch(`/data/bruins_games_${season}.json`)
       .then((r) => {
-        if (!r.ok) throw new Error(`HTTP ${r.status} sur bruins_games_${season}.json`);
+        if (!r.ok) throw new Error(`HTTP ${r.status} on bruins_games_${season}.json`);
         return r.json() as Promise<RecentGamesArtifact>;
       })
       .then((payload) => {
@@ -110,53 +111,51 @@ export function BruinsPulseModule({
     return { season: data.season, updated_utc: data.updated_utc, games: [activeGame] };
   }, [data, activeGame]);
 
-  if (err) return <div style={{ color: "#f87171", fontFamily: "var(--font-mono)", fontSize: 13 }}>Erreur Pulse BOS : {err}</div>;
-  if (!data) return <div style={{ color: "#94a3b8", fontFamily: "var(--font-mono)", fontSize: 13 }}>Chargement des matchs Boston Bruins ({seasonLabel})...</div>;
+  if (err) return <div style={{ color: "#F26464", fontFamily: "var(--font-mono)", fontSize: 13 }}>BOS Pulse Error: {err}</div>;
+  if (!data) return <div style={{ color: "#C4C4C4", fontFamily: "var(--font-mono)", fontSize: 13 }}>Loading Boston Bruins games ({seasonLabel})...</div>;
 
   return (
     <div className="bp-shell">
-      {/* Bandeau KPI Saison BOS */}
       <div className="bp-kpi-grid">
         <div className="bp-kpi">
-          <span className="bp-kpi-lbl">FICHE BOS · {seasonLabel}</span>
+          <span className="bp-kpi-lbl">BOS RECORD · {seasonLabel}</span>
           <strong className="bp-kpi-val gold">{summary.w}-{summary.l}-{summary.otl}</strong>
-          <span className="bp-kpi-sub">{summary.pts} pts ({summary.ptsPct.toFixed(1)}%) · {summary.gp} MJ</span>
+          <span className="bp-kpi-sub">{summary.pts} pts ({summary.ptsPct.toFixed(1)}%) · {summary.gp} GP</span>
         </div>
         <div className="bp-kpi">
-          <span className="bp-kpi-lbl">10 DERNIERS MATCHS</span>
+          <span className="bp-kpi-lbl">LAST 10 GAMES</span>
           <strong className="bp-kpi-val">{summary.l10W}-{summary.l10L}-{summary.l10O}</strong>
           <div className="bp-dots">
             {summary.l10.map((r, i) => <span key={i} className={`bp-dot ${r.toLowerCase()}`} title={r} />)}
           </div>
         </div>
         <div className="bp-kpi">
-          <span className="bp-kpi-lbl">DOMICILE / EXTÉRIEUR</span>
-          <strong className="bp-kpi-val">{summary.hw}-{summary.hl}-{summary.hotl} <span style={{ color: "#64748b" }}>/</span> {summary.aw}-{summary.al}-{summary.aotl}</strong>
-          <span className="bp-kpi-sub">TD Garden vs Route</span>
+          <span className="bp-kpi-lbl">HOME / AWAY</span>
+          <strong className="bp-kpi-val">{summary.hw}-{summary.hl}-{summary.hotl} <span style={{ color: "#A4A4A4" }}>/</span> {summary.aw}-{summary.al}-{summary.aotl}</strong>
+          <span className="bp-kpi-sub">TD Garden vs Road</span>
         </div>
         <div className="bp-kpi">
-          <span className="bp-kpi-lbl">BUTS POUR / CONTRE</span>
+          <span className="bp-kpi-lbl">GOALS FOR / AGAINST</span>
           <strong className="bp-kpi-val">{summary.gf} — {summary.ga}</strong>
-          <span className="bp-kpi-sub">Différentiel {summary.gf - summary.ga >= 0 ? "+" : ""}{summary.gf - summary.ga}</span>
+          <span className="bp-kpi-sub">Goal Diff {summary.gf - summary.ga >= 0 ? "+" : ""}{summary.gf - summary.ga}</span>
         </div>
         <div className="bp-kpi">
-          <span className="bp-kpi-lbl">PART xG (ALL-SIT / 5v5)</span>
-          <strong className="bp-kpi-val" style={{ color: summary.xgfPct >= 50 ? "#34d399" : "#f87171" }}>
-            {summary.xgfPct.toFixed(1)}% <span style={{ color: "#94a3b8", fontSize: 16 }}>/ {summary.xgf5Pct.toFixed(1)}%</span>
+          <span className="bp-kpi-lbl">xG SHARE (ALL-SIT / 5v5)</span>
+          <strong className="bp-kpi-val" style={{ color: summary.xgfPct >= 50 ? "#4ADE80" : "#F26464" }}>
+            {summary.xgfPct.toFixed(1)}% <span style={{ color: "#C4C4C4", fontSize: 16 }}>/ {summary.xgf5Pct.toFixed(1)}%</span>
           </strong>
           <span className="bp-kpi-sub">{summary.xgf.toFixed(1)} xGF vs {summary.xga.toFixed(1)} xGA</span>
         </div>
       </div>
 
-      {/* Barre filtres + bascule NHL League */}
       <div className="bp-toolbar">
         <div className="bp-chips">
           {([
-            ["ALL", `Tous (${data.games.length})`],
-            ["HOME", "Domicile"],
-            ["AWAY", "Extérieur"],
-            ["W", "Victoires"],
-            ["L", "Défaites"],
+            ["ALL", `All (${data.games.length})`],
+            ["HOME", "Home"],
+            ["AWAY", "Away"],
+            ["W", "Wins"],
+            ["L", "Losses"],
             ["OT", "OT / SO"],
           ] as [FilterMode, string][]).map(([k, lbl]) => (
             <button key={k} className={`bp-chip ${filter === k ? "active" : ""}`} onClick={() => setFilter(k)}>{lbl}</button>
@@ -166,27 +165,26 @@ export function BruinsPulseModule({
           <input
             className="bp-search"
             type="text"
-            placeholder="Filtrer adversaire (ex: TOR, FLA)..."
+            placeholder="Filter opponent (e.g. TOR, FLA)..."
             value={oppQuery}
             onChange={(e) => setOppQuery(e.target.value)}
           />
           <button type="button" className="v4-bridge-trade-btn" onClick={onSwitchToLeagueGames} style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
-            Tous les matchs LNH <ArrowRight size={13} />
+            All NHL Games <ArrowRight size={13} />
           </button>
         </div>
       </div>
 
-      {/* Journal complet cliquable des matchs BOS */}
       <div className="bp-log-card">
         <div className="bp-log-head">
-          <span>JOURNAL DES MATCHS BOSTON BRUINS · {seasonLabel} ({filtered.length} affichés)</span>
-          <span>Clique sur une ligne pour ouvrir sa Shot Map xG &amp; son Game Flow</span>
+          <span>BOSTON BRUINS GAME LOG · {seasonLabel} ({filtered.length} shown)</span>
+          <span>Click any game to open Match Center, Boxscore &amp; Shot Map</span>
         </div>
         <div className="bp-log-scroll">
           <table className="bp-table">
             <thead>
               <tr>
-                <th>#</th><th>Date</th><th>Match</th><th>Résultat</th><th>xG (BOS — OPP)</th><th>xG%</th><th>5v5 xG</th><th>Tirs (SOG)</th>
+                <th>#</th><th>Date</th><th>Matchup</th><th>Result</th><th>xG (BOS — OPP)</th><th>xG%</th><th>5v5 xG</th><th>SOG</th>
               </tr>
             </thead>
             <tbody>
@@ -212,7 +210,7 @@ export function BruinsPulseModule({
                       </span>
                     </td>
                     <td className="mono">{m.bosXg.toFixed(2)} — {m.oppXg.toFixed(2)}</td>
-                    <td className="mono" style={{ color: xgp >= 50 ? "#34d399" : "#f87171", fontWeight: 700 }}>{xgp.toFixed(1)}%</td>
+                    <td className="mono" style={{ color: xgp >= 50 ? "#4ADE80" : "#F26464", fontWeight: 700 }}>{xgp.toFixed(1)}%</td>
                     <td className="mono muted">{m.bosXg5.toFixed(2)} — {m.oppXg5.toFixed(2)}</td>
                     <td className="mono">{m.bosSog} — {m.oppSog}</td>
                   </tr>
@@ -223,8 +221,7 @@ export function BruinsPulseModule({
         </div>
       </div>
 
-      {/* Rapport detaille Shot Map + Game Flow du match BOS selectionne */}
-      {singleArtifact && <PostGameModule data={singleArtifact} format={format} hideSelector />}
+      {singleArtifact && <PostGameModule data={singleArtifact} format={format} hideSelector onOpenPlayer={onOpenPlayer} />}
     </div>
   );
 }

@@ -12,6 +12,7 @@ from typing import Any
 import polars as pl
 
 from engine.config import DATA_LAKE_DIR, PUBLIC_DATA_DIR, SEASON_ID, SEASON_LABEL
+from engine.game_summary import export_game_summaries
 from hockey_index.config.seasons import season_full_label, season_window
 from engine.ingest.contracts import fetch_nhl_contracts
 from engine.ingest.pbp_shifts import ingest_season
@@ -290,6 +291,7 @@ def publish_public_artifacts(season: str = SEASON_ID, out_dir: Path = PUBLIC_DAT
     recent_dst = out_dir / "recent_games.json"
     recent_dst.write_text(json.dumps(recent_payload), encoding="utf-8")
     copied["recent_games.json"] = recent_dst.stat().st_size
+    export_game_summaries(season, [int(x["game_id"]) for x in recent_payload["games"]])
 
     available_seasons: list[dict[str, Any]] = []
     lake_seasons = sorted(
@@ -302,6 +304,7 @@ def publish_public_artifacts(season: str = SEASON_ID, out_dir: Path = PUBLIC_DAT
         bos_dst = out_dir / bos_fname
         bos_dst.write_text(json.dumps(bos_payload, separators=(",", ":")), encoding="utf-8")
         copied[bos_fname] = bos_dst.stat().st_size
+        export_game_summaries(sid, [int(x["game_id"]) for x in bos_payload["games"]])
         available_seasons.append({
             "id": sid,
             "label": season_full_label(sid),

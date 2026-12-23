@@ -1,3 +1,4 @@
+import { BRAND } from "../../config/brand";
 import { useEffect, useState } from "react";
 
 interface TrackRecordV3 {
@@ -160,6 +161,59 @@ export function MethodologyView({ totalPlayers, salaryCapM }: { totalPlayers: nu
 
   return (
     <div className="tv2-mod" style={{ width: "100%", padding: "22px 26px", gap: 18 }}>
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 16,
+          padding: "16px 20px",
+          borderRadius: 12,
+          background: "linear-gradient(135deg, #2B180E 0%, #14100D 45%, #111111 100%)",
+          border: "1px solid rgba(184, 125, 86, 0.45)",
+          color: "#f8fafc",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", gap: 16, minWidth: 0 }}>
+          <img
+            src={BRAND.authorAvatar}
+            alt={BRAND.author}
+            style={{
+              width: 68,
+              height: 68,
+              borderRadius: "50%",
+              objectFit: "cover",
+              objectPosition: "center top",
+              border: "2px solid #FFB81C",
+              flexShrink: 0,
+            }}
+          />
+          <div>
+            <div style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, fontWeight: 700, letterSpacing: "0.08em", color: "#FFB81C", textTransform: "uppercase" }}>
+              Creator &amp; Lead Architect · {BRAND.osName} OS
+            </div>
+            <div style={{ fontSize: 20, fontWeight: 800, letterSpacing: "-0.02em", marginTop: 2 }}>
+              {BRAND.author}
+            </div>
+            <div style={{ fontSize: 12.5, color: "#B5AAA3", marginTop: 3, maxWidth: 640 }}>
+              Independent NHL &amp; Boston Bruins quantitative framework combining sequential xG V3.2, multi-season Ridge RAPM, isolated spatial KDE, and CBA cap valuation.
+            </div>
+          </div>
+        </div>
+        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+          <img
+            src={BRAND.logoGold}
+            alt={BRAND.osName}
+            style={{ width: 42, height: 42, borderRadius: 9, objectFit: "cover", border: "1px solid rgba(255, 184, 28, 0.45)" }}
+          />
+          <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "#E5E5E5" }}>
+            <div style={{ fontWeight: 800, color: "#FFB81C" }}>{BRAND.osName}</div>
+            <div>{BRAND.engineVersion} Engine</div>
+          </div>
+        </div>
+      </div>
+
       <div className="tv2-mod-head" style={{ marginBottom: 4 }}>
         <span className="tv2-mod-title" style={{ fontSize: 14 }}>
           Hockey Index Pro V3.4 · Methodology &amp; Scientific Track Record

@@ -114,7 +114,7 @@ jobs:
         run: |
           git config user.name "hockey-index-bot[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add web/public/data/*.json
+          git add web/public/data/
           if git diff --cached --quiet; then
             echo "Aucune modification sur web/public/data — commit ignoré."
           else

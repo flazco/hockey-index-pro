@@ -13,8 +13,8 @@
 
 /* --- En-tete War Room + Sous-onglets --- */
 .bwr-hero {
-  background: linear-gradient(135deg, #0a0a0c 0%, #16181c 62%, rgba(74, 44, 29, 0.42) 100%);
-  border: 1px solid #2e323b;
+  background: linear-gradient(135deg, #0A0A0A 0%, #181818 62%, rgba(74, 44, 29, 0.42) 100%);
+  border: 1px solid #323232;
   border-top: 2.5px solid #ffb81c;
   border-radius: 12px;
   padding: 18px 22px;
@@ -37,7 +37,7 @@
   height: 48px;
   border-radius: 50%;
   border: 2px solid #ffb81c;
-  background: #0a0a0c;
+  background: #0A0A0A;
   object-fit: cover;
   flex-shrink: 0;
 }
@@ -63,7 +63,7 @@
 
 .bwr-sub {
   font-size: 12px;
-  color: #9ca3af;
+  color: #A2A2A2;
   margin-top: 3px;
 }
 
@@ -81,9 +81,9 @@
   text-transform: uppercase;
   padding: 9px 14px;
   border-radius: 8px;
-  border: 1px solid #2e323b;
-  background: #101216;
-  color: #d4d8e1;
+  border: 1px solid #323232;
+  background: #121212;
+  color: #D8D8D8;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -98,7 +98,7 @@
 
 .bwr-subtab.active {
   background: #ffb81c;
-  color: #0a0a0c;
+  color: #0A0A0A;
   border-color: #ffb81c;
 }
 
@@ -112,7 +112,7 @@
 }
 
 .bwr-subtab.active .bwr-soon-tag {
-  background: #0a0a0c;
+  background: #0A0A0A;
   color: #ffb81c;
 }
 
@@ -130,8 +130,8 @@
 }
 
 .bwr-kpi-card {
-  background: #16181c;
-  border: 1px solid #2e323b;
+  background: #181818;
+  border: 1px solid #323232;
   border-left: 3px solid #ffb81c;
   border-radius: 10px;
   padding: 14px 16px;
@@ -149,7 +149,7 @@
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.09em;
-  color: #9ca3af;
+  color: #A2A2A2;
   font-weight: 600;
 }
 
@@ -161,20 +161,20 @@
   line-height: 1.1;
 }
 
-.bwr-kpi-val.pos { color: #34d399; }
-.bwr-kpi-val.neg { color: #f87171; }
+.bwr-kpi-val.pos { color: #4ADE80; }
+.bwr-kpi-val.neg { color: #F26464; }
 .bwr-kpi-val.gold { color: #ffb81c; }
 
 .bwr-kpi-sub {
   font-size: 11px;
-  color: #a1a7b3;
+  color: #A7A7A7;
   line-height: 1.35;
 }
 
 .bwr-cap-bar {
   width: 100%;
   height: 6px;
-  background: #0a0a0c;
+  background: #0A0A0A;
   border-radius: 999px;
   overflow: hidden;
   margin-top: 2px;
@@ -204,8 +204,8 @@
 }
 
 .bwr-dark-panel {
-  background: #16181c;
-  border: 1px solid #2e323b;
+  background: #181818;
+  border: 1px solid #323232;
   border-radius: 12px;
   padding: 16px 18px;
   display: flex;
@@ -232,13 +232,13 @@
 
 .bwr-panel-sub {
   font-size: 11px;
-  color: #9ca3af;
+  color: #A2A2A2;
 }
 
 .bwr-toggle-group {
   display: inline-flex;
-  background: #0a0a0c;
-  border: 1px solid #2e323b;
+  background: #0A0A0A;
+  border: 1px solid #323232;
   border-radius: 7px;
   padding: 2px;
   gap: 2px;
@@ -252,13 +252,13 @@
   border-radius: 5px;
   border: none;
   background: transparent;
-  color: #9ca3af;
+  color: #A2A2A2;
   cursor: pointer;
 }
 
 .bwr-toggle-btn.active {
   background: #ffb81c;
-  color: #0a0a0c;
+  color: #0A0A0A;
 }
 
 /* --- Value Leaders / Cap Split --- */
@@ -277,8 +277,8 @@
   font-weight: 700;
 }
 
-.bwr-val-col-title.pos { color: #34d399; }
-.bwr-val-col-title.neg { color: #f87171; }
+.bwr-val-col-title.pos { color: #4ADE80; }
+.bwr-val-col-title.neg { color: #F26464; }
 
 .bwr-val-item {
   display: flex;
@@ -287,8 +287,8 @@
   gap: 8px;
   padding: 7px 9px;
   border-radius: 7px;
-  background: #101216;
-  border: 1px solid #262932;
+  background: #121212;
+  border: 1px solid #292929;
   margin-bottom: 6px;
   cursor: pointer;
   transition: border-color 0.15s ease;
@@ -301,13 +301,13 @@
 .bwr-val-name {
   font-size: 12px;
   font-weight: 600;
-  color: #f3f4f6;
+  color: #F4F4F4;
 }
 
 .bwr-val-meta {
   font-family: var(--font-mono);
   font-size: 10px;
-  color: #9ca3af;
+  color: #A2A2A2;
 }
 
 .bwr-val-num {
@@ -317,16 +317,16 @@
   white-space: nowrap;
 }
 
-.bwr-val-num.pos { color: #34d399; }
-.bwr-val-num.neg { color: #f87171; }
+.bwr-val-num.pos { color: #4ADE80; }
+.bwr-val-num.neg { color: #F26464; }
 
 .bwr-alloc-bar {
   display: flex;
   height: 10px;
   border-radius: 999px;
   overflow: hidden;
-  background: #0a0a0c;
-  border: 1px solid #2e323b;
+  background: #0A0A0A;
+  border: 1px solid #323232;
 }
 
 .bwr-alloc-legend {
@@ -336,14 +336,14 @@
   gap: 8px;
   font-family: var(--font-mono);
   font-size: 10.5px;
-  color: #cbd5e1;
+  color: #D3D3D3;
   margin-top: 6px;
 }
 
 /* --- Surface Blanche Tableau Roster & Contrats (Style NHL.com/Bruins) --- */
 .bwr-roster-card {
-  background: #ffffff;
-  color: #0f172a;
+  background: #111111;
+  color: #F5F5F5;
   border-radius: 12px;
   border: 1px solid rgba(255, 184, 28, 0.35);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.32);
@@ -351,7 +351,7 @@
 }
 
 .bwr-roster-toolbar {
-  background: #0f1115;
+  background: #111111;
   color: #ffffff;
   padding: 14px 18px;
   border-bottom: 2px solid #ffb81c;
@@ -395,9 +395,9 @@
   font-weight: 700;
   padding: 6px 10px;
   border-radius: 6px;
-  border: 1px solid #2e323b;
-  background: #1a1d24;
-  color: #d4d8e1;
+  border: 1px solid #323232;
+  background: #1D1D1D;
+  color: #D8D8D8;
   cursor: pointer;
 }
 
@@ -408,7 +408,7 @@
 
 .bwr-pill.active {
   background: #ffb81c;
-  color: #0a0a0c;
+  color: #0A0A0A;
   border-color: #ffb81c;
 }
 
@@ -424,8 +424,8 @@
 }
 
 .bwr-table thead th {
-  background: #f6f4ef;
-  color: #334155;
+  background: #111111;
+  color: #F5F5F5;
   font-family: var(--font-mono);
   font-size: 10.5px;
   font-weight: 700;
@@ -433,7 +433,7 @@
   text-transform: uppercase;
   text-align: left;
   padding: 11px 12px;
-  border-bottom: 1.5px solid #e2ddd3;
+  border-bottom: 1.5px solid rgba(255, 255, 255, 0.11);
   white-space: nowrap;
   user-select: none;
 }
@@ -443,7 +443,7 @@
 }
 
 .bwr-table thead th.sortable:hover {
-  color: #0a0a0c;
+  color: #0A0A0A;
   background: #ede8dc;
 }
 
@@ -453,7 +453,7 @@
 }
 
 .bwr-table tbody tr {
-  border-bottom: 1px solid #eef0f4;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.11);
   cursor: pointer;
   transition: background 0.12s ease;
 }
@@ -479,7 +479,7 @@
   height: 36px;
   border-radius: 50%;
   object-fit: cover;
-  background: #16181c;
+  background: #181818;
   border: 1.5px solid #ffb81c;
   flex-shrink: 0;
 }
@@ -495,12 +495,12 @@
   font-family: var(--font-mono);
   font-size: 11px;
   font-weight: 700;
-  color: #6b4226;
+  color: #F26464;
 }
 
 .bwr-pname {
   font-weight: 700;
-  color: #0a0a0c;
+  color: #F5F5F5;
   font-size: 13.5px;
 }
 
@@ -510,8 +510,8 @@
   font-weight: 700;
   padding: 1px 5px;
   border-radius: 4px;
-  background: #f1f5f9;
-  color: #334155;
+  background: #222222;
+  color: #F5F5F5;
 }
 
 .bwr-line-tag {
@@ -520,13 +520,13 @@
   font-weight: 700;
   padding: 1px 5px;
   border-radius: 4px;
-  background: #0a0a0c;
+  background: #0A0A0A;
   color: #ffb81c;
 }
 
 .bwr-arch {
   font-size: 11px;
-  color: #64748b;
+  color: #C4C4C4;
   margin-top: 2px;
 }
 
@@ -542,7 +542,7 @@
   font-size: 13px;
 }
 
-.bwr-ovr-elite { background: #dbeafe; color: #1d4ed8; }
+.bwr-ovr-elite { background: #222222; color: #1d4ed8; }
 .bwr-ovr-good  { background: #d1fae5; color: #047857; }
 .bwr-ovr-avg   { background: #fef3c7; color: #b45309; }
 .bwr-ovr-low   { background: #fee2e2; color: #b91c1c; }
@@ -551,18 +551,18 @@
   font-family: var(--font-mono);
   font-weight: 700;
   font-size: 12.5px;
-  color: #0f172a;
+  color: #F5F5F5;
 }
 
 .bwr-cell-sub {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  color: #64748b;
+  color: #C4C4C4;
   margin-top: 1px;
 }
 
-.bwr-surplus-pos { color: #047857; font-weight: 700; font-family: var(--font-mono); }
-.bwr-surplus-neg { color: #dc2626; font-weight: 700; font-family: var(--font-mono); }
+.bwr-surplus-pos { color: #4ADE80; font-weight: 700; font-family: var(--font-mono); }
+.bwr-surplus-neg { color: #F26464; font-weight: 700; font-family: var(--font-mono); }
 
 .bwr-status-badge {
   display: inline-block;
@@ -571,8 +571,8 @@
   font-weight: 700;
   padding: 2px 7px;
   border-radius: 5px;
-  background: #f1f5f9;
-  color: #1e293b;
+  background: #222222;
+  color: #F5F5F5;
   white-space: nowrap;
 }
 
@@ -590,7 +590,7 @@
   font-weight: 700;
   padding: 2px 6px;
   border-radius: 4px;
-  background: #f5efea;
+  background: #222222;
   color: #4a2c1d;
   border: 1px solid rgba(74, 44, 29, 0.28);
 }
@@ -601,8 +601,8 @@
   font-weight: 700;
   padding: 5px 9px;
   border-radius: 6px;
-  border: 1px solid #0a0a0c;
-  background: #0a0a0c;
+  border: 1px solid #0A0A0A;
+  background: #0A0A0A;
   color: #ffb81c;
   cursor: pointer;
   white-space: nowrap;
@@ -610,18 +610,18 @@
 
 .bwr-open-btn:hover {
   background: #ffb81c;
-  color: #0a0a0c;
+  color: #0A0A0A;
   border-color: #ffb81c;
 }
 
 /* --- Placeholder Lot 2 / Lot 3 --- */
 .bwr-placeholder {
-  background: #16181c;
+  background: #181818;
   border: 1px dashed rgba(255, 184, 28, 0.45);
   border-radius: 12px;
   padding: 40px 28px;
   text-align: center;
-  color: #cbd5e1;
+  color: #D3D3D3;
 }
 
 .bwr-placeholder h3 {
@@ -637,7 +637,7 @@
   margin: 0 auto;
   font-size: 13.5px;
   line-height: 1.55;
-  color: #9ca3af;
+  color: #A2A2A2;
 }
 
 /* ==========================================================================
@@ -667,8 +667,8 @@
 }
 
 .bwr-sim-side {
-  background: #101216;
-  border: 1px solid #282c36;
+  background: #121212;
+  border: 1px solid #2C2C2C;
   border-radius: 10px;
   padding: 12px 14px;
   display: flex;
@@ -694,13 +694,13 @@
 
 .bwr-sim-tag.out {
   background: rgba(239, 68, 68, 0.16);
-  color: #f87171;
+  color: #F26464;
   border: 1px solid rgba(239, 68, 68, 0.35);
 }
 
 .bwr-sim-tag.in {
   background: rgba(52, 211, 153, 0.16);
-  color: #34d399;
+  color: #4ADE80;
   border: 1px solid rgba(52, 211, 153, 0.35);
 }
 
@@ -713,9 +713,9 @@
 
 .bwr-select-dark,
 .bwr-input-dark {
-  background: #0a0a0c;
+  background: #0A0A0A;
   color: #ffffff;
-  border: 1px solid #2e323b;
+  border: 1px solid #323232;
   border-radius: 7px;
   padding: 7px 10px;
   font-family: var(--font-sans);
@@ -748,8 +748,8 @@
 
 .bwr-piece-empty {
   font-size: 12px;
-  color: #6b7280;
-  border: 1px dashed #2e323b;
+  color: #C4C4C4;
+  border: 1px dashed #323232;
   border-radius: 8px;
   padding: 14px 12px;
   text-align: center;
@@ -759,15 +759,15 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #16181c;
-  border: 1px solid #2e323b;
-  border-left: 3px solid #f87171;
+  background: #181818;
+  border: 1px solid #323232;
+  border-left: 3px solid #D94F4F;
   border-radius: 8px;
   padding: 8px 10px;
 }
 
 .bwr-piece-row.in {
-  border-left-color: #34d399;
+  border-left-color: #3FB96B;
 }
 
 .bwr-piece-avatar {
@@ -776,7 +776,7 @@
   border-radius: 50%;
   object-fit: cover;
   border: 1px solid #ffb81c;
-  background: #0a0a0c;
+  background: #0A0A0A;
   flex-shrink: 0;
 }
 
@@ -813,7 +813,7 @@
 .bwr-piece-meta {
   font-family: var(--font-mono);
   font-size: 10.5px;
-  color: #9ca3af;
+  color: #A2A2A2;
   margin-top: 2px;
 }
 
@@ -823,9 +823,9 @@
   font-weight: 700;
   padding: 4px 7px;
   border-radius: 5px;
-  border: 1px solid #2e323b;
-  background: #0a0a0c;
-  color: #cbd5e1;
+  border: 1px solid #323232;
+  background: #0A0A0A;
+  color: #D3D3D3;
   cursor: pointer;
   white-space: nowrap;
 }
@@ -840,9 +840,9 @@
   width: 24px;
   height: 24px;
   border-radius: 5px;
-  border: 1px solid #2e323b;
+  border: 1px solid #323232;
   background: transparent;
-  color: #9ca3af;
+  color: #A2A2A2;
   font-size: 15px;
   line-height: 1;
   cursor: pointer;
@@ -858,8 +858,8 @@
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 10px;
-  background: #0f1115;
-  border: 1px solid #282c36;
+  background: #111111;
+  border: 1px solid #2C2C2C;
   border-radius: 10px;
   padding: 12px 14px;
 }
@@ -883,8 +883,8 @@
   color: #ffffff;
 }
 
-.bwr-imp-val.pos { color: #34d399; }
-.bwr-imp-val.neg { color: #f87171; }
+.bwr-imp-val.pos { color: #4ADE80; }
+.bwr-imp-val.neg { color: #F26464; }
 .bwr-imp-val.gold { color: #ffb81c; }
 
 .bwr-dom-deltas {
@@ -900,18 +900,18 @@
   font-weight: 700;
   padding: 2px 5px;
   border-radius: 4px;
-  background: #1b1e25;
-  color: #cbd5e1;
+  background: #1E1E1E;
+  color: #D3D3D3;
 }
 
 .bwr-dom-chip.pos {
   background: rgba(52, 211, 153, 0.16);
-  color: #34d399;
+  color: #3FB96B;
 }
 
 .bwr-dom-chip.neg {
   background: rgba(248, 113, 113, 0.16);
-  color: #f87171;
+  color: #D94F4F;
 }
 
 .bwr-clause-alert {
@@ -925,9 +925,9 @@
 
 /* --- Barre de filtres Scanner --- */
 .bwr-scanner-filters {
-  background: #16181c;
+  background: #181818;
   padding: 12px 18px;
-  border-bottom: 1px solid #2e323b;
+  border-bottom: 1px solid #323232;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -940,9 +940,9 @@
   gap: 6px;
   font-family: var(--font-mono);
   font-size: 11px;
-  color: #d4d8e1;
-  background: #0a0a0c;
-  border: 1px solid #2e323b;
+  color: #D8D8D8;
+  background: #0A0A0A;
+  border: 1px solid #323232;
   padding: 5px 9px;
   border-radius: 6px;
 }
@@ -962,7 +962,7 @@
   gap: 6px;
   font-family: var(--font-mono);
   font-size: 11px;
-  color: #e5e7eb;
+  color: #E7E7E7;
   cursor: pointer;
 }
 
@@ -976,7 +976,7 @@
   font-weight: 800;
   padding: 2px 6px;
   border-radius: 4px;
-  background: #0a0a0c;
+  background: #0A0A0A;
   color: #ffb81c;
 }
 
@@ -995,11 +995,11 @@
   white-space: nowrap;
 }
 
-.bwr-mb.elite { background: #dbeafe; color: #1d4ed8; }
+.bwr-mb.elite { background: #222222; color: #1d4ed8; }
 .bwr-mb.good  { background: #d1fae5; color: #047857; }
 .bwr-mb.avg   { background: #fef3c7; color: #b45309; }
 .bwr-mb.low   { background: #fee2e2; color: #b91c1c; }
-.bwr-mb.muted { background: #f1f5f9; color: #64748b; }
+.bwr-mb.muted { background: #222222; color: #C4C4C4; }
 
 .bwr-action-btns {
   display: inline-flex;
@@ -1014,7 +1014,7 @@
   padding: 5px 9px;
   border-radius: 6px;
   border: 1px solid #4a2c1d;
-  background: #f5efea;
+  background: #222222;
   color: #4a2c1d;
   cursor: pointer;
   white-space: nowrap;
@@ -1032,12 +1032,131 @@
 }
 
 .bwr-row-selected {
-  background: #f0fdf4 !important;
+  background: #222222 !important;
 }
 
 .bwr-load-more {
   padding: 14px;
   text-align: center;
-  background: #faf9f6;
-  border-top: 1px solid #eef0f4;
+  background: #222222;
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
+}
+
+/* === FLAZCO V4.2 FULL CONTRAST PASS === */
+.bwr-kpi-card,
+.bwr-panel,
+.bwr-sim-card,
+.bwr-table-card,
+.bwr-ledger-card,
+.bwr-scanner-card {
+  background: var(--fz-bg-1) !important;
+  border: 1px solid var(--fz-border) !important;
+  color: var(--fz-text-1);
+}
+.bwr-table-head,
+.bwr-ledger-head,
+.bwr-scanner-head,
+.bwr-filter-bar,
+.bwr-scanner-controls {
+  background: var(--fz-bg-0) !important;
+  border-bottom: 1px solid var(--fz-border) !important;
+}
+.bwr-table {
+  background: var(--fz-bg-1) !important;
+  font-variant-numeric: tabular-nums;
+}
+.bwr-table thead th {
+  background: var(--fz-bg-0) !important;
+  color: #B4B4B4 !important;
+  border-bottom: 1px solid var(--fz-border) !important;
+}
+.bwr-table thead th.sortable:hover,
+.bwr-table thead th.sorted {
+  color: var(--fz-gold) !important;
+}
+.bwr-table tbody tr {
+  background: var(--fz-bg-1) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06) !important;
+}
+.bwr-table tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.018) !important;
+}
+.bwr-table tbody tr:hover {
+  background: rgba(94, 52, 29, 0.26) !important;
+}
+/* Couleur de base claire pour toutes les cellules de tableau */
+.bwr-table tbody td {
+  color: #F5F5F5 !important;
+  border-bottom-color: rgba(255, 255, 255, 0.06) !important;
+}
+/* Pilules neutres (poste, trio, clause, expiration) en carbone sombre lisible */
+.bwr-table tbody td .bwr-pos-tag,
+.bwr-table tbody td .bwr-role-pill,
+.bwr-table tbody td .bwr-line-pill,
+.bwr-table tbody td .bwr-clause-pill,
+.bwr-table tbody td .bwr-exp-pill,
+.bwr-table tbody td .bwr-status-pill,
+.bwr-table tbody td .bwr-tag,
+.bwr-table tbody td .ts-pos-pill,
+.bwr-table tbody td .ts-clause-pill,
+.bwr-table tbody td .ts-status-pill {
+  background: #232323 !important;
+  color: #EAEAEA !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+/* Expirations imminentes (UFA 2027) en Marron Bruins / Or */
+.bwr-table tbody td [class*="soon"],
+.bwr-table tbody td [class*="exp-hot"],
+.bwr-table tbody td .bwr-status-pill.ufa {
+  background: var(--fz-brown-deep) !important;
+  color: var(--fz-gold) !important;
+  border: 1px solid var(--fz-brown-border) !important;
+}
+/* Boutons Card -> et + Trade */
+.bwr-table tbody td button {
+  background: #202020;
+  color: #F5F5F5;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+.bwr-table tbody td button:hover {
+  background: var(--fz-gold) !important;
+  color: #000000 !important;
+  border-color: var(--fz-gold) !important;
+}
+.bwr-table tbody td button[class*="trade"],
+.bwr-table tbody td .ts-add-btn {
+  background: var(--fz-brown-deep) !important;
+  color: var(--fz-gold) !important;
+  border: 1px solid var(--fz-brown-border) !important;
+}
+/* Toggles & Inputs */
+.bwr-toggle-group {
+  background: var(--fz-bg-0) !important;
+  border: 1px solid var(--fz-border) !important;
+  padding: 2px;
+  border-radius: 7px;
+}
+.bwr-toggle-btn {
+  color: #BEBEBE !important;
+  background: transparent !important;
+  border-radius: 5px !important;
+}
+.bwr-toggle-btn.active {
+  background: var(--fz-gold) !important;
+  color: #000000 !important;
+}
+.bwr-filter-bar input,
+.bwr-filter-bar select,
+.bwr-scanner-controls input,
+.bwr-scanner-controls select,
+.bwr-sim-card select {
+  background: #1B1B1B !important;
+  color: #F5F5F5 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+}
+.bwr-eff-row,
+.bwr-sim-slot,
+.bwr-sim-kpi {
+  background: #181818 !important;
+  border-color: var(--fz-border) !important;
 }

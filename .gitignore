@@ -19,3 +19,5 @@ renderer/out/
 exports/
 
 dist_lake/
+data_lake/*/gamecenter_cache/
+data_lake/**/gamecenter_cache/

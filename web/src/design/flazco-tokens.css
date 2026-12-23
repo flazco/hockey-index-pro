@@ -1,0 +1,52 @@
+/* ============================================================
+   FLAZCO OS ? DESIGN SYSTEM TOKENS (CARBON, HERITAGE BROWN & GOLD)
+   Zero blue tint: pure achromatic grayscale + Bruins Gold + Bruins Brown 1924
+   ============================================================ */
+:root {
+  /* Achromatic pure scale (R = G = B) */
+  --fz-black: #000000;
+  --fz-bg-0: #080808;
+  --fz-bg-1: #111111;
+  --fz-bg-2: #191919;
+  --fz-bg-3: #242424;
+
+  --fz-border: rgba(255, 255, 255, 0.11);
+  --fz-border-hi: rgba(255, 255, 255, 0.20);
+  --fz-border-strong: rgba(255, 255, 255, 0.32);
+
+  --fz-text-1: #F5F5F5;
+  --fz-text-2: #C4C4C4;
+  --fz-text-3: #969696;
+  --fz-white: #FFFFFF;
+
+  /* Bruins Gold */
+  --fz-gold: #FFB81C;
+  --fz-gold-dim: rgba(255, 184, 28, 0.14);
+  --fz-gold-border: rgba(255, 184, 28, 0.36);
+
+  /* Bruins Heritage Brown (1924) */
+  --fz-brown-deep: #2B180E;
+  --fz-brown: #5E341D;
+  --fz-brown-hi: #B87D56;
+  --fz-brown-dim: rgba(94, 52, 29, 0.28);
+  --fz-brown-border: rgba(184, 125, 86, 0.38);
+
+  /* Data semantics (no cyan/blue) */
+  --fz-pos: #4ADE80;
+  --fz-pos-dim: rgba(63, 185, 107, 0.14);
+  --fz-neg: #F26464;
+  --fz-neg-dim: rgba(217, 79, 79, 0.15);
+
+  /* Radius & typography */
+  --fz-r-sm: 6px;
+  --fz-r-md: 10px;
+  --fz-r-lg: 12px;
+}
+
+.tabular,
+table,
+.mc-ls-table,
+.mc-box-table,
+.bp-table {
+  font-variant-numeric: tabular-nums;
+}

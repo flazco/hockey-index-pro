@@ -7,7 +7,7 @@
       "id": "20262027",
       "label": "2026\u201327",
       "is_current": true,
-      "bruins_games": 31
+      "bruins_games": 37
     },
     {
       "id": "20252026",
@@ -22,34 +22,34 @@
       "bruins_games": 82
     }
   ],
-  "updated_utc": "2026-12-22T19:04:04Z",
+  "updated_utc": "2026-12-23T14:09:55Z",
   "calibration": {
-    "updated_utc": "2026-12-13T11:05:51Z",
-    "graded_games": 378,
-    "accuracy_pct": 58.47,
-    "brier_score": 0.23784,
-    "brier_skill_score": 0.0482,
-    "log_loss": 0.66837,
-    "xg_oof_auc": 0.7766,
-    "xg_oof_brier": 0.0629
+    "updated_utc": "2026-12-23T14:09:40Z",
+    "graded_games": 463,
+    "accuracy_pct": 57.24,
+    "brier_score": 0.24064,
+    "brier_skill_score": 0.0369,
+    "log_loss": 0.67405,
+    "xg_oof_auc": 0.7929,
+    "xg_oof_brier": 0.059
   },
   "v34_summary": {
-    "xg_oot_auc": 0.7771,
-    "rapm_5v5_med_se_net": 0.1387,
-    "st_rapm_r2_oos_pct": 3.969,
-    "contracts_qualified_pct": 98.5
+    "xg_oot_auc": 0.7773,
+    "rapm_5v5_med_se_net": 0.1386,
+    "st_rapm_r2_oos_pct": 3.966,
+    "contracts_qualified_pct": 98.0
   },
   "artifacts_bytes": {
-    "playoffs.json": 16740,
-    "slate.json": 4931,
-    "calibration.json": 230,
-    "spatial_profiles.json": 390860,
-    "war_board.json": 405555,
-    "player_cards.json": 8533716,
-    "player_cards_v2.json": 8674124,
-    "track_record_v3.json": 6770,
-    "recent_games.json": 257941,
-    "bruins_games_20262027.json": 441540,
+    "playoffs.json": 16744,
+    "slate.json": 4939,
+    "calibration.json": 229,
+    "spatial_profiles.json": 364744,
+    "war_board.json": 410939,
+    "player_cards.json": 8824991,
+    "player_cards_v2.json": 8914043,
+    "track_record_v3.json": 6771,
+    "recent_games.json": 260705,
+    "bruins_games_20262027.json": 527821,
     "bruins_games_20252026.json": 1236548,
     "bruins_games_20242025.json": 1176989
   }

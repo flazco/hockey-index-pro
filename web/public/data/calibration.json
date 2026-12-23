@@ -1,10 +1,10 @@
 {
-  "updated_utc": "2026-12-13T11:05:51Z",
-  "graded_games": 378,
-  "accuracy_pct": 58.47,
-  "brier_score": 0.23784,
-  "brier_skill_score": 0.0482,
-  "log_loss": 0.66837,
-  "xg_oof_auc": 0.7766,
-  "xg_oof_brier": 0.0629
+  "updated_utc": "2026-12-23T14:09:40Z",
+  "graded_games": 463,
+  "accuracy_pct": 57.24,
+  "brier_score": 0.24064,
+  "brier_skill_score": 0.0369,
+  "log_loss": 0.67405,
+  "xg_oof_auc": 0.7929,
+  "xg_oof_brier": 0.059
 }
