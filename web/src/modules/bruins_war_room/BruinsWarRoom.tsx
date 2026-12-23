@@ -340,7 +340,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
               <div className="bwr-panel-head">
                 <div>
                   <div className="bwr-panel-title">Efficacité Contractuelle &amp; Répartition Cap</div>
-                  <div className="bwr-panel-sub">Clique sur un joueur pour ouvrir sa carte V3.4</div>
+                  <div className="bwr-panel-sub">Click any player to open their V3.4 card</div>
                 </div>
               </div>
 
