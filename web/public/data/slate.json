@@ -1,6 +1,6 @@
 {
   "season": "20262027",
-  "updated_utc": "2026-12-23T14:09:40Z",
+  "updated_utc": "2026-12-23T20:18:04Z",
   "games": [
     {
       "game_id": 2026020602,
@@ -10,13 +10,13 @@
       "home_team": "BOS",
       "away_b2b": false,
       "home_b2b": false,
-      "home_win_prob": 55.2,
-      "away_win_prob": 44.8,
-      "home_po_pct": 32.3,
-      "home_po_if_w": 36.9,
-      "away_po_pct": 51.5,
-      "away_po_if_w": 57.9,
-      "leverage_swing_pct": 21.9
+      "home_win_prob": 55.3,
+      "away_win_prob": 44.7,
+      "home_po_pct": 32.5,
+      "home_po_if_w": 37.2,
+      "away_po_pct": 50.6,
+      "away_po_if_w": 57.1,
+      "leverage_swing_pct": 22.1
     },
     {
       "game_id": 2026020610,
@@ -26,13 +26,13 @@
       "home_team": "LAK",
       "away_b2b": false,
       "home_b2b": false,
-      "home_win_prob": 49.7,
-      "away_win_prob": 50.3,
-      "home_po_pct": 32.5,
-      "home_po_if_w": 36.6,
-      "away_po_pct": 68.2,
-      "away_po_if_w": 72.5,
-      "leverage_swing_pct": 16.8
+      "home_win_prob": 50.1,
+      "away_win_prob": 49.9,
+      "home_po_pct": 34.0,
+      "home_po_if_w": 38.1,
+      "away_po_pct": 67.7,
+      "away_po_if_w": 72.1,
+      "leverage_swing_pct": 16.9
     },
     {
       "game_id": 2026020601,
@@ -42,13 +42,13 @@
       "home_team": "FLA",
       "away_b2b": false,
       "home_b2b": false,
-      "home_win_prob": 52.1,
-      "away_win_prob": 47.9,
-      "home_po_pct": 81.2,
-      "home_po_if_w": 85.0,
-      "away_po_pct": 81.5,
+      "home_win_prob": 52.7,
+      "away_win_prob": 47.3,
+      "home_po_pct": 83.0,
+      "home_po_if_w": 86.6,
+      "away_po_pct": 81.3,
       "away_po_if_w": 85.8,
-      "leverage_swing_pct": 16.3
+      "leverage_swing_pct": 16.0
     },
     {
       "game_id": 2026020605,
@@ -58,13 +58,13 @@
       "home_team": "WSH",
       "away_b2b": false,
       "home_b2b": false,
-      "home_win_prob": 62.9,
-      "away_win_prob": 37.1,
-      "home_po_pct": 78.5,
-      "home_po_if_w": 81.5,
-      "away_po_pct": 13.9,
-      "away_po_if_w": 17.9,
-      "leverage_swing_pct": 14.3
+      "home_win_prob": 63.2,
+      "away_win_prob": 36.8,
+      "home_po_pct": 78.7,
+      "home_po_if_w": 81.6,
+      "away_po_pct": 13.2,
+      "away_po_if_w": 17.2,
+      "leverage_swing_pct": 14.1
     },
     {
       "game_id": 2026020603,
@@ -74,29 +74,13 @@
       "home_team": "BUF",
       "away_b2b": false,
       "home_b2b": false,
-      "home_win_prob": 47.5,
-      "away_win_prob": 52.5,
+      "home_win_prob": 47.4,
+      "away_win_prob": 52.6,
       "home_po_pct": 55.3,
-      "home_po_if_w": 60.9,
+      "home_po_if_w": 60.7,
       "away_po_pct": 99.5,
       "away_po_if_w": 99.7,
-      "leverage_swing_pct": 10.9
-    },
-    {
-      "game_id": 2026020604,
-      "game_date": "2026-12-26",
-      "start_time_utc": "2026-12-27T00:00:00Z",
-      "away_team": "TOR",
-      "home_team": "MTL",
-      "away_b2b": false,
-      "home_b2b": false,
-      "home_win_prob": 59.0,
-      "away_win_prob": 41.0,
-      "home_po_pct": 65.8,
-      "home_po_if_w": 69.8,
-      "away_po_pct": 0.3,
-      "away_po_if_w": 0.5,
-      "leverage_swing_pct": 10.0
+      "leverage_swing_pct": 10.7
     },
     {
       "game_id": 2026020607,
@@ -106,13 +90,29 @@
       "home_team": "NSH",
       "away_b2b": false,
       "home_b2b": false,
-      "home_win_prob": 54.3,
-      "away_win_prob": 45.7,
-      "home_po_pct": 58.3,
-      "home_po_if_w": 61.6,
-      "away_po_pct": 3.9,
-      "away_po_if_w": 5.4,
-      "leverage_swing_pct": 10.0
+      "home_win_prob": 54.8,
+      "away_win_prob": 45.2,
+      "home_po_pct": 58.8,
+      "home_po_if_w": 62.3,
+      "away_po_pct": 3.4,
+      "away_po_if_w": 4.8,
+      "leverage_swing_pct": 10.3
+    },
+    {
+      "game_id": 2026020604,
+      "game_date": "2026-12-26",
+      "start_time_utc": "2026-12-27T00:00:00Z",
+      "away_team": "TOR",
+      "home_team": "MTL",
+      "away_b2b": false,
+      "home_b2b": false,
+      "home_win_prob": 58.9,
+      "away_win_prob": 41.1,
+      "home_po_pct": 64.5,
+      "home_po_if_w": 68.3,
+      "away_po_pct": 0.3,
+      "away_po_if_w": 0.5,
+      "leverage_swing_pct": 9.7
     },
     {
       "game_id": 2026020608,
@@ -126,9 +126,9 @@
       "away_win_prob": 37.4,
       "home_po_pct": 98.3,
       "home_po_if_w": 98.7,
-      "away_po_pct": 25.5,
-      "away_po_if_w": 30.4,
-      "leverage_swing_pct": 8.8
+      "away_po_pct": 25.9,
+      "away_po_if_w": 30.9,
+      "leverage_swing_pct": 8.9
     },
     {
       "game_id": 2026020611,
@@ -138,13 +138,13 @@
       "home_team": "SJS",
       "away_b2b": false,
       "home_b2b": false,
-      "home_win_prob": 45.5,
-      "away_win_prob": 54.5,
-      "home_po_pct": 21.2,
-      "home_po_if_w": 25.0,
-      "away_po_pct": 98.1,
+      "home_win_prob": 45.1,
+      "away_win_prob": 54.9,
+      "home_po_pct": 20.5,
+      "home_po_if_w": 24.3,
+      "away_po_pct": 98.2,
       "away_po_if_w": 98.9,
-      "leverage_swing_pct": 8.7
+      "leverage_swing_pct": 8.5
     },
     {
       "game_id": 2026020606,
@@ -158,9 +158,9 @@
       "away_win_prob": 32.4,
       "home_po_pct": 100.0,
       "home_po_if_w": 100.0,
-      "away_po_pct": 6.2,
-      "away_po_if_w": 8.3,
-      "leverage_swing_pct": 3.0
+      "away_po_pct": 6.4,
+      "away_po_if_w": 8.6,
+      "leverage_swing_pct": 3.3
     },
     {
       "game_id": 2026020609,
@@ -170,13 +170,13 @@
       "home_team": "CGY",
       "away_b2b": false,
       "home_b2b": false,
-      "home_win_prob": 60.0,
-      "away_win_prob": 40.0,
-      "home_po_pct": 2.4,
-      "home_po_if_w": 2.9,
+      "home_win_prob": 59.8,
+      "away_win_prob": 40.2,
+      "home_po_pct": 2.2,
+      "home_po_if_w": 2.6,
       "away_po_pct": 0.0,
       "away_po_if_w": 0.0,
-      "leverage_swing_pct": 1.1
+      "leverage_swing_pct": 1.0
     }
   ]
 }
