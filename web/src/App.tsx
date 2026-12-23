@@ -10,6 +10,7 @@ import { BRAND } from "./config/brand";
 import "./design/v4-shell.css";
 import { BruinsPulseModule } from "./modules/bruins_war_room/BruinsPulseModule";
 import { BruinsWarRoom } from "./modules/bruins_war_room/BruinsWarRoom";
+import { Vault1924Module } from "./modules/bruins_war_room/Vault1924Module";
 import { HeatmapsModule } from "./modules/HeatmapsModule";
 import { PlayoffsModule } from "./modules/PlayoffsModule";
 import { PostGameModule } from "./modules/PostGameModule";
@@ -35,7 +36,7 @@ const SHORTCUTS: NavShortcut[] = [
   { id: "b-roster", workspace: "bruins", viewId: "roster", code: "02", label: "Roster & Cap", hint: "BOS roster, contracts, Fair Value & 5-year WAR trajectory" },
   { id: "b-chem", workspace: "bruins", viewId: "chemistry", code: "03", label: "Chemistry Lab", hint: "5v5 WOWY matrix & Bruins line combinations (Milestone 4)" },
   { id: "b-trade", workspace: "bruins", viewId: "trade", code: "04", label: "Trade & Target Lab", hint: "31-team trade scanner & BOS cap simulator" },
-  { id: "b-vault", workspace: "bruins", viewId: "vault", code: "05", label: "Vault 1924", hint: "Franchise history, banners & career milestones (Milestone 3)" },
+  { id: "b-vault", workspace: "bruins", viewId: "vault", code: "05", label: "Vault 1924", hint: "1924-2027 franchise archive, rafters, active climb & On This Day" },
   { id: "l-slate", workspace: "league", viewId: "slate", code: "01", label: "Matchday & Slate", hint: "Daily NHL matchups, win probabilities & leverage" },
   { id: "l-post", workspace: "league", viewId: "postgame", code: "02", label: "Post-Game 32", hint: "All recent NHL games (including BOS) — Match Center & Shot Map" },
   { id: "l-playoffs", workspace: "league", viewId: "playoffs", code: "03", label: "Playoffs & Race", hint: "10K Monte Carlo playoff odds & standings across 32 teams" },
@@ -194,8 +195,8 @@ export function App() {
             >
               <span className="v4-sb-icon">{navIcon(item.viewId as AnyViewId)}</span>
               {!collapsed && <span className="v4-sb-text">{item.code} · {item.label}</span>}
-              {!collapsed && (item.viewId === "vault" || item.viewId === "chemistry") && (
-                <span className="v4-sb-tag">{item.viewId === "vault" ? "M3" : "M4"}</span>
+              {!collapsed && item.viewId === "chemistry" && (
+                <span className="v4-sb-tag">M4</span>
               )}
             </button>
           ))}
@@ -276,10 +277,7 @@ export function App() {
                   onOpenPlayer={handleOpenPlayer}
                 />
               ) : bruinsView === "vault" ? (
-                <div className="bwr-placeholder">
-                  <h3>05 · Bruins Vault 1924 (Milestone 3)</h3>
-                  <p>Centennial franchise memory (On This Day, banners, eras), active Bruins career milestone radar &amp; multi-season archives.</p>
-                </div>
+                <Vault1924Module />
               ) : (
                 <BruinsWarRoom activeView={bruinsView} artifactData={cardsV2} externalTrade={tradeBridge} onOpenPlayer={handleOpenPlayer} />
               )

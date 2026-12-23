@@ -1,0 +1,297 @@
+/* ============================================================
+   FLAZCO VAULT 1924 ? CARBON, HERITAGE BROWN & BRUINS GOLD
+   Built natively on web/src/ui/ primitives (0% legacy CSS)
+   ============================================================ */
+.v24-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  gap: 16px;
+  align-items: start;
+}
+.v24-inspector {
+  position: sticky;
+  top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* --- ACTIVE CLIMB CARDS --- */
+.v24-climb-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.v24-climb-card {
+  background: var(--fz-bg-0, #080808);
+  border: 1px solid var(--fz-border, rgba(255, 255, 255, 0.10));
+  border-left: 3px solid var(--fz-brown-hi, #B87D56);
+  border-radius: var(--fz-r-md, 10px);
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v24-climb-card.elite {
+  border-left-color: var(--fz-gold, #FFB81C);
+  background: linear-gradient(115deg, rgba(94, 52, 29, 0.24) 0%, #080808 62%);
+}
+.v24-climb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.v24-climb-id {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.v24-avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #1B1B1B;
+  border: 1.5px solid rgba(255, 184, 28, 0.45);
+  flex-shrink: 0;
+}
+.v24-sweater-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 16px;
+  color: #FFB81C;
+  background: #2B180E;
+  border: 1.5px solid #B87D56;
+  flex-shrink: 0;
+}
+.v24-climb-name {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+.v24-climb-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #C4C4C4;
+  margin-top: 2px;
+}
+.v24-bar-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.v24-bar-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #C4C4C4;
+}
+.v24-bar-track {
+  height: 6px;
+  border-radius: 99px;
+  background: #1A1A1A;
+  overflow: hidden;
+}
+.v24-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #5E341D 0%, #B87D56 50%, #FFB81C 100%);
+}
+
+/* --- ON THIS DAY --- */
+.v24-event-list {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.v24-event-card {
+  background: var(--fz-bg-0, #080808);
+  border: 1px solid var(--fz-border, rgba(255, 255, 255, 0.10));
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.v24-event-card.today {
+  border-color: rgba(255, 184, 28, 0.42);
+  background: linear-gradient(110deg, rgba(94, 52, 29, 0.28) 0%, #080808 70%);
+}
+.v24-bday-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.v24-bday-row:last-child { border-bottom: none; }
+
+/* --- RAFTERS: CUPS & RETIRED BANNERS --- */
+.v24-cups-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+}
+.v24-cup-banner {
+  background: linear-gradient(180deg, #1A120B 0%, #0A0A0A 100%);
+  border: 1px solid rgba(255, 184, 28, 0.42);
+  border-top: 3px solid #FFB81C;
+  border-radius: 6px 6px 14px 14px;
+  padding: 14px 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.v24-cup-banner:hover,
+.v24-cup-banner.active {
+  transform: translateY(-2px);
+  border-color: #FFB81C;
+  background: linear-gradient(180deg, rgba(94, 52, 29, 0.48) 0%, #111111 100%);
+}
+.v24-cup-yr {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1;
+  color: #FFB81C;
+}
+.v24-cup-kicker {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #B87D56;
+}
+.v24-cup-sub {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #C4C4C4;
+}
+
+.v24-rafters-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 10px;
+}
+.v24-roundel {
+  background: var(--fz-bg-0, #080808);
+  border: 1px solid rgba(184, 125, 86, 0.34);
+  border-radius: 10px;
+  padding: 12px 8px;
+  text-align: center;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  transition: border-color 0.14s ease, transform 0.14s ease, background 0.14s ease;
+}
+.v24-roundel:hover,
+.v24-roundel.active {
+  transform: translateY(-2px);
+  border-color: #FFB81C;
+  background: linear-gradient(180deg, rgba(94, 52, 29, 0.36) 0%, #0D0D0D 100%);
+}
+.v24-roundel-disc {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 30% 30%, #2B180E 0%, #0C0C0C 100%);
+  border: 2.5px solid #FFB81C;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 24px;
+  color: #FFB81C;
+  box-shadow: inset 0 0 0 2px rgba(184, 125, 86, 0.35);
+}
+.v24-roundel-name {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #F5F5F5;
+  line-height: 1.15;
+}
+.v24-roundel-yr {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: #969696;
+}
+
+/* --- TROPHY ROOM & ERAS --- */
+.v24-trophy-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.v24-trophy-card {
+  background: var(--fz-bg-0, #080808);
+  border: 1px solid var(--fz-border, rgba(255, 255, 255, 0.10));
+  border-radius: 9px;
+  padding: 11px 13px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.v24-trophy-cnt {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1;
+  color: #FFB81C;
+  min-width: 36px;
+  text-align: right;
+}
+.v24-era-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.v24-era-card {
+  background: var(--fz-bg-0, #080808);
+  border: 1px solid var(--fz-border, rgba(255, 255, 255, 0.10));
+  border-top: 2px solid #B87D56;
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.v24-search {
+  background: var(--fz-bg-0, #080808);
+  border: 1px solid var(--fz-border, rgba(255, 255, 255, 0.14));
+  border-radius: 7px;
+  padding: 6px 10px;
+  color: #F5F5F5;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  width: 210px;
+}
+.v24-search:focus {
+  outline: none;
+  border-color: #FFB81C;
+}
+
+@media (max-width: 1360px) {
+  .v24-cups-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .v24-rafters-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 1200px) {
+  .v24-workspace { grid-template-columns: 1fr; }
+  .v24-inspector { position: static; }
+  .v24-climb-grid, .v24-trophy-grid, .v24-era-grid { grid-template-columns: 1fr; }
+}

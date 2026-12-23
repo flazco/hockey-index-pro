@@ -13,6 +13,7 @@ import polars as pl
 
 from engine.config import DATA_LAKE_DIR, PUBLIC_DATA_DIR, SEASON_ID, SEASON_LABEL
 from engine.game_summary import export_game_summaries
+from engine.vault_1924 import export_vault_1924
 from hockey_index.config.seasons import season_full_label, season_window
 from engine.ingest.contracts import fetch_nhl_contracts
 from engine.ingest.pbp_shifts import ingest_season
@@ -311,6 +312,10 @@ def publish_public_artifacts(season: str = SEASON_ID, out_dir: Path = PUBLIC_DAT
             "is_current": sid == season,
             "bruins_games": len(bos_payload["games"]),
         })
+
+    vault_dst = export_vault_1924(season=season, out_path=out_dir / "vault_1924.json")
+    if vault_dst and vault_dst.exists():
+        copied["vault_1924.json"] = vault_dst.stat().st_size
 
     cal = json.loads((out_dir / "calibration.json").read_text(encoding="utf-8"))
     track = json.loads((out_dir / "track_record_v3.json").read_text(encoding="utf-8"))
