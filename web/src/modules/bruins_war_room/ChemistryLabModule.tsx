@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { FzBadge, FzEmptyState, FzKpiStrip, FzPanel, FzSegmented } from "../../ui/Primitives";
 import { consumePendingChemTarget, FLAZCO_EVENTS, openPlayerHub, type InjectChemistryDetail } from "../../navigation/flazcoLink";
+import { exportLineupBroadcastPng } from "../../export/flazcoBroadcastPng";
 import "./chemistry-lab.css";
 
 interface UnitMetrics {
@@ -539,6 +540,60 @@ export function ChemistryLabModule() {
   const inspectedTrio = filteredTrios.find((t) => t.key === selectedTrioKey) ?? filteredTrios[0] ?? null;
   const inspectedPair = filteredPairs.find((p) => p.key === selectedPairKey) ?? filteredPairs[0] ?? null;
 
+
+  const handleExportLineupPng = () => {
+    if (!data) return;
+    const toUnit = (ids: number[], slot: string, kind: "F" | "D") => {
+      const ev = evaluateUnit(ids, kind);
+      const skaters = ids
+        .map((id) => skaterMap.get(id))
+        .filter((s): s is SkaterMeta => Boolean(s))
+        .map((s) => ({
+          name: s.name,
+          shortName: shortLabel(s.name),
+          sweater: s.sweater,
+          pos: s.pos,
+          shoots: s.shoots,
+          ovr: s.ovr,
+          gp: s.gp,
+          g: s.g,
+          a: s.a,
+          pts: s.pts,
+          xgfPct: s.s5.xgf_pct,
+        }));
+      const h0 = skaterMap.get(ids[0])?.shoots ?? "L";
+      const h1 = skaterMap.get(ids[1])?.shoots ?? "R";
+      return {
+        slot,
+        identity: ev.identity,
+        handedness: kind === "D" ? `${h0}-${h1}` : undefined,
+        estimated: ev.estimated,
+        toiMin: ev.metrics.toi_min,
+        xgfPct: ev.metrics.xgf_pct,
+        xgf60: ev.metrics.xgf60,
+        xga60: ev.metrics.xga60,
+        ozsPct: ev.metrics.ozs_pct,
+        attGrade: ev.metrics.att_grade,
+        defGrade: ev.metrics.def_grade,
+        skaters,
+      };
+    };
+
+    void exportLineupBroadcastPng({
+      season: data.season,
+      gamesIndexed: data.games_indexed,
+      isCustomLab,
+      teamXgfPct: data.team_5v5.xgf_pct,
+      teamCfPct: data.team_5v5.cf_pct,
+      teamGf: data.team_5v5.gf,
+      teamGa: data.team_5v5.ga,
+      noteTag: currentNote?.tag,
+      noteText: currentNote?.text,
+      forwards: fGrid.map((ids, i) => toUnit(ids, `F${i + 1}`, "F")),
+      defense: dGrid.map((ids, i) => toUnit(ids, `D${i + 1}`, "D")),
+    });
+  };
+
   const renderPlayerTile = (pid: number, kind: "F" | "D" | "S", row: number, col: number, swappable = true) => {
     const p = skaterMap.get(pid);
     if (!p) return null;
@@ -666,9 +721,20 @@ export function ChemistryLabModule() {
             { value: "wowy", label: "5v5 WOWY Matrix", count: data.wowy.length },
           ]}
         />
-        <FzBadge tone={isCustomLab ? "gold" : "brown"}>
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+          <button
+            type="button"
+            className="chem-gm-btn"
+            style={{ background: "rgba(255, 184, 28, 0.14)", borderColor: "#FFB81C", color: "#FFB81C" }}
+            onClick={handleExportLineupPng}
+            title="Download 1920x1080 Broadcast PNG for X (@florianazcon)"
+          >
+            Export PNG (X)
+          </button>
+          <FzBadge tone={isCustomLab ? "gold" : "brown"}>
           {isCustomLab ? "LAB MODE ACTIVE (CUSTOM)" : `STINTS_XG ENGINE · ${data.season.slice(0, 4)}-${data.season.slice(6)}`}
         </FzBadge>
+        </div>
       </div>
 
       {/* TAB 1: INTERACTIVE LINEUP & TACTICS LAB */}

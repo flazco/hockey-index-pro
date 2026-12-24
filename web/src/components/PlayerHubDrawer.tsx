@@ -9,6 +9,7 @@ import {
   type OpenPlayerHubDetail,
   type PlayerHubTab,
 } from "../navigation/flazcoLink";
+import { exportPlayerCardPng } from "../export/flazcoBroadcastPng";
 import "./player-hub.css";
 
 interface WarBreakdown {
@@ -568,6 +569,54 @@ export function PlayerHubDrawer() {
                 </button>
               </>
             )}
+            <button
+              type="button"
+              className="fz-hub-close"
+              style={{ background: "rgba(255, 184, 28, 0.14)", borderColor: "#FFB81C", color: "#FFB81C" }}
+              title="Download 4:5 Broadcast PNG Card for X (@florianazcon)"
+              onClick={() => {
+                void exportPlayerCardPng({
+                  playerId: player.player_id,
+                  name: player.name,
+                  team: player.team,
+                  pos: player.pos,
+                  shoots: player.shoots,
+                  age: player.age,
+                  sweater: player.sweater,
+                  headshot: player.headshot,
+                  archetype: player.archetype,
+                  ovr: player.ovr,
+                  warPct: player.warPct,
+                  offPct: player.offPct,
+                  defPct: player.defPct,
+                  war84: player.war84,
+                  rapmOff60: player.rapmOff60,
+                  rapmDef60: player.rapmDef60,
+                  rapmNet60: player.rapmNet60,
+                  toi5v5: player.toi5v5,
+                  gp: player.gp,
+                  g: player.g,
+                  a: player.a,
+                  pts: player.pts,
+                  p60: player.p60,
+                  ixg: player.ixg,
+                  pace84Label: player.pace84Str ? player.pace84Str : `${pace84Goals}G - ${pace84Assists}A (${pace84Pts} PTS)`,
+                  capHitM: player.capHitM,
+                  marketValueM: player.marketValueM,
+                  surplusM: player.surplusM,
+                  s5: player.s5,
+                  breakdown: breakdownRows.map((r) => ({ label: r.lbl, val: r.val, max: r.max })),
+                  comps: nhlComps.slice(0, 4).map((c) => ({
+                    name: c.rec.name,
+                    team: c.rec.team,
+                    fit: c.fit,
+                    pure: c.sameArch && c.fit >= 82,
+                  })),
+                });
+              }}
+            >
+              Export PNG
+            </button>
             <button
               type="button"
               className="fz-hub-close"
