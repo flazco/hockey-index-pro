@@ -123,6 +123,23 @@ interface ChemSkater {
   pk_xga60?: number;
 }
 
+interface EdgeSkaterRec {
+  player_id: number;
+  max_speed_mph?: number | null;
+  max_speed_pct?: number | null;
+  bursts_20?: number | null;
+  bursts_20_pct?: number | null;
+  bursts_22?: number | null;
+  shot_speed_mph?: number | null;
+  shot_speed_pct?: number | null;
+  oz_pct?: number | null;
+  oz_pct_rank?: number | null;
+  dz_pct?: number | null;
+  dz_pct_rank?: number | null;
+  hd_sog?: number | null;
+  hd_goals?: number | null;
+}
+
 interface VaultChaseItem {
   name?: string;
   player_name?: string;
@@ -222,6 +239,7 @@ export function PlayerHubDrawer() {
   const [cardsById, setCardsById] = useState<Record<number, CardV2Record>>({});
   const [chemById, setChemById] = useState<Record<number, ChemSkater>>({});
   const [vaultChase, setVaultChase] = useState<VaultChaseItem[]>([]);
+  const [edgeById, setEdgeById] = useState<Record<number, EdgeSkaterRec>>({});
 
   useEffect(() => {
     Promise.all([
@@ -229,7 +247,8 @@ export function PlayerHubDrawer() {
       fetch(`${import.meta.env.BASE_URL}data/player_cards_v2.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch(`${import.meta.env.BASE_URL}data/chemistry_lab.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch(`${import.meta.env.BASE_URL}data/vault_1924.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    ]).then(([warJson, cardsJson, chemJson, vaultJson]) => {
+      fetch(`${import.meta.env.BASE_URL}data/edge_goalie_lab.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]).then(([warJson, cardsJson, chemJson, vaultJson, edgeJson]) => {
       const wList: WarPlayer[] = Array.isArray(warJson?.players)
         ? warJson.players
         : Array.isArray(warJson)
@@ -264,6 +283,14 @@ export function PlayerHubDrawer() {
         [];
       if (Array.isArray(chaseRaw)) {
         setVaultChase(chaseRaw as VaultChaseItem[]);
+      }
+      const rawEdge = edgeJson?.skaters_edge;
+      if (rawEdge && typeof rawEdge === "object") {
+        const eMap: Record<number, EdgeSkaterRec> = {};
+        Object.values(rawEdge as Record<string, EdgeSkaterRec>).forEach((e) => {
+          if (e?.player_id) eMap[Number(e.player_id)] = e;
+        });
+        setEdgeById(eMap);
       }
     });
   }, []);
@@ -465,6 +492,8 @@ export function PlayerHubDrawer() {
       ) ?? null
     );
   }, [player, vaultChase]);
+
+  const playerEdge = player ? edgeById[player.player_id] ?? null : null;
 
   if (!target || !player) return null;
 
@@ -781,6 +810,64 @@ export function PlayerHubDrawer() {
                   </div>
                 </div>
               </FzPanel>
+
+              
+              {playerEdge && (
+                <FzPanel kicker="SCIENCE V4 ? NHL EDGE PUCK & PLAYER TRACKING" title="Athletic Speed, Shot Power & Zone Time" accent="gold">
+                  <div className="fz-edge-grid">
+                    {[
+                      {
+                        lbl: "TOP SKATING SPEED",
+                        val: playerEdge.max_speed_mph != null ? `${playerEdge.max_speed_mph.toFixed(2)} mph` : "--",
+                        pct: playerEdge.max_speed_pct ?? null,
+                        sub: playerEdge.max_speed_pct != null ? `${playerEdge.max_speed_pct.toFixed(1)}th pct NHL` : "Tracked peak",
+                      },
+                      {
+                        lbl: "HARDEST SHOT",
+                        val: playerEdge.shot_speed_mph != null ? `${playerEdge.shot_speed_mph.toFixed(1)} mph` : "--",
+                        pct: playerEdge.shot_speed_pct ?? null,
+                        sub: playerEdge.shot_speed_pct != null ? `${playerEdge.shot_speed_pct.toFixed(1)}th pct NHL` : "Radar max",
+                      },
+                      {
+                        lbl: "20+ MPH SPEED BURSTS",
+                        val: playerEdge.bursts_20 != null ? `${playerEdge.bursts_20} bursts` : "--",
+                        pct: playerEdge.bursts_20_pct ?? null,
+                        sub: playerEdge.bursts_20_pct != null ? `${playerEdge.bursts_20_pct.toFixed(1)}th pct NHL` : "Explosive rushes",
+                      },
+                      {
+                        lbl: "ZONE TIME & HIGH-DANGER",
+                        val: playerEdge.oz_pct != null ? `${playerEdge.oz_pct.toFixed(1)}% OZ` : "--",
+                        pct: playerEdge.oz_pct_rank ?? null,
+                        sub: `DZ ${playerEdge.dz_pct != null ? `${playerEdge.dz_pct.toFixed(1)}%` : "--"} \u00b7 HD ${playerEdge.hd_goals ?? 0}G / ${playerEdge.hd_sog ?? 0} SOG`,
+                      },
+                    ].map((m) => {
+                      const pctVal = m.pct != null ? Math.max(4, Math.min(100, m.pct)) : 0;
+                      const barCol = pctVal >= 85 ? "#4ADE80" : pctVal >= 55 ? "#FFB81C" : "#B87D56";
+                      return (
+                        <div key={m.lbl} className="fz-edge-card">
+                          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 6 }}>
+                            <span style={{ fontSize: 9.5, color: "#9A9A9A" }}>{m.lbl}</span>
+                            {m.pct != null && (
+                              <span style={{ fontSize: 10.5, fontWeight: 800, color: barCol }}>
+                                {Math.round(m.pct)}th
+                              </span>
+                            )}
+                          </div>
+                          <div style={{ fontFamily: "var(--font-display)", fontSize: 24, color: "#FFFFFF", marginTop: 2, lineHeight: 1.1 }}>
+                            {m.val}
+                          </div>
+                          <div style={{ fontSize: 10, color: "#9A9A9A", marginTop: 2 }}>{m.sub}</div>
+                          {m.pct != null && (
+                            <div className="fz-edge-bar-bg">
+                              <div className="fz-edge-bar-fill" style={{ width: `${pctVal}%`, background: barCol }} />
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+                </FzPanel>
+              )}
 
               <FzPanel kicker="WAR COMPONENT DECOMPOSITION (84-GP BASIS)" title="6-Pillar Value Breakdown" accent="brown">
                 <div className="fz-hub-bar-list">

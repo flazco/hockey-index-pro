@@ -1,5 +1,5 @@
 export type FlazcoWorkspace = "bruins" | "league";
-export type BruinsViewId = "pulse" | "roster" | "chemistry" | "trade" | "vault";
+export type BruinsViewId = "pulse" | "roster" | "chemistry" | "trade" | "vault" | "goalies";
 export type PlayerHubTab = "profile" | "scouting" | "career" | "comps";
 
 export interface OpenPlayerHubDetail {

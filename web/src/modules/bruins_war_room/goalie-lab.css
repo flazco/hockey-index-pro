@@ -1,0 +1,302 @@
+/* ============================================================================
+   FLAZCO SCIENCE V4 - GOALIE LAB MODULE
+   ============================================================================ */
+
+.gl-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.gl-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gl-kpi-card {
+  background: #101010;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 10px;
+  padding: 13px 15px;
+}
+.gl-kpi-card.gold {
+  border-color: rgba(255, 184, 28, 0.35);
+}
+.gl-kpi-lbl {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: #9A9A9A;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.gl-kpi-val {
+  font-family: var(--font-display);
+  font-size: 30px;
+  line-height: 1.1;
+  color: #FFB81C;
+  margin-top: 3px;
+}
+.gl-kpi-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #9A9A9A;
+  margin-top: 3px;
+}
+
+.gl-duel-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.gl-card {
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.gl-card.is-hot {
+  border-color: rgba(255, 184, 28, 0.42);
+  background: linear-gradient(180deg, rgba(255, 184, 28, 0.05) 0%, #0d0d0d 38%);
+}
+
+.gl-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gl-ident {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.gl-avatar {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #FFB81C;
+  background: #171717;
+  flex-shrink: 0;
+}
+.gl-name {
+  font-family: var(--font-display);
+  font-size: 25px;
+  line-height: 1;
+  color: #FFFFFF;
+  letter-spacing: 0.02em;
+}
+.gl-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #B4B4B4;
+  margin-top: 4px;
+}
+
+.gl-gsax-pill {
+  padding: 8px 12px;
+  border-radius: 8px;
+  text-align: right;
+  font-family: var(--font-mono);
+  flex-shrink: 0;
+}
+.gl-gsax-pill.pos {
+  background: rgba(74, 222, 128, 0.12);
+  border: 1px solid rgba(74, 222, 128, 0.40);
+}
+.gl-gsax-pill.neg {
+  background: rgba(242, 100, 100, 0.12);
+  border: 1px solid rgba(242, 100, 100, 0.40);
+}
+
+.gl-stat-strip {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.gl-stat-cell {
+  background: #131313;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+.gl-stat-lbl {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: #8E8E8E;
+  text-transform: uppercase;
+}
+.gl-stat-val {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 800;
+  color: #FFFFFF;
+  margin-top: 2px;
+}
+.gl-stat-sub {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: #8C8C8C;
+  margin-top: 2px;
+}
+
+.gl-zone-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.gl-zone-box {
+  background: #121212;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 9px 10px;
+  font-family: var(--font-mono);
+}
+
+.gl-hist-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.gl-hist-item {
+  background: #111111;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.gl-board-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.85fr) minmax(300px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.gl-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.gl-search {
+  background: #0d0d0d;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #FFFFFF;
+  border-radius: 8px;
+  padding: 7px 11px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  min-width: 210px;
+}
+.gl-search:focus {
+  outline: none;
+  border-color: #FFB81C;
+}
+
+.gl-table-wrap {
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  background: #0b0b0b;
+}
+.gl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.gl-table th {
+  text-align: left;
+  padding: 10px 10px;
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #9A9A9A;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  background: #111111;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.gl-table th.is-sort {
+  color: #FFB81C;
+}
+.gl-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  white-space: nowrap;
+}
+.gl-table tr {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+.gl-table tbody tr:hover {
+  background: rgba(255, 184, 28, 0.06);
+}
+.gl-table tbody tr.is-bos {
+  background: rgba(255, 184, 28, 0.08);
+}
+.gl-table tbody tr.is-sel {
+  background: rgba(184, 125, 86, 0.18);
+  outline: 1px solid rgba(255, 184, 28, 0.45);
+}
+
+.gl-btn {
+  background: rgba(255, 184, 28, 0.12);
+  border: 1px solid rgba(255, 184, 28, 0.42);
+  color: #FFB81C;
+  border-radius: 7px;
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.gl-btn:hover {
+  background: #FFB81C;
+  color: #080808;
+}
+
+.fz-edge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.fz-edge-card {
+  background: #111111;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+}
+.fz-edge-bar-bg {
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.09);
+  margin-top: 7px;
+  overflow: hidden;
+}
+.fz-edge-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+}
+
+@media (max-width: 1120px) {
+  .gl-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gl-duel-grid, .gl-board-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .gl-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fz-edge-grid { grid-template-columns: 1fr; }
+}

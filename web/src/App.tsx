@@ -11,6 +11,7 @@ import "./design/v4-shell.css";
 import { BruinsPulseModule } from "./modules/bruins_war_room/BruinsPulseModule";
 import { BruinsWarRoom } from "./modules/bruins_war_room/BruinsWarRoom";
 import { Vault1924Module } from "./modules/bruins_war_room/Vault1924Module";
+import { GoalieLabModule } from "./modules/bruins_war_room/GoalieLabModule";
 import { HeatmapsModule } from "./modules/HeatmapsModule";
 import { PlayoffsModule } from "./modules/PlayoffsModule";
 import { PostGameModule } from "./modules/PostGameModule";
@@ -22,7 +23,7 @@ import type {
   ManifestArtifact, PlayoffArtifact, RecentGamesArtifact, SlateArtifact, SpatialArtifact,
 } from "./types/artifacts";
 
-type BruinsViewId = "pulse" | "roster" | "chemistry" | "trade" | "vault";
+type BruinsViewId = "pulse" | "roster" | "chemistry" | "trade" | "vault" | "goalies";
 type LeagueViewId = "slate" | "postgame" | "playoffs" | "scouting" | "heatmaps";
 type AnyViewId = BruinsViewId | LeagueViewId;
 
@@ -38,6 +39,7 @@ const SHORTCUTS: NavShortcut[] = [
   { id: "b-chem", workspace: "bruins", viewId: "chemistry", code: "03", label: "Chemistry Lab", hint: "5v5 WOWY matrix & Bruins line combinations (Milestone 4)" },
   { id: "b-trade", workspace: "bruins", viewId: "trade", code: "04", label: "Trade & Target Lab", hint: "31-team trade scanner & BOS cap simulator" },
   { id: "b-vault", workspace: "bruins", viewId: "vault", code: "05", label: "Vault 1924", hint: "1924-2027 franchise archive, rafters, active climb & On This Day" },
+  { id: "b-goalies", workspace: "bruins", viewId: "goalies", code: "06", label: "Goalie Lab", hint: "GSAx, HD/MD/LD & 3-yr crease splits" },
   { id: "l-slate", workspace: "league", viewId: "slate", code: "01", label: "Matchday & Slate", hint: "Daily NHL matchups, win probabilities & leverage" },
   { id: "l-post", workspace: "league", viewId: "postgame", code: "02", label: "Post-Game 32", hint: "All recent NHL games (including BOS) — Match Center & Shot Map" },
   { id: "l-playoffs", workspace: "league", viewId: "playoffs", code: "03", label: "Playoffs & Race", hint: "10K Monte Carlo playoff odds & standings across 32 teams" },
@@ -54,6 +56,7 @@ function navIcon(viewId: AnyViewId) {
     case "chemistry": return <Flame size={15} />;
     case "trade": return <ArrowLeftRight size={15} />;
     case "vault": return <Archive size={15} />;
+    case "goalies": return <Shield size={15} />;
     case "slate": return <Activity size={15} />;
     case "postgame": return <Layers size={15} />;
     case "playoffs": return <Trophy size={15} />;
@@ -302,6 +305,8 @@ export function App() {
                   onSwitchToLeagueGames={() => { setWorkspace("league"); setLeagueView("postgame"); }}
                   onOpenPlayer={handleOpenPlayer}
                 />
+              ) : bruinsView === "goalies" ? (
+                <GoalieLabModule />
               ) : bruinsView === "vault" ? (
                 <Vault1924Module />
               ) : (
