@@ -952,9 +952,15 @@ export async function exportPostgameBroadcastPng(payload: BroadcastPostgamePaylo
   ctx.fillText(payload.leftTeam.abbrev, 125, heroY + 90);
   ctx.textAlign = "left";
 
+  const leftName = payload.leftTeam.name.toUpperCase();
+  let leftSize = 42;
+  ctx.font = `700 ${leftSize}px ${FONT_DISPLAY}`;
+  while (ctx.measureText(leftName).width > 428 && leftSize > 26) {
+    leftSize -= 2;
+    ctx.font = `700 ${leftSize}px ${FONT_DISPLAY}`;
+  }
   ctx.fillStyle = "#FFFFFF";
-  ctx.font = `700 44px ${FONT_DISPLAY}`;
-  ctx.fillText(truncateText(ctx, payload.leftTeam.name.toUpperCase(), 380), 188, heroY + 76);
+  ctx.fillText(leftName, 188, heroY + 76);
   ctx.fillStyle = "#B4B4B4";
   ctx.font = `600 17px ${FONT_MONO}`;
   ctx.fillText(`${payload.leftTeam.xg.toFixed(2)} xG  \u00b7  ${payload.leftTeam.sog} SOG`, 188, heroY + 108);
@@ -977,10 +983,16 @@ export async function exportPostgameBroadcastPng(payload: BroadcastPostgamePaylo
   ctx.textAlign = "center";
   ctx.fillText(payload.rightTeam.abbrev, W - 125, heroY + 90);
 
+  const rightName = payload.rightTeam.name.toUpperCase();
+  let rightSize = 42;
+  ctx.font = `700 ${rightSize}px ${FONT_DISPLAY}`;
+  while (ctx.measureText(rightName).width > 428 && rightSize > 26) {
+    rightSize -= 2;
+    ctx.font = `700 ${rightSize}px ${FONT_DISPLAY}`;
+  }
   ctx.textAlign = "right";
   ctx.fillStyle = "#FFFFFF";
-  ctx.font = `700 44px ${FONT_DISPLAY}`;
-  ctx.fillText(truncateText(ctx, payload.rightTeam.name.toUpperCase(), 380), W - 188, heroY + 76);
+  ctx.fillText(rightName, W - 188, heroY + 76);
   ctx.fillStyle = "#B4B4B4";
   ctx.font = `600 17px ${FONT_MONO}`;
   ctx.fillText(`${payload.rightTeam.xg.toFixed(2)} xG  \u00b7  ${payload.rightTeam.sog} SOG`, W - 188, heroY + 108);
@@ -1110,8 +1122,15 @@ export async function exportPostgameBroadcastPng(payload: BroadcastPostgamePaylo
   ctx.font = `800 15px ${FONT_MONO}`;
   ctx.fillText("GAME SUMMARY & xG TACTICAL PROFILE", leftPanX + 24, bodyY + 34);
   ctx.textAlign = "right";
+  const vsRightX = leftPanX + leftPanW - 24;
+  ctx.fillStyle = rightCol;
+  ctx.fillText(payload.rightTeam.abbrev, vsRightX, bodyY + 34);
+  const rw = ctx.measureText(payload.rightTeam.abbrev).width;
+  ctx.fillStyle = "#888888";
+  ctx.fillText("  vs  ", vsRightX - rw, bodyY + 34);
+  const vw = ctx.measureText("  vs  ").width;
   ctx.fillStyle = leftCol;
-  ctx.fillText(`${payload.leftTeam.abbrev}  vs  ${payload.rightTeam.abbrev}`, leftPanX + leftPanW - 24, bodyY + 34);
+  ctx.fillText(payload.leftTeam.abbrev, vsRightX - rw - vw, bodyY + 34);
   ctx.textAlign = "left";
 
   const metrics = payload.metrics.slice(0, 9);
