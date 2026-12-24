@@ -5,6 +5,7 @@ import type { PlayerCardV2, PlayerCardsV2Artifact } from "../war_v2/types";
 import { TradeScanner } from "./TradeScanner";
 import "./bruins-war-room.css";
 
+import { ChemistryLabModule } from "./ChemistryLabModule";
 type SubView = "roster" | "trade" | "chemistry";
 type PosGroup = "ALL" | "F" | "D" | "G";
 type ContractFilter = "ALL" | "UFA" | "RFA" | "CLAUSE";
@@ -265,7 +266,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
             02 · Trade Scanner
           </button>
           <button className={`bwr-subtab ${subView === "chemistry" ? "active" : ""}`} onClick={() => setSubView("chemistry")}>
-            03 · Chemistry Lab <span className="bwr-soon-tag">LOT 3</span>
+            03 · Chemistry Lab
           </button>
         </div>
       </div>
@@ -531,13 +532,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
           incomingPlayer={externalTrade}
         />
       ) : (
-        <div className="bwr-placeholder">
-          <h3>03 · Chemistry &amp; Lineup Lab (Lot 3)</h3>
-          <p>
-            Matrice WOWY 5v5 complète des duos et trios des Bruins extraite de <code>stints_xg.parquet</code> + constructeur d&apos;alignement
-            (L1–L4, D1–D3, PP/PK) et export PNG siglé {BRAND.cardSignature}.
-          </p>
-        </div>
+        <ChemistryLabModule />
       )}
     </section>
   );

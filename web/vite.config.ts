@@ -9,6 +9,10 @@ export default defineConfig({
         manualChunks: {
           "vendor-react": ["react", "react-dom"],
           "vendor-icons": ["lucide-react"],
+          "bruins-modules": [
+            "./src/modules/bruins_war_room/Vault1924Module.tsx",
+            "./src/modules/bruins_war_room/ChemistryLabModule.tsx",
+          ],
         },
       },
     },

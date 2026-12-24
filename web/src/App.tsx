@@ -195,9 +195,7 @@ export function App() {
             >
               <span className="v4-sb-icon">{navIcon(item.viewId as AnyViewId)}</span>
               {!collapsed && <span className="v4-sb-text">{item.code} · {item.label}</span>}
-              {!collapsed && item.viewId === "chemistry" && (
-                <span className="v4-sb-tag">M4</span>
-              )}
+              
             </button>
           ))}
         </nav>
