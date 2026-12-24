@@ -295,3 +295,71 @@
   .v24-inspector { position: static; }
   .v24-climb-grid, .v24-trophy-grid, .v24-era-grid { grid-template-columns: 1fr; }
 }
+
+/* === HR ENRICHMENT: SINGLE-SEASON, PS & OTD GAMES === */
+.v24-ss-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.v24-ss-box {
+  background: var(--fz-bg-0, #080808);
+  border: 1px solid var(--fz-border, rgba(255, 255, 255, 0.10));
+  border-top: 2px solid var(--fz-brown-hi, #B87D56);
+  border-radius: 10px;
+  padding: 13px 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v24-ss-box.gold {
+  border-top-color: var(--fz-gold, #FFB81C);
+}
+.v24-ss-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  font-family: var(--font-mono);
+}
+.v24-ss-row.is-active {
+  border-color: rgba(255, 184, 28, 0.38);
+  background: linear-gradient(90deg, rgba(94, 52, 29, 0.30) 0%, rgba(255, 184, 28, 0.07) 100%);
+}
+.v24-ss-val {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1;
+  color: #FFB81C;
+}
+.v24-otd-game {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.v24-otd-game:last-child { border-bottom: none; }
+.v24-res-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 800;
+  font-size: 10px;
+}
+.v24-res-pill.W { background: rgba(74, 222, 128, 0.14); color: #4ADE80; border: 1px solid rgba(74, 222, 128, 0.30); }
+.v24-res-pill.L { background: rgba(242, 100, 100, 0.14); color: #F26464; border: 1px solid rgba(242, 100, 100, 0.30); }
+.v24-res-pill.OTL, .v24-res-pill.T { background: rgba(255, 184, 28, 0.14); color: #FFB81C; border: 1px solid rgba(255, 184, 28, 0.32); }
+@media (max-width: 1180px) {
+  .v24-ss-grid { grid-template-columns: 1fr; }
+}

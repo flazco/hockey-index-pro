@@ -64,6 +64,6 @@ export function getTeamBrightColor(code: string): string {
   return getTeamColor(code);
 }
 
-export function getTeamLogoUrl(code: string): string {
-  return `https://assets.nhle.com/logos/nhl/svg/${code}_light.svg`;
+export function getTeamLogoUrl(code: string, variant: "light" | "dark" = "light"): string {
+  return `https://assets.nhle.com/logos/nhl/svg/${code}_${variant}.svg`;
 }

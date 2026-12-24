@@ -1,0 +1,283 @@
+/* ============================================================
+   FLAZCO UI PRIMITIVES ? NATIVE CARBON, HERITAGE BROWN & GOLD
+   Standalone component layer: zero dependency on legacy tokens.css
+   ============================================================ */
+:root {
+  --fz-accent: var(--fz-gold, #FFB81C);
+  --fz-accent-fg: #000000;
+}
+.ws-league {
+  --fz-accent: #F5F5F5;
+  --fz-accent-fg: #000000;
+}
+
+.fz-stack { display: flex; flex-direction: column; gap: 14px; }
+.fz-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.fz-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+
+/* --- PANEL --- */
+.fz-panel {
+  background: var(--fz-bg-1, #111111);
+  border: 1px solid var(--fz-border, rgba(255, 255, 255, 0.10));
+  border-radius: var(--fz-r-lg, 12px);
+  overflow: hidden;
+}
+.fz-panel.accent-gold { border-top: 2px solid var(--fz-gold, #FFB81C); }
+.fz-panel.accent-brown { border-top: 2px solid var(--fz-brown-hi, #B87D56); }
+
+.fz-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--fz-bg-0, #080808);
+  border-bottom: 1px solid var(--fz-border, rgba(255, 255, 255, 0.10));
+}
+.fz-panel-head-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.fz-kicker {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.10em;
+  text-transform: uppercase;
+  color: var(--fz-brown-hi, #B87D56);
+}
+.ws-league .fz-kicker { color: var(--fz-text-3, #969696); }
+
+.fz-panel-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fz-text-1, #F5F5F5);
+}
+.fz-panel-sub {
+  font-size: 11.5px;
+  color: var(--fz-text-2, #C4C4C4);
+}
+.fz-panel-body { padding: 14px 16px; }
+.fz-panel-body.flush { padding: 0; }
+
+/* --- KPI STRIP --- */
+.fz-kpi-strip {
+  display: grid;
+  gap: 10px;
+}
+.fz-kpi-card {
+  background: var(--fz-bg-1, #111111);
+  border: 1px solid var(--fz-border, rgba(255, 255, 255, 0.10));
+  border-radius: var(--fz-r-md, 10px);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.fz-kpi-card.highlight {
+  border-top: 2px solid var(--fz-accent);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.025) 0%, var(--fz-bg-1, #111111) 60%);
+}
+.fz-kpi-lbl {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--fz-text-3, #969696);
+}
+.fz-kpi-val {
+  font-family: var(--font-display);
+  font-size: 26px;
+  line-height: 1.05;
+  color: var(--fz-white, #FFFFFF);
+  font-variant-numeric: tabular-nums;
+}
+.fz-kpi-val.tone-gold { color: var(--fz-gold, #FFB81C); }
+.fz-kpi-val.tone-brown { color: var(--fz-brown-hi, #B87D56); }
+.fz-kpi-val.tone-pos { color: var(--fz-pos, #4ADE80); }
+.fz-kpi-val.tone-neg { color: var(--fz-neg, #F26464); }
+.fz-kpi-sub {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: var(--fz-text-2, #C4C4C4);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- SEGMENTED CONTROL --- */
+.fz-seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--fz-bg-0, #080808);
+  border: 1px solid var(--fz-border, rgba(255, 255, 255, 0.10));
+}
+.fz-seg-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  padding: 5px 11px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fz-text-2, #C4C4C4);
+  cursor: pointer;
+  transition: background 0.13s ease, color 0.13s ease;
+  white-space: nowrap;
+}
+.fz-seg.sm .fz-seg-btn { padding: 3px 8px; font-size: 10px; }
+.fz-seg-btn:hover { color: var(--fz-white, #FFFFFF); background: rgba(255, 255, 255, 0.05); }
+.fz-seg-btn.active {
+  background: var(--fz-accent);
+  color: var(--fz-accent-fg);
+}
+.fz-seg-cnt {
+  font-size: 9.5px;
+  opacity: 0.72;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- BADGES --- */
+.fz-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.fz-badge.neutral { background: var(--fz-bg-2, #191919); color: var(--fz-text-2, #C4C4C4); border: 1px solid var(--fz-border, rgba(255, 255, 255, 0.10)); }
+.fz-badge.gold { background: var(--fz-gold-dim, rgba(255, 184, 28, 0.14)); color: var(--fz-gold, #FFB81C); border: 1px solid var(--fz-gold-border, rgba(255, 184, 28, 0.36)); }
+.fz-badge.brown { background: var(--fz-brown-deep, #2B180E); color: var(--fz-brown-hi, #B87D56); border: 1px solid var(--fz-brown-border, rgba(184, 125, 86, 0.38)); }
+.fz-badge.pos { background: var(--fz-pos-dim, rgba(63, 185, 107, 0.14)); color: var(--fz-pos, #4ADE80); border: 1px solid rgba(74, 222, 128, 0.30); }
+.fz-badge.neg { background: var(--fz-neg-dim, rgba(217, 79, 79, 0.15)); color: var(--fz-neg, #F26464); border: 1px solid rgba(242, 100, 100, 0.30); }
+.fz-badge.solid { background: var(--fz-text-1, #F5F5F5); color: #000000; border: 1px solid var(--fz-text-1, #F5F5F5); }
+
+/* --- PROBABILITY / SPLIT BAR --- */
+.fz-prob-track {
+  width: 100%;
+  border-radius: 99px;
+  overflow: hidden;
+  display: flex;
+  gap: 2px;
+  background: var(--fz-bg-2, #191919);
+}
+
+/* --- DATA TABLE (NATIVE CARBON) --- */
+.fz-table-wrap { width: 100%; overflow-x: auto; }
+.fz-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+.fz-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--fz-bg-0, #080808);
+  color: var(--fz-text-3, #969696);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--fz-border, rgba(255, 255, 255, 0.10));
+  text-align: right;
+  white-space: nowrap;
+  user-select: none;
+}
+.fz-table thead th.left { text-align: left; }
+.fz-table thead th.center { text-align: center; }
+.fz-table thead th.sortable { cursor: pointer; }
+.fz-table thead th.sortable:hover,
+.fz-table thead th.sorted { color: var(--fz-accent); }
+
+.fz-table tbody tr {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  transition: background 0.12s ease;
+}
+.fz-table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.014); }
+.fz-table tbody tr:hover { background: rgba(255, 255, 255, 0.045); }
+.fz-table tbody tr.is-bos {
+  background: linear-gradient(90deg, rgba(94, 52, 29, 0.34) 0%, rgba(255, 184, 28, 0.07) 100%);
+  box-shadow: inset 2px 0 0 var(--fz-gold, #FFB81C);
+}
+.fz-table tbody tr.cutline {
+  border-bottom: 1.5px dashed rgba(184, 125, 86, 0.55);
+}
+.fz-table tbody td {
+  padding: 8px 10px;
+  color: var(--fz-text-1, #F5F5F5);
+  text-align: right;
+  white-space: nowrap;
+}
+.fz-table tbody td.left { text-align: left; }
+.fz-table tbody td.center { text-align: center; }
+.fz-table tbody td.dim { color: var(--fz-text-2, #C4C4C4); }
+
+/* --- EMPTY STATE --- */
+.fz-empty {
+  padding: 36px 20px;
+  text-align: center;
+  background: var(--fz-bg-1, #111111);
+  border: 1px dashed var(--fz-border-hi, rgba(255, 255, 255, 0.20));
+  border-radius: var(--fz-r-lg, 12px);
+}
+.fz-empty-title {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fz-text-1, #F5F5F5);
+}
+.fz-empty-detail {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--fz-text-2, #C4C4C4);
+}
+
+@media (max-width: 1120px) {
+  .fz-grid-2, .fz-grid-3 { grid-template-columns: 1fr; }
+}
+
+/* === FLAZCO BEAR EMBLEM: CLEAN (NO BOX / NO BORDER / NO BG) === */
+.v4-sb-logo,
+.v4-sb-brand .v4-sb-logo,
+[data-workspace="bruins"] .v4-sb-logo,
+[data-workspace="league"] .v4-sb-logo {
+  width: 34px !important;
+  height: 34px !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+.v4-sb-logo img,
+.v4-sb-logo svg {
+  width: 34px !important;
+  height: 34px !important;
+  object-fit: contain;
+  display: block;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.72));
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}

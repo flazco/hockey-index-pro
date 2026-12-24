@@ -134,7 +134,7 @@ export function Slide01Overview({ player, theme, ratio, salaryCapM }: Slide01Pro
               {ov.true_war_3y >= 0 ? "+" : ""}{ov.true_war_3y.toFixed(1)}
             </span>
             <span style={{ fontSize: 10.5, fontWeight: 600, color: "#64748B", whiteSpace: "nowrap" }}>
-              {ov.valuation_3y.yearly?.[0]?.season ?? "Saison"}: {ov.season_war >= 0 ? "+" : ""}{ov.season_war.toFixed(1)}
+              {ov.valuation_3y.yearly?.[0]?.season ?? "Season"}: {ov.season_war >= 0 ? "+" : ""}{ov.season_war.toFixed(1)}
             </span>
           </div>
         </div>

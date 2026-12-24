@@ -235,21 +235,21 @@ export function MethodologyView({ totalPlayers, salaryCapM }: { totalPlayers: nu
           <div
             key={k.label}
             style={{
-              background: "#0F172A",
+              background: "#141414",
               color: "#F8FAFC",
               borderRadius: 10,
               padding: "11px 13px",
-              border: "1px solid #1E293B",
+              border: "1px solid #1E1E1E",
               display: "flex",
               flexDirection: "column",
               gap: 3,
             }}
           >
-            <span style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: "0.05em", color: "#94A3B8", textTransform: "uppercase" }}>
+            <span style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: "0.05em", color: "#B4B4B4", textTransform: "uppercase" }}>
               {k.label}
             </span>
-            <span style={{ fontSize: 16, fontWeight: 800, color: "#38BDF8" }}>{k.value}</span>
-            <span style={{ fontSize: 10, color: "#CBD5E1", lineHeight: 1.3 }}>{k.sub}</span>
+            <span style={{ fontSize: 16, fontWeight: 800, color: "#F5F5F5" }}>{k.value}</span>
+            <span style={{ fontSize: 10, color: "#D4D4D4", lineHeight: 1.3 }}>{k.sub}</span>
           </div>
         ))}
       </div>
@@ -257,8 +257,8 @@ export function MethodologyView({ totalPlayers, salaryCapM }: { totalPlayers: nu
       <div className="tv2-grid-2" style={{ gap: 16 }}>
         {sections.map((sec) => (
           <div key={sec.title} style={{ background: "#F8FAFC", border: "1px solid #E2E8F0", borderRadius: 12, padding: "14px 16px" }}>
-            <div style={{ fontSize: 12, fontWeight: 800, color: "#0F172A", marginBottom: 8 }}>{sec.title}</div>
-            <ul style={{ margin: 0, paddingLeft: 16, display: "flex", flexDirection: "column", gap: 6, fontSize: 11.2, lineHeight: 1.48, color: "#334155" }}>
+            <div style={{ fontSize: 12, fontWeight: 800, color: "#141414", marginBottom: 8 }}>{sec.title}</div>
+            <ul style={{ margin: 0, paddingLeft: 16, display: "flex", flexDirection: "column", gap: 6, fontSize: 11.2, lineHeight: 1.48, color: "#383838" }}>
               {sec.items.map((txt) => (
                 <li key={txt}>{txt}</li>
               ))}

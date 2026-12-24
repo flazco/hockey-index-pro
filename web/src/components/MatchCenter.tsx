@@ -292,7 +292,7 @@ export function MatchCenter({ season, game, exportCard, onOpenPlayer }: MatchCen
           <section className="mc-hero">
             <div className="mc-hero-top">
               <div className="mc-team-side">
-                <img src={getTeamLogoUrl(game.away_team)} alt={game.away_team} className="mc-team-logo" />
+                <img src={getTeamLogoUrl(game.away_team, "dark")} alt={game.away_team} className="mc-team-logo" />
                 <div>
                   <div className="mc-team-name">{awayName}</div>
                   <div className="mc-team-sub">
@@ -322,7 +322,7 @@ export function MatchCenter({ season, game, exportCard, onOpenPlayer }: MatchCen
                     {game.home_xg.toFixed(2)} xG · {homeTs?.sog ?? game.home_sog} SOG
                   </div>
                 </div>
-                <img src={getTeamLogoUrl(game.home_team)} alt={game.home_team} className="mc-team-logo" />
+                <img src={getTeamLogoUrl(game.home_team, "dark")} alt={game.home_team} className="mc-team-logo" />
               </div>
             </div>
 
@@ -346,12 +346,12 @@ export function MatchCenter({ season, game, exportCard, onOpenPlayer }: MatchCen
                   </thead>
                   <tbody>
                     <tr>
-                      <td><img src={getTeamLogoUrl(game.away_team)} alt="" className="mc-ls-logo" /> {game.away_team}</td>
+                      <td><img src={getTeamLogoUrl(game.away_team, "dark")} alt="" className="mc-ls-logo" /> {game.away_team}</td>
                       {summary.linescore.map((ls) => <td key={ls.period}>{lsVal(ls, "away")}</td>)}
                       <td className="tot">{lsTot("away")}</td>
                     </tr>
                     <tr>
-                      <td><img src={getTeamLogoUrl(game.home_team)} alt="" className="mc-ls-logo" /> {game.home_team}</td>
+                      <td><img src={getTeamLogoUrl(game.home_team, "dark")} alt="" className="mc-ls-logo" /> {game.home_team}</td>
                       {summary.linescore.map((ls) => <td key={ls.period}>{lsVal(ls, "home")}</td>)}
                       <td className="tot">{lsTot("home")}</td>
                     </tr>
@@ -427,14 +427,14 @@ export function MatchCenter({ season, game, exportCard, onOpenPlayer }: MatchCen
                             <div className="mc-goal-time">
                               <div>{sc.clock}</div>
                               <div style={{ fontSize: 10, color: "#A8A8A8", display: "flex", alignItems: "center", gap: 4, marginTop: 2 }}>
-                                <img src={getTeamLogoUrl(sc.team)} alt="" style={{ width: 14, height: 14 }} /> {sc.team}
+                                <img src={getTeamLogoUrl(sc.team, "dark")} alt="" style={{ width: 14, height: 14 }} /> {sc.team}
                               </div>
                             </div>
 
                             {sc.headshot ? (
                               <img src={sc.headshot} alt={sc.scorer} className="mc-avatar" />
                             ) : (
-                              <img src={getTeamLogoUrl(sc.team)} alt={sc.team} className="mc-avatar" style={{ padding: 5 }} />
+                              <img src={getTeamLogoUrl(sc.team, "dark")} alt={sc.team} className="mc-avatar" style={{ padding: 5 }} />
                             )}
 
                             <div className="mc-goal-main">
@@ -477,7 +477,7 @@ export function MatchCenter({ season, game, exportCard, onOpenPlayer }: MatchCen
                         <div key={so.sequence} className="mc-pen-row">
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                             <strong style={{ fontFamily: "var(--font-mono)", color: "#A8A8A8" }}>#{so.sequence}</strong>
-                            <img src={getTeamLogoUrl(so.team)} alt="" style={{ width: 16, height: 16 }} />
+                            <img src={getTeamLogoUrl(so.team, "dark")} alt="" style={{ width: 16, height: 16 }} />
                             <strong>{so.player}</strong>
                             <span style={{ color: "#A8A8A8", fontSize: 11 }}>{fmtShotType(so.shot_type)}</span>
                           </span>
@@ -556,7 +556,7 @@ export function MatchCenter({ season, game, exportCard, onOpenPlayer }: MatchCen
                       <div key={i} className="mc-pen-row">
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 7, minWidth: 0 }}>
                           <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "#ffb81c", fontWeight: 700 }}>{p.label} {p.clock}</span>
-                          <img src={getTeamLogoUrl(p.team)} alt="" style={{ width: 15, height: 15 }} />
+                          <img src={getTeamLogoUrl(p.team, "dark")} alt="" style={{ width: 15, height: 15 }} />
                           <strong>{p.player}</strong>
                           <span style={{ color: "#C4C4C4" }}>{p.infraction}</span>
                           {p.drawn_by && <span style={{ color: "#A4A4A4", fontSize: 10.5 }}>(drawn by {p.drawn_by})</span>}
@@ -629,7 +629,7 @@ export function MatchCenter({ season, game, exportCard, onOpenPlayer }: MatchCen
                                   <span><span style={{ color: "#A8A8A8", fontFamily: "var(--font-mono)", fontSize: 10.5 }}>#{s.sweater}</span> {s.name}</span>
                                 </button>
                               </td>
-                              <td><img src={getTeamLogoUrl(s.team)} alt={s.team} style={{ width: 16, height: 16, verticalAlign: "middle" }} /></td>
+                              <td><img src={getTeamLogoUrl(s.team, "dark")} alt={s.team} style={{ width: 16, height: 16, verticalAlign: "middle" }} /></td>
                               <td style={{ color: "#A8A8A8" }}>{s.pos}</td>
                               <td><span className={`mc-gsc ${gscCls}`}>{gscVal >= 0 ? "+" : ""}{gscVal.toFixed(2)}</span></td>
                               <td style={{ fontWeight: s.g > 0 ? 800 : 400, color: s.g > 0 ? "#ffb81c" : undefined }}>{s.g}</td>

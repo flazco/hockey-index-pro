@@ -163,7 +163,7 @@ export function RinkShotMapV2({
   );
 }
 
-/** 2B. Carte spatiale On-Ice 6 Zones pour Defenseurs (D) — facon HockeyViz / EDGE */
+/** 2B. Carte spatiale On-Ice 6 Zones pour Defensemen (D) — facon HockeyViz / EDGE */
 export function DefenseOnIceMapV2({
   zones,
   clipId,
@@ -429,7 +429,7 @@ export function UsageQuadrantV2({ qocPct, ozPct, accent }: { qocPct: number; ozP
   );
 }
 
-/** 7. Paysage Gardiens */
+/** 7. Paysage Goalies */
 export function GoalieLandscapeV2({ points, targetPid, accent }: { points: GoalieScatterV2[]; targetPid: number; accent: string }) {
   const W = 440;
   const H = 300;
@@ -518,7 +518,7 @@ export function GoalieCumGsaxV2({ series, accent }: { series: [number, number][]
   );
 }
 
-/** 9. Rolling 10-Game Form (axe dynamique adapte aux attaquants et defenseurs) */
+/** 9. Rolling 10-Game Form (axe dynamique adapte aux Forwards et Defensemen) */
 export function Rolling10GV2({
   games,
   seaAvg,

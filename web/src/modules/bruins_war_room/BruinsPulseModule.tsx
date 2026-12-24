@@ -200,7 +200,7 @@ export function BruinsPulseModule({
                     <td>
                       <span className="bp-matchup">
                         <span className="bp-venue">{m.isHome ? "vs" : "@"}</span>
-                        <img src={getTeamLogoUrl(m.opp)} alt={m.opp} className="bp-opp-logo" />
+                        <img src={getTeamLogoUrl(m.opp, "dark")} alt={m.opp} className="bp-opp-logo" />
                         <strong>{m.opp}</strong>
                       </span>
                     </td>

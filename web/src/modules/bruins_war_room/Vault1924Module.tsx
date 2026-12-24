@@ -128,6 +128,61 @@ interface RetiredBanner {
   note: string;
 }
 
+interface OtdGame {
+  mmdd: string;
+  date: string;
+  season: string;
+  opp: string;
+  home: boolean;
+  bos_gf: number;
+  opp_gf: number;
+  res: string;
+  ot?: string;
+  playoff?: boolean;
+  note?: string;
+}
+
+interface SingleSeasonEntry {
+  rank: number;
+  player?: string;
+  metric?: string;
+  season: string;
+  value: string | number;
+  note?: string;
+  active?: boolean;
+}
+
+interface PointShareEntry {
+  rank: number;
+  player: string;
+  value: number;
+  era?: string;
+  season?: string;
+  note?: string;
+  active?: boolean;
+}
+
+interface SeasonHistoryRow {
+  season_id: string;
+  season: string;
+  gp: number;
+  w: number;
+  l: number;
+  t: number;
+  ol: number;
+  pts: number;
+  pts_pct: number;
+  gf: number;
+  ga: number;
+  diff: number;
+  cup: boolean;
+  playoff_rounds_won: number;
+  srs?: number | null;
+  sos?: number | null;
+  coach?: string;
+  playoffs?: string;
+}
+
 interface VaultArtifact {
   season: string;
   updated_utc: string;
@@ -148,6 +203,8 @@ interface VaultArtifact {
     birthdays: { player_id: number; name: string; pos: string; active: boolean; birth_date: string; mmdd: string; age: number; stat_line: string }[];
     upcoming_birthdays: { player_id: number; name: string; pos: string; active: boolean; birth_date: string; mmdd: string; age: number; stat_line: string }[];
     events: { mmdd: string; year: number; title: string; detail: string }[];
+    games?: OtdGame[];
+    games_record?: { gp: number; w: number; l: number; t: number; otl: number };
   };
   active_climb: ActiveClimbCard[];
   skater_records: SkaterRecord[];
@@ -161,19 +218,29 @@ interface VaultArtifact {
   };
   eras: { era: string; title: string; cups: number; pillars: string; summary: string }[];
   captains: { captain: string; span: string; era: string }[];
+  hr_sources?: Record<string, string>;
+  single_season_records?: Record<string, SingleSeasonEntry[]>;
+  point_shares?: Record<string, PointShareEntry[]>;
+  season_history?: SeasonHistoryRow[];
 }
 
-type VaultTab = "overview" | "records" | "rafters" | "eras";
+type VaultTab = "overview" | "records" | "single_season" | "rafters" | "eras";
 type RecordSub = "skaters" | "goalies" | "playoffs";
+type SingleSub = "skaters" | "goalies" | "team_ps";
 type SkaterSort = "pts" | "g" | "a" | "gp" | "ppg" | "po_pts";
 type GoalieSort = "w" | "gp" | "so" | "sv_pct" | "gaa";
+type SeasonSort = "season_id" | "pts" | "pts_pct" | "w" | "diff";
 
 export function Vault1924Module() {
   const [data, setData] = useState<VaultArtifact | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [tab, setTab] = useState<VaultTab>("overview");
   const [recSub, setRecSub] = useState<RecordSub>("skaters");
+  const [singleSub, setSingleSub] = useState<SingleSub>("skaters");
   const [search, setSearch] = useState("");
+  const [seasonSearch, setSeasonSearch] = useState("");
+  const [cupsOnly, setCupsOnly] = useState(false);
+  const [seasonSort, setSeasonSort] = useState<SeasonSort>("season_id");
   const [activeOnly, setActiveOnly] = useState(false);
   const [skSort, setSkSort] = useState<SkaterSort>("pts");
   const [glSort, setGlSort] = useState<GoalieSort>("w");
@@ -235,6 +302,25 @@ export function Vault1924Module() {
     return list;
   }, [data, search, activeOnly]);
 
+  const filteredSeasons = useMemo(() => {
+    if (!data?.season_history) return [];
+    const q = seasonSearch.trim().toLowerCase();
+    let list = data.season_history;
+    if (cupsOnly) list = list.filter((s) => s.cup);
+    if (q) {
+      list = list.filter(
+        (s) =>
+          s.season.includes(q) ||
+          (s.coach || "").toLowerCase().includes(q) ||
+          (s.playoffs || "").toLowerCase().includes(q)
+      );
+    }
+    return [...list].sort((a, b) => {
+      if (seasonSort === "season_id") return b.season_id.localeCompare(a.season_id);
+      return b[seasonSort] - a[seasonSort] || b.pts - a.pts;
+    });
+  }, [data, seasonSearch, cupsOnly, seasonSort]);
+
   const inspectedSkater = useMemo(() => {
     if (!data) return null;
     return data.skater_records.find((s) => s.player_id === selectedSkaterId) ?? filteredSkaters[0] ?? data.skater_records[0] ?? null;
@@ -254,7 +340,7 @@ export function Vault1924Module() {
     );
   }
   if (!data) {
-    return <FzEmptyState title="Opening Vault 1924..." detail="Loading 102 seasons of Boston Bruins franchise records." />;
+    return <FzEmptyState title="Opening Vault 1924..." detail="Loading 103 seasons of Boston Bruins franchise records." />;
   }
 
   const ft = data.franchise_totals;
@@ -262,10 +348,38 @@ export function Vault1924Module() {
   const activeCup = data.rafters.cups.find((c) => c.year === selectedCupYear) ?? data.rafters.cups[data.rafters.cups.length - 1];
   const activeRetired = data.rafters.retired_numbers.find((r) => r.number === selectedRetiredNum) ?? data.rafters.retired_numbers[0];
   const activeRetiredStats = data.skater_records.find((s) => s.name.toLowerCase() === activeRetired?.name.toLowerCase());
+  const otdGames = data.on_this_day.games ?? [];
+  const otdRec = data.on_this_day.games_record;
+  const ss = data.single_season_records ?? {};
+  const ps = data.point_shares ?? {};
+
+  const renderSingleBox = (title: string, kicker: string, list: SingleSeasonEntry[] = [], gold = false) => (
+    <div className={`v24-ss-box ${gold ? "gold" : ""}`}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+        <div>
+          <div style={{ fontFamily: "var(--font-mono)", fontSize: 9.5, color: "#B87D56", letterSpacing: "0.08em" }}>{kicker}</div>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: 22, color: "#FFFFFF", lineHeight: 1.1 }}>{title}</div>
+        </div>
+        <FzBadge tone={gold ? "gold" : "brown"}>TOP {list.length}</FzBadge>
+      </div>
+      {list.map((r) => (
+        <div key={`${r.rank}-${r.player ?? r.metric}-${r.season}`} className={`v24-ss-row ${r.active ? "is-active" : ""}`}>
+          <span style={{ color: r.rank === 1 ? "#FFB81C" : "#969696", fontWeight: 800 }}>#{r.rank}</span>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 12.5, fontWeight: 800, color: r.active ? "#FFB81C" : "#F5F5F5" }}>
+              {r.player ?? r.metric}{" "}
+              <span style={{ fontSize: 10.5, fontWeight: 600, color: "#B87D56" }}>({r.season})</span>
+            </div>
+            {r.note && <div style={{ fontSize: 10, color: "#969696", marginTop: 1 }}>{r.note}</div>}
+          </div>
+          <span className="v24-ss-val">{r.value}</span>
+        </div>
+      ))}
+    </div>
+  );
 
   return (
     <div className="fz-stack">
-      {/* Top Heritage KPI Strip */}
       <FzKpiStrip
         columns={4}
         items={[
@@ -292,30 +406,28 @@ export function Vault1924Module() {
           },
           {
             label: "On This Day Archive",
-            value: data.today_mmdd,
-            sub: `${data.on_this_day.birthdays.length} Bruins birthday(s) \u00b7 ${data.active_climb.length} active climbs`,
+            value: otdRec && otdRec.gp > 0 ? `${otdRec.w}-${otdRec.l}-${otdRec.otl + otdRec.t}` : data.today_mmdd,
+            sub: `${data.today_mmdd} \u00b7 ${otdGames.length} logged BOS games \u00b7 ${data.on_this_day.birthdays.length} bday`,
           },
         ]}
       />
 
-      {/* Primary Module Tabs */}
       <div className="fz-toolbar">
         <FzSegmented<VaultTab>
           value={tab}
           onChange={setTab}
           options={[
             { value: "overview", label: "Overview & Active Climb", count: data.active_climb.length },
-            { value: "records", label: "All-Time Records (1924)", count: data.skater_records.length },
+            { value: "records", label: "All-Time Career (1924)", count: data.skater_records.length },
+            { value: "single_season", label: "Single-Season & PS" },
             { value: "rafters", label: "Rafters & Trophy Room", count: ft.retired_numbers_count },
-            { value: "eras", label: "Eras & Captains", count: data.eras.length },
+            { value: "eras", label: "Eras & 103 Seasons", count: data.season_history?.length || data.eras.length },
           ]}
         />
-        <FzBadge tone="brown">ARCHIVE SYNCED {data.updated_utc.slice(0, 10)}</FzBadge>
+        <FzBadge tone="brown">NHL + HR BRIDGE {data.updated_utc.slice(0, 10)}</FzBadge>
       </div>
 
-      {/* ================================================================
-          TAB 1: OVERVIEW & ACTIVE CLIMB + ON THIS DAY
-         ================================================================ */}
+      {/* TAB 1: OVERVIEW & ACTIVE CLIMB + ON THIS DAY */}
       {tab === "overview" && (
         <div className="v24-workspace">
           <FzPanel
@@ -369,16 +481,49 @@ export function Vault1924Module() {
             </div>
           </FzPanel>
 
-          {/* Right Sticky Column: On This Day in Bruins History */}
           <aside className="v24-inspector">
             <FzPanel
-              kicker={`ON THIS DAY IN BRUINS HISTORY \u00b7 ${data.today_label.toUpperCase()}`}
-              title="Heritage Almanac"
+              kicker={`ON THIS DAY GAME LOG \u00b7 ${data.today_mmdd}`}
+              title="Bruins Results on This Date"
+              accent="gold"
+              right={
+                otdRec && otdRec.gp > 0 ? (
+                  <FzBadge tone="gold">{otdRec.w}-{otdRec.l}-{otdRec.otl + otdRec.t}</FzBadge>
+                ) : (
+                  <FzBadge tone="neutral">{data.today_mmdd}</FzBadge>
+                )
+              }
+            >
+              {otdGames.length > 0 ? (
+                <div>
+                  {otdGames.slice(0, 10).map((g) => (
+                    <div key={`${g.date}-${g.opp}`} className="v24-otd-game">
+                      <span style={{ color: "#969696" }}>{g.date}</span>
+                      <div>
+                        <strong style={{ color: "#F5F5F5" }}>
+                          BOS {g.bos_gf} {g.home ? "vs" : "@"} {g.opp} {g.opp_gf}
+                          {g.ot ? ` (${g.ot})` : ""}
+                        </strong>
+                        {g.note && <div style={{ fontSize: 9.5, color: "#B87D56", marginTop: 1 }}>{g.note}</div>}
+                      </div>
+                      <span className={`v24-res-pill ${g.res}`}>{g.res}</span>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "#969696" }}>
+                  No regular-season BOS games indexed for {data.today_mmdd} in the last 30 seasons.
+                </div>
+              )}
+            </FzPanel>
+
+            <FzPanel
+              kicker={`HERITAGE ALMANAC \u00b7 ${data.today_label.toUpperCase()}`}
+              title="Iconic Bruins Moments"
               accent="brown"
-              right={<FzBadge tone="gold">{data.today_mmdd}</FzBadge>}
             >
               <div className="v24-event-list">
-                {data.on_this_day.events.map((ev) => {
+                {data.on_this_day.events.slice(0, 4).map((ev) => {
                   const isToday = ev.mmdd === data.today_mmdd;
                   return (
                     <div key={`${ev.mmdd}-${ev.year}-${ev.title}`} className={`v24-event-card ${isToday ? "today" : ""}`}>
@@ -410,9 +555,7 @@ export function Vault1924Module() {
                       </div>
                       <div style={{ fontSize: 10, color: "#969696", marginTop: 2 }}>{b.stat_line}</div>
                     </div>
-                    <div style={{ textAlign: "right" }}>
-                      <FzBadge tone={b.mmdd === data.today_mmdd ? "gold" : "neutral"}>{b.birth_date}</FzBadge>
-                    </div>
+                    <FzBadge tone={b.mmdd === data.today_mmdd ? "gold" : "neutral"}>{b.birth_date}</FzBadge>
                   </div>
                 )
               )}
@@ -421,9 +564,7 @@ export function Vault1924Module() {
         </div>
       )}
 
-      {/* ================================================================
-          TAB 2: ALL-TIME RECORDS (1924-2027) + LEGEND INSPECTOR
-         ================================================================ */}
+      {/* TAB 2: ALL-TIME CAREER RECORDS */}
       {tab === "records" && (
         <div className="fz-stack">
           <div className="fz-toolbar">
@@ -622,7 +763,6 @@ export function Vault1924Module() {
               </div>
             </FzPanel>
 
-            {/* Right Sticky Legend / Active Bruin Inspector */}
             <aside className="v24-inspector">
               {recSub === "goalies" && inspectedGoalie ? (
                 <FzPanel
@@ -668,7 +808,7 @@ export function Vault1924Module() {
                       <div className="fz-insp-stat">
                         <span className="fz-insp-stat-lbl">Playoffs BOS</span>
                         <strong className="fz-insp-stat-val">{inspectedGoalie.po_w} W</strong>
-                        <span className="fz-insp-stat-sub">{inspectedGoalie.po_gp} GP \u00b7 {inspectedGoalie.po_so} SO</span>
+                        <span className="fz-insp-stat-sub">{inspectedGoalie.po_gp} GP {"\u00b7"} {inspectedGoalie.po_so} SO</span>
                       </div>
                     </div>
 
@@ -739,7 +879,7 @@ export function Vault1924Module() {
                       <div className="fz-insp-stat">
                         <span className="fz-insp-stat-lbl">All-Time Assists</span>
                         <strong className="fz-insp-stat-val">#{inspectedSkater.rank_a}</strong>
-                        <span className="fz-insp-stat-sub">{inspectedSkater.a} A \u00b7 #{inspectedSkater.rank_gp} GP</span>
+                        <span className="fz-insp-stat-sub">{inspectedSkater.a} A {"\u00b7"} #{inspectedSkater.rank_gp} GP</span>
                       </div>
                       <div className="fz-insp-stat">
                         <span className="fz-insp-stat-lbl">Playoffs BOS</span>
@@ -777,9 +917,100 @@ export function Vault1924Module() {
         </div>
       )}
 
-      {/* ================================================================
-          TAB 3: TD GARDEN RAFTERS & TROPHY ROOM
-         ================================================================ */}
+      {/* TAB 3: SINGLE-SEASON RECORDS & POINT SHARES (HOCKEY-REFERENCE BRIDGE) */}
+      {tab === "single_season" && (
+        <div className="fz-stack">
+          <div className="fz-toolbar">
+            <FzSegmented<SingleSub>
+              size="sm"
+              value={singleSub}
+              onChange={setSingleSub}
+              options={[
+                { value: "skaters", label: "Skater Single-Season" },
+                { value: "goalies", label: "Goalie Single-Season" },
+                { value: "team_ps", label: "Team Records & Point Shares" },
+              ]}
+            />
+            <FzBadge tone="gold">HOCKEY-REFERENCE + NHL BENCHMARK</FzBadge>
+          </div>
+
+          {singleSub === "skaters" && (
+            <div className="v24-ss-grid">
+              {renderSingleBox("Most Goals in a Season", "SINGLE-SEASON SKATERS", ss.skater_goals, true)}
+              {renderSingleBox("Most Points in a Season", "SINGLE-SEASON SKATERS", ss.skater_points, true)}
+              {renderSingleBox("Most Assists in a Season", "SINGLE-SEASON SKATERS", ss.skater_assists)}
+              {renderSingleBox("Best Plus / Minus (+/-)", "SINGLE-SEASON SKATERS", ss.skater_plus_minus)}
+            </div>
+          )}
+
+          {singleSub === "goalies" && (
+            <div className="v24-ss-grid">
+              {renderSingleBox("Most Goalie Wins", "SINGLE-SEASON GOALIES", ss.goalie_wins, true)}
+              {renderSingleBox("Highest Save Percentage (SV%)", "SINGLE-SEASON GOALIES", ss.goalie_sv_pct, true)}
+              {renderSingleBox("Most Shutouts in a Season", "SINGLE-SEASON GOALIES", ss.goalie_shutouts)}
+              {renderSingleBox("Lowest Goals Against Avg (GAA)", "SINGLE-SEASON GOALIES", ss.goalie_gaa)}
+            </div>
+          )}
+
+          {singleSub === "team_ps" && (
+            <div className="v24-ss-grid">
+              {renderSingleBox("Franchise Team Benchmarks", "1924\u20132027 TEAM RECORDS", ss.team_records, true)}
+              <div className="v24-ss-box gold">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+                  <div>
+                    <div style={{ fontFamily: "var(--font-mono)", fontSize: 9.5, color: "#B87D56", letterSpacing: "0.08em" }}>
+                      HOCKEY-REFERENCE VALUE METRIC
+                    </div>
+                    <div style={{ fontFamily: "var(--font-display)", fontSize: 22, color: "#FFFFFF", lineHeight: 1.1 }}>
+                      All-Time Offensive Point Shares (OPS)
+                    </div>
+                  </div>
+                  <FzBadge tone="gold">HR OPS</FzBadge>
+                </div>
+                {(ps.career_ops ?? []).map((r) => (
+                  <div key={`${r.rank}-${r.player}`} className={`v24-ss-row ${r.active ? "is-active" : ""}`}>
+                    <span style={{ color: r.rank === 1 ? "#FFB81C" : "#969696", fontWeight: 800 }}>#{r.rank}</span>
+                    <div>
+                      <div style={{ fontSize: 12.5, fontWeight: 800, color: r.active ? "#FFB81C" : "#F5F5F5" }}>
+                        {r.player} {r.era && <span style={{ fontSize: 10.5, color: "#B87D56" }}>({r.era})</span>}
+                      </div>
+                      {r.note && <div style={{ fontSize: 10, color: "#969696", marginTop: 1 }}>{r.note}</div>}
+                    </div>
+                    <span className="v24-ss-val">{r.value.toFixed(1)}</span>
+                  </div>
+                ))}
+              </div>
+              <div className="v24-ss-box">
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8 }}>
+                  <div>
+                    <div style={{ fontFamily: "var(--font-mono)", fontSize: 9.5, color: "#B87D56", letterSpacing: "0.08em" }}>
+                      PEAK SINGLE-SEASON DOMINANCE
+                    </div>
+                    <div style={{ fontFamily: "var(--font-display)", fontSize: 22, color: "#FFFFFF", lineHeight: 1.1 }}>
+                      Single-Season Offensive Point Shares
+                    </div>
+                  </div>
+                  <FzBadge tone="brown">PEAK OPS</FzBadge>
+                </div>
+                {(ps.season_ops ?? []).map((r) => (
+                  <div key={`${r.rank}-${r.player}-${r.season}`} className={`v24-ss-row ${r.active ? "is-active" : ""}`}>
+                    <span style={{ color: r.rank === 1 ? "#FFB81C" : "#969696", fontWeight: 800 }}>#{r.rank}</span>
+                    <div>
+                      <div style={{ fontSize: 12.5, fontWeight: 800, color: r.active ? "#FFB81C" : "#F5F5F5" }}>
+                        {r.player} {r.season && <span style={{ fontSize: 10.5, color: "#B87D56" }}>({r.season})</span>}
+                      </div>
+                      {r.note && <div style={{ fontSize: 10, color: "#969696", marginTop: 1 }}>{r.note}</div>}
+                    </div>
+                    <span className="v24-ss-val">{r.value.toFixed(1)}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 4: TD GARDEN RAFTERS & TROPHY ROOM */}
       {tab === "rafters" && (
         <div className="fz-stack">
           <FzPanel
@@ -946,53 +1177,135 @@ export function Vault1924Module() {
         </div>
       )}
 
-      {/* ================================================================
-          TAB 4: FRANCHISE ERAS & CAPTAINS LINEAGE
-         ================================================================ */}
+      {/* TAB 5: FRANCHISE ERAS, CAPTAINS & COMPLETE 103-SEASON LEDGER */}
       {tab === "eras" && (
-        <div className="v24-workspace">
-          <FzPanel kicker="CENTENNIAL TIMELINE" title="Six Eras of Boston Bruins Hockey (1924\u20132027)" accent="brown">
-            <div className="v24-era-grid">
-              {data.eras.map((er) => (
-                <article key={er.era} className="v24-era-card">
-                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                    <FzBadge tone="gold">{er.era}</FzBadge>
-                    {er.cups > 0 && <FzBadge tone="brown">{er.cups} STANLEY CUP{er.cups > 1 ? "S" : ""}</FzBadge>}
-                  </div>
-                  <h4 style={{ margin: "4px 0 0", fontFamily: "var(--font-display)", fontSize: 22, color: "#FFFFFF", lineHeight: 1.1 }}>
-                    {er.title}
-                  </h4>
-                  <div style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "#B87D56" }}>{er.pillars}</div>
-                  <p style={{ margin: "4px 0 0", fontSize: 12, lineHeight: 1.55, color: "#C4C4C4" }}>{er.summary}</p>
-                </article>
-              ))}
-            </div>
-          </FzPanel>
-
-          <aside className="v24-inspector">
-            <FzPanel kicker="WEARING THE 'C' IN BOSTON" title="Captains Lineage" accent="gold" flush>
-              <table className="fz-table">
-                <thead>
-                  <tr>
-                    <th className="left">Captain</th>
-                    <th className="center">Tenure</th>
-                    <th className="left">Era</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.captains.map((cap, idx) => (
-                    <tr key={`${cap.captain}-${cap.span}`} className={idx === 0 ? "is-bos" : ""}>
-                      <td className="left">
-                        <strong style={{ color: idx === 0 ? "#FFB81C" : "#F5F5F5" }}>{cap.captain}</strong>
-                      </td>
-                      <td className="center dim">{cap.span}</td>
-                      <td className="left dim">{cap.era}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+        <div className="fz-stack">
+          <div className="v24-workspace">
+            <FzPanel kicker="CENTENNIAL TIMELINE" title="Six Eras of Boston Bruins Hockey (1924\u20132027)" accent="brown">
+              <div className="v24-era-grid">
+                {data.eras.map((er) => (
+                  <article key={er.era} className="v24-era-card">
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+                      <FzBadge tone="gold">{er.era}</FzBadge>
+                      {er.cups > 0 && <FzBadge tone="brown">{er.cups} STANLEY CUP{er.cups > 1 ? "S" : ""}</FzBadge>}
+                    </div>
+                    <h4 style={{ margin: "4px 0 0", fontFamily: "var(--font-display)", fontSize: 22, color: "#FFFFFF", lineHeight: 1.1 }}>
+                      {er.title}
+                    </h4>
+                    <div style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "#B87D56" }}>{er.pillars}</div>
+                    <p style={{ margin: "4px 0 0", fontSize: 12, lineHeight: 1.55, color: "#C4C4C4" }}>{er.summary}</p>
+                  </article>
+                ))}
+              </div>
             </FzPanel>
-          </aside>
+
+            <aside className="v24-inspector">
+              <FzPanel kicker="WEARING THE 'C' IN BOSTON" title="Captains Lineage" accent="gold" flush>
+                <table className="fz-table">
+                  <thead>
+                    <tr>
+                      <th className="left">Captain</th>
+                      <th className="center">Tenure</th>
+                      <th className="left">Era</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.captains.map((cap, idx) => (
+                      <tr key={`${cap.captain}-${cap.span}`} className={idx === 0 ? "is-bos" : ""}>
+                        <td className="left">
+                          <strong style={{ color: idx === 0 ? "#FFB81C" : "#F5F5F5" }}>{cap.captain}</strong>
+                        </td>
+                        <td className="center dim">{cap.span}</td>
+                        <td className="left dim">{cap.era}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </FzPanel>
+            </aside>
+          </div>
+
+          {filteredSeasons.length > 0 && (
+            <FzPanel
+              kicker="COMPLETE FRANCHISE LEDGER (1924-25 TO 2026-27)"
+              title={`Year-by-Year Boston Bruins History (${filteredSeasons.length} Seasons)`}
+              subtitle="NHL Official Franchise Season Results enriched with Hockey-Reference SRS, Playoffs & Coaches."
+              flush
+              right={
+                <div className="fz-toolbar-right">
+                  <button
+                    type="button"
+                    className={`fz-seg-btn ${cupsOnly ? "active" : ""}`}
+                    style={{
+                      border: "1px solid rgba(255, 184, 28, 0.35)",
+                      background: cupsOnly ? "#FFB81C" : "rgba(94, 52, 29, 0.28)",
+                      color: cupsOnly ? "#000000" : "#FFB81C",
+                    }}
+                    onClick={() => setCupsOnly((v) => !v)}
+                  >
+                    Stanley Cups Only (6)
+                  </button>
+                  <input
+                    type="search"
+                    className="v24-search"
+                    placeholder="Filter year, coach, playoffs..."
+                    value={seasonSearch}
+                    onChange={(e) => setSeasonSearch(e.target.value)}
+                  />
+                </div>
+              }
+            >
+              <div className="fz-table-wrap">
+                <table className="fz-table po-wide">
+                  <thead>
+                    <tr>
+                      <th className={`left sortable ${seasonSort === "season_id" ? "sorted" : ""}`} onClick={() => setSeasonSort("season_id")}>Season</th>
+                      <th className="center">GP</th>
+                      <th className={`sortable ${seasonSort === "w" ? "sorted" : ""}`} onClick={() => setSeasonSort("w")}>W</th>
+                      <th>L</th>
+                      <th>T/OL</th>
+                      <th className={`sortable ${seasonSort === "pts" ? "sorted" : ""}`} onClick={() => setSeasonSort("pts")}>PTS</th>
+                      <th className={`sortable ${seasonSort === "pts_pct" ? "sorted" : ""}`} onClick={() => setSeasonSort("pts_pct")}>PTS%</th>
+                      <th>GF</th>
+                      <th>GA</th>
+                      <th className={`sortable ${seasonSort === "diff" ? "sorted" : ""}`} onClick={() => setSeasonSort("diff")}>Diff</th>
+                      <th>SRS</th>
+                      <th className="left">Playoffs / Result</th>
+                      <th className="left">Coach</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredSeasons.map((s) => (
+                      <tr key={s.season_id} className={s.cup ? "is-bos" : ""}>
+                        <td className="left">
+                          <div style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+                            <strong style={{ color: s.cup ? "#FFB81C" : "#F5F5F5" }}>{s.season}</strong>
+                            {s.cup && <FzBadge tone="gold">CUP</FzBadge>}
+                          </div>
+                        </td>
+                        <td className="center dim">{s.gp}</td>
+                        <td><strong>{s.w}</strong></td>
+                        <td className="dim">{s.l}</td>
+                        <td className="dim">{s.t + s.ol}</td>
+                        <td><strong style={{ color: s.pts >= 100 ? "#FFB81C" : "#FFFFFF" }}>{s.pts}</strong></td>
+                        <td className="dim">{s.pts_pct.toFixed(3).replace(/^0/, "")}</td>
+                        <td className="dim">{s.gf}</td>
+                        <td className="dim">{s.ga}</td>
+                        <td style={{ color: s.diff > 0 ? "#4ADE80" : s.diff < 0 ? "#F26464" : "#C4C4C4" }}>
+                          {s.diff > 0 ? `+${s.diff}` : s.diff}
+                        </td>
+                        <td className="dim">{s.srs != null ? (s.srs >= 0 ? `+${s.srs.toFixed(2)}` : s.srs.toFixed(2)) : "\u2014"}</td>
+                        <td className="left" style={{ color: s.cup ? "#FFB81C" : "#C4C4C4" }}>
+                          {s.playoffs || (s.playoff_rounds_won > 0 ? `Won ${s.playoff_rounds_won} round(s)` : "\u2014")}
+                        </td>
+                        <td className="left dim">{s.coach || "\u2014"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </FzPanel>
+          )}
         </div>
       )}
     </div>

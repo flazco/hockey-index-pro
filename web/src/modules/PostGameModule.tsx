@@ -65,7 +65,7 @@ function FullRinkShotMap({
           ))
         )}
 
-        {/* Demi-cercles des gardiens */}
+        {/* Demi-cercles des Goalies */}
         <path d={`M ${RX(-89)},${RY(4)} A 18,18 0 0 1 ${RX(-89)},${RY(-4)}`} fill="#93c5fd" fillOpacity="0.55" stroke="#1d4ed8" strokeWidth="1.2" />
         <path d={`M ${RX(89)},${RY(4)} A 18,18 0 0 0 ${RX(89)},${RY(-4)}`} fill="#93c5fd" fillOpacity="0.55" stroke="#1d4ed8" strokeWidth="1.2" />
 
@@ -87,7 +87,7 @@ function FullRinkShotMap({
           if (s.is_goal) {
             return (
               <g key={idx}>
-                <circle cx={px} cy={py} r={r + 2.5} fill={col} stroke="#0f172a" strokeWidth="2" />
+                <circle cx={px} cy={py} r={r + 2.5} fill={col} stroke="#141414" strokeWidth="2" />
                 <circle cx={px} cy={py} r={2.3} fill="#ffffff" />
                 <title>{`GOAL · ${s.shooter || s.team} (${s.xg.toFixed(2)} xG)`}</title>
               </g>
@@ -110,7 +110,7 @@ function FullRinkShotMap({
         })}
       </g>
 
-      <rect x="12" y="12" width="600" height="255" rx="84" ry="84" fill="none" stroke="#0f172a" strokeWidth="2.4" />
+      <rect x="12" y="12" width="600" height="255" rx="84" ry="84" fill="none" stroke="#141414" strokeWidth="2.4" />
     </svg>
   );
 }
@@ -168,7 +168,7 @@ function XgGameFlowChart({
       {yTicks.map((v, i) => (
         <g key={i}>
           <line x1={PL} y1={ty(v)} x2={W - PR} y2={ty(v)} stroke="#e2e8f0" strokeWidth="1" />
-          <text x={PL - 6} y={ty(v) + 3.5} textAnchor="end" fontSize="9.5" fontFamily="JetBrains Mono" fill="#64748b">
+          <text x={PL - 6} y={ty(v) + 3.5} textAnchor="end" fontSize="9.5" fontFamily="JetBrains Mono" fill="#8C8C8C">
             {v.toFixed(1)}
           </text>
         </g>
@@ -183,7 +183,7 @@ function XgGameFlowChart({
               y1={PT}
               x2={tx(sec)}
               y2={H - PB}
-              stroke="#cbd5e1"
+              stroke="#D4D4D4"
               strokeDasharray="3 3"
               strokeWidth="1.2"
             />
@@ -194,7 +194,7 @@ function XgGameFlowChart({
               fontSize="10"
               fontFamily="JetBrains Mono"
               fontWeight="700"
-              fill="#64748b"
+              fill="#8C8C8C"
             >
               P{idx + 1}
             </text>
@@ -234,7 +234,7 @@ export function PostGameModule({ data, format, initialGameId, hideSelector, extr
     else if (!data.games.some((g) => g.game_id === selectedGid)) setSelectedGid(data.games[0]?.game_id ?? 0);
   }, [data, initialGameId]);
   const game: RecentGame | undefined = data.games.find((g) => g.game_id === selectedGid) ?? data.games[0];
-  if (!game) return <div style={{ color: "#94a3b8", fontFamily: "var(--font-mono)", fontSize: 13 }}>No games available.</div>;
+  if (!game) return <div style={{ color: "#B4B4B4", fontFamily: "var(--font-mono)", fontSize: 13 }}>No games available.</div>;
 
   const awayCol = getTeamColor(game.away_team);
   const homeCol = getTeamColor(game.home_team);

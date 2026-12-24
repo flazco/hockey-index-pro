@@ -4,7 +4,7 @@ import { zoneFill } from "../helpers";
 /**
  * Patinoire Glace Claire Adoucie (teinte givrée #E6EDF3 -> #D6E0EA) :
  * évite l'effet « projecteur blanc pur » sur fond Carbon Black tout en gardant
- * une lisibilité maximale sur les buts, tirs cadrés et zones gardien.
+ * une lisibilité maximale sur les buts, Shots on Goal et zones gardien.
  */
 export function SkaterShotMapSvg({
   shots,

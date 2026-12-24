@@ -71,7 +71,7 @@ export function TradeScanner({
   onOpenPlayer,
   incomingPlayer,
 }: TradeScannerProps) {
-  // Simulateur d'echange
+  // Simulateur d'Trade
   const [outPieces, setOutPieces] = useState<TradePiece[]>([]);
   const [inPieces, setInPieces] = useState<TradePiece[]>([]);
   const [bosPickId, setBosPickId] = useState<string>("");
@@ -356,7 +356,7 @@ export function TradeScanner({
       <div className="bwr-dark-panel bwr-sim-box">
         <div className="bwr-panel-head">
           <div>
-            <div className="bwr-panel-title">Simulateur d&apos;échange BOS · Impact Cap, WAR &amp; 4 Blocs</div>
+            <div className="bwr-panel-title">Simulateur d&apos;Trade BOS · Impact Cap, WAR &amp; 4 Blocs</div>
             <div className="bwr-panel-sub">
               Sélectionne les Bruins sortants à gauche et clique sur &laquo; + Trade &raquo; dans le scanner LNH ci-dessous. Clique sur % Retained pour simuler 0% / 25% / 50%.
             </div>
@@ -369,7 +369,7 @@ export function TradeScanner({
                 setInPieces([]);
               }}
             >
-              Reset l&apos;échange
+              Reset l&apos;Trade
             </button>
           )}
         </div>
@@ -522,7 +522,7 @@ export function TradeScanner({
           </div>
 
           <div className="bwr-imp-cell">
-            <span className="bwr-kpi-lbl">Delta Surplus / an</span>
+            <span className="bwr-kpi-lbl">Delta Surplus / Yr</span>
             <span className={`bwr-imp-val ${impact.deltaSurplus >= 0 ? "pos" : "neg"}`}>
               {fmtMoney(impact.deltaSurplus, true)}
             </span>
@@ -530,7 +530,7 @@ export function TradeScanner({
           </div>
 
           <div className="bwr-imp-cell">
-            <span className="bwr-kpi-lbl">Bilan 4 Blocs (Patineurs)</span>
+            <span className="bwr-kpi-lbl">Bilan 4 Blocs (Skaters)</span>
             <div className="bwr-dom-deltas">
               {impact.domainDeltas.map((d) => (
                 <span key={d.label} className={`bwr-dom-chip ${d.delta > 0.05 ? "pos" : d.delta < -0.05 ? "neg" : ""}`}>
@@ -612,7 +612,7 @@ export function TradeScanner({
             className="bwr-select-dark compact"
             value={teamFilter}
             onChange={(e) => setTeamFilter(e.target.value)}
-            aria-label="Filtrer par équipe"
+            aria-label="Filter by équipe"
           >
             <option value="ALL">All 31 Teams</option>
             {otherTeams.map((t) => (
@@ -706,7 +706,7 @@ export function TradeScanner({
                 <th className="sortable num-col" onClick={() => handleSort("war3y")}>3Y WAR{arrow("war3y")}</th>
                 <th>Profil 4 Blocs (Pct)</th>
                 <th className="sortable num-col" onClick={() => handleSort("cap")}>Cap Hit{arrow("cap")}</th>
-                <th className="sortable num-col" onClick={() => handleSort("surplus")}>Surplus / an{arrow("surplus")}</th>
+                <th className="sortable num-col" onClick={() => handleSort("surplus")}>Surplus / Yr{arrow("surplus")}</th>
                 <th className="sortable" onClick={() => handleSort("expiry")}>Statut &amp; Clause{arrow("expiry")}</th>
                 <th className="num-col">Actions</th>
               </tr>

@@ -351,7 +351,7 @@ export function Slide1Flagship({
             )
           )}
 
-          {/* BANDEAU CONTRAT 3 ANS COMPACT (ZÉRO MINI-BARRE) */}
+          {/* BANDEAU CONTRAT 3-YR COMPACT (ZÉRO MINI-BARRE) */}
           <div className="v9-panel">
             <div className="v9-sec-head" style={{ marginBottom: 7 }}>
               <span className="v9-sec-title">Contract &amp; 3-Year Valuation</span>

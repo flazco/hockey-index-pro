@@ -302,7 +302,7 @@ export function Slide03FullLog({ player, theme, ratio }: Slide03Props) {
     );
   }
 
-  /* ===================== VUE PATINEURS (COHORTS C / W / D) ===================== */
+  /* ===================== VUE Skaters (COHORTS C / W / D) ===================== */
   const productionMod = (
     <div className="tv2-mod">
       <div className="tv2-mod-head">

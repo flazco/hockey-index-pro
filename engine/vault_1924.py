@@ -17,6 +17,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from engine.hockey_ref_bridge import load_hr_cache
+
 ROOT = Path(__file__).resolve().parents[1]
 OUT_PATH = ROOT / "web" / "public" / "data" / "vault_1924.json"
 UA = "FLAZCO-HockeyIndexPro/4.2 (+https://github.com/flazco/hockey-index-pro)"
@@ -880,6 +882,16 @@ def build_vault_1924(season: str = "20262027", out_path: Path = OUT_PATH) -> dic
             seen_gl.add(item["player_id"])
             keep_goalies.append(item)
 
+    hr_cache = load_hr_cache()
+    otd_games_today = list((hr_cache.get("otd_games_by_mmdd") or {}).get(today_mmdd) or [])
+    otd_record = {
+        "gp": len(otd_games_today),
+        "w": sum(1 for g in otd_games_today if g.get("res") == "W"),
+        "l": sum(1 for g in otd_games_today if g.get("res") == "L"),
+        "t": sum(1 for g in otd_games_today if g.get("res") == "T"),
+        "otl": sum(1 for g in otd_games_today if g.get("res") == "OTL"),
+    }
+
     artifact = {
         "season": season,
         "updated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -900,6 +912,8 @@ def build_vault_1924(season: str = "20262027", out_path: Path = OUT_PATH) -> dic
             "birthdays": today_birthdays[:12],
             "upcoming_birthdays": upcoming_birthdays[:12],
             "events": featured_events[:6],
+            "games": otd_games_today[:16],
+            "games_record": otd_record,
         },
         "active_climb": active_climb[:14],
         "skater_records": keep_skaters,
@@ -913,6 +927,10 @@ def build_vault_1924(season: str = "20262027", out_path: Path = OUT_PATH) -> dic
         },
         "eras": FRANCHISE_ERAS,
         "captains": CAPTAINS_LINEAGE,
+        "hr_sources": hr_cache.get("sources") or {},
+        "single_season_records": hr_cache.get("single_season_records") or {},
+        "point_shares": hr_cache.get("point_shares") or {},
+        "season_history": hr_cache.get("season_history") or [],
     }
 
     out_path.parent.mkdir(parents=True, exist_ok=True)

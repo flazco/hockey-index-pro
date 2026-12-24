@@ -208,7 +208,7 @@ export function HeatmapsModule({ data, format }: HeatmapsProps) {
       controls={controls}
       rightSlot={
         <img
-          src={getTeamLogoUrl(profile.team)}
+          src={getTeamLogoUrl(profile.team, "dark")}
           alt={profile.team}
           style={{ width: 60, height: 60, objectFit: "contain" }}
         />

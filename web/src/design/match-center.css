@@ -204,3 +204,10 @@
   .mc-hero-bottom, .mc-grid-2 { grid-template-columns: 1fr; }
   .mc-stars-grid { grid-template-columns: 1fr; }
 }
+
+/* === DARK LOGO CRISP EDGE === */
+.mc-logo,
+.mc-team-logo,
+.mc-linescore-logo {
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.30)) drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+}

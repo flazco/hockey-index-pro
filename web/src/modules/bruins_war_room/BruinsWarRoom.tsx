@@ -208,7 +208,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
     return <div style={{ color: "#f87171", fontFamily: "var(--font-mono)", fontSize: 13 }}>Erreur Bruins War Room : {error}</div>;
   }
   if (!artifact) {
-    return <div style={{ color: "#9ca3af", fontFamily: "var(--font-mono)", fontSize: 13 }}>Chargement de la Bruins War Room...</div>;
+    return <div style={{ color: "#9ca3af", fontFamily: "var(--font-mono)", fontSize: 13 }}>Loading de la Bruins War Room...</div>;
   }
 
   const svgW = 560;
@@ -300,7 +300,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
             </div>
 
             <div className="bwr-kpi-card">
-              <span className="bwr-kpi-lbl">Noyau WAR (3 ans)</span>
+              <span className="bwr-kpi-lbl">Noyau WAR (3-YR)</span>
               <span className="bwr-kpi-val pos">{fmtWar(metrics.totalWar3y)}</span>
               <span className="bwr-kpi-sub">
                 Current season : {fmtWar(metrics.totalSeasonWar)} WAR cumulative
@@ -339,7 +339,7 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
             <div className="bwr-dark-panel">
               <div className="bwr-panel-head">
                 <div>
-                  <div className="bwr-panel-title">Efficacité Contractuelle &amp; Répartition Cap</div>
+                  <div className="bwr-panel-title">Contract Efficiency & Cap Allocation</div>
                   <div className="bwr-panel-sub">Click any player to open their V3.4 card</div>
                 </div>
               </div>
@@ -377,9 +377,9 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
 
               <div style={{ marginTop: "auto" }}>
                 <div className="bwr-alloc-bar">
-                  <div style={{ width: `${pctF.toFixed(1)}%`, background: "#ffb81c" }} title={`Attaquants ${pctF.toFixed(0)}%`} />
-                  <div style={{ width: `${pctD.toFixed(1)}%`, background: "#8b5a3c" }} title={`Défenseurs ${pctD.toFixed(0)}%`} />
-                  <div style={{ width: `${pctG.toFixed(1)}%`, background: "#e5e7eb" }} title={`Gardiens ${pctG.toFixed(0)}%`} />
+                  <div style={{ width: `${pctF.toFixed(1)}%`, background: "#ffb81c" }} title={`Forwards ${pctF.toFixed(0)}%`} />
+                  <div style={{ width: `${pctD.toFixed(1)}%`, background: "#8b5a3c" }} title={`Defensemen ${pctD.toFixed(0)}%`} />
+                  <div style={{ width: `${pctG.toFixed(1)}%`, background: "#e5e7eb" }} title={`Goalies ${pctG.toFixed(0)}%`} />
                 </div>
                 <div className="bwr-alloc-legend">
                   <span><strong style={{ color: "#ffb81c" }}>■</strong> FWD {fmtMoney(metrics.capF)} ({pctF.toFixed(0)}%)</span>
@@ -436,14 +436,14 @@ export function BruinsWarRoom({ onOpenPlayer, activeView, externalTrade, artifac
               <table className="bwr-table">
                 <thead>
                   <tr>
-                    <th>Joueur &amp; Rôle</th>
+                    <th>Player & Role</th>
                     <th className="sortable num-col" onClick={() => handleSort("AGE")}>AGE{sortArrow("AGE")}</th>
                     <th className="sortable num-col" onClick={() => handleSort("ovr")}>OVR{sortArrow("ovr")}</th>
                     <th className="sortable num-col" onClick={() => handleSort("war3y")}>3Y WAR{sortArrow("war3y")}</th>
                     <th className="sortable num-col" onClick={() => handleSort("cap")}>Cap Hit{sortArrow("cap")}</th>
                     <th className="sortable num-col" onClick={() => handleSort("fair")}>Fair Value{sortArrow("fair")}</th>
-                    <th className="sortable num-col" onClick={() => handleSort("surplus")}>Surplus / an{sortArrow("surplus")}</th>
-                    <th className="sortable" onClick={() => handleSort("expiry")}>Expiration &amp; Clause{sortArrow("expiry")}</th>
+                    <th className="sortable num-col" onClick={() => handleSort("surplus")}>Surplus / Yr{sortArrow("surplus")}</th>
+                    <th className="sortable" onClick={() => handleSort("expiry")}>Expiry & Clause{sortArrow("expiry")}</th>
                     <th className="num-col">Scouting</th>
                   </tr>
                 </thead>

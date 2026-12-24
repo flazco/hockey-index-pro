@@ -21,7 +21,7 @@ const FALLBACK_THEME: TeamThemeV2 = {
   header_bg: "#111111",
   header_accent: "#1D4ED8",
   header_text: "#FFFFFF",
-  header_muted: "#CBD5E1",
+  header_muted: "#D4D4D4",
 };
 
 export function WarV2Container({ format, focusPlayerId, onSendToTrade }: { format: CanvasFormat; focusPlayerId?: number | null; onSendToTrade?: (nhlId: number) => void }) {
@@ -129,7 +129,7 @@ export function WarV2Container({ format, focusPlayerId, onSendToTrade }: { forma
     return <div style={{ padding: 24, color: "#DC2626", fontWeight: 700 }}>Failed to load player_cards_v2.json: {error}</div>;
   }
   if (!artifact || !artifact.players.length) {
-    return <div style={{ padding: 24, color: "#64748B", fontWeight: 600 }}>Loading {BRAND.studioTitle} Triptyque...</div>;
+    return <div style={{ padding: 24, color: "#8C8C8C", fontWeight: 600 }}>Loading {BRAND.studioTitle} Triptyque...</div>;
   }
 
   const player = artifact.players.find((p) => p.identity.nhl_id === selectedId) ?? filtered[0] ?? artifact.players[0];
@@ -210,7 +210,7 @@ export function WarV2Container({ format, focusPlayerId, onSendToTrade }: { forma
                 className="ctrl-btn"
                 onClick={handleDownload}
                 disabled={exportState === "busy"}
-                title="Telecharger cette carte en PNG @2x"
+                title="Download cette carte en PNG @2x"
               >
                 {exportState === "saved" ? "OK" : "PNG"}
               </button>
@@ -306,12 +306,12 @@ export function WarV2Container({ format, focusPlayerId, onSendToTrade }: { forma
                     setView("overview");
                   }}
                 >
-                  <td className="left" style={{ color: "#64748B" }}>{idx + 1}</td>
+                  <td className="left" style={{ color: "#8C8C8C" }}>{idx + 1}</td>
                   <td className="left">
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                       <img src={proxyNhlAsset(getTeamLogoUrl(p.identity.team_code))} alt={p.identity.team_code} style={{ width: 18, height: 18 }} />
                       <strong>{p.identity.first_name} {p.identity.last_name}</strong>
-                      <span style={{ fontSize: 10, color: "#64748B" }}>{p.identity.team_code} · {p.identity.nationality_iso3}</span>
+                      <span style={{ fontSize: 10, color: "#8C8C8C" }}>{p.identity.team_code} · {p.identity.nationality_iso3}</span>
                     </div>
                   </td>
                   <td className="left">{p.identity.effective_pos} ({p.identity.cohort})</td>
@@ -319,7 +319,7 @@ export function WarV2Container({ format, focusPlayerId, onSendToTrade }: { forma
                   <td>{p.overview.true_war_3y >= 0 ? "+" : ""}{p.overview.true_war_3y.toFixed(1)}</td>
                   <td>{p.overview.valuation_3y.cap_hit_m > 0 ? fmtMoney(p.overview.valuation_3y.cap_hit_m) : "N/A"}</td>
                   <td>{fmtMoney(p.overview.valuation_3y.fair_value_m)}</td>
-                  <td style={{ color: p.overview.valuation_3y.cap_hit_m > 0 ? (p.overview.valuation_3y.surplus_m >= 0 ? "#0D9488" : "#DC2626") : "#64748B" }}>
+                  <td style={{ color: p.overview.valuation_3y.cap_hit_m > 0 ? (p.overview.valuation_3y.surplus_m >= 0 ? "#0D9488" : "#DC2626") : "#8C8C8C" }}>
                     {p.overview.valuation_3y.cap_hit_m > 0 ? fmtSignedMoney(p.overview.valuation_3y.surplus_m) : "N/A"}
                   </td>
                 </tr>

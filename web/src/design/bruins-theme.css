@@ -5,20 +5,20 @@
    ========================================================================== */
 :root {
   --bn-black: #0a0a0c;
-  --bn-anthracite: #16181c;
-  --bn-anthracite-hi: #22252c;
-  --bn-border: #2e323b;
+  --bn-anthracite: #181818;
+  --bn-anthracite-hi: #252525;
+  --bn-border: #323232;
   --bn-gold: #ffb81c;
   --bn-gold-soft: rgba(255, 184, 28, 0.16);
   --bn-brown: #4a2c1d;
   --bn-brown-hi: #6b4226;
   --bn-white: #ffffff;
-  --bn-muted: #a1a7b3;
+  --bn-muted: #A7A7A7;
 
-  --ws-bg: #14161a;
-  --ws-panel: #1b1e24;
-  --ws-border: #2e323b;
-  --ws-muted: #9ca3af;
+  --ws-bg: #161616;
+  --ws-panel: #1E1E1E;
+  --ws-border: #323232;
+  --ws-muted: #A2A2A2;
 }
 
 body {
@@ -65,7 +65,7 @@ body {
 
 /* --- Navigation & Format Switcher --- */
 .nav-btn {
-  color: #d4d8e1 !important;
+  color: #D8D8D8 !important;
   background: transparent !important;
   border: 1px solid transparent !important;
 }
@@ -89,7 +89,7 @@ body {
 }
 
 .fmt-btn {
-  color: #cbd5e1 !important;
+  color: #D3D3D3 !important;
 }
 
 .fmt-btn.active {
@@ -113,7 +113,7 @@ body {
 
 .ctrl-btn {
   background: var(--bn-anthracite) !important;
-  color: #e5e7eb !important;
+  color: #E7E7E7 !important;
   border: 1px solid var(--bn-border) !important;
 }
 
@@ -154,14 +154,14 @@ body {
 }
 
 .nav-btn:disabled {
-  color: #6b7280 !important;
+  color: #727272 !important;
   background: transparent !important;
   opacity: 0.85 !important;
 }
 
 .fmt-btn {
   background: transparent !important;
-  color: #cbd5e1 !important;
+  color: #D3D3D3 !important;
 }
 
 .fmt-btn:hover:not(.active) {
@@ -172,7 +172,7 @@ body {
 /* --- Ligne de filtres joueurs (ALL/C/W/D/G + Selects + Search) --- */
 .team-chip {
   background: var(--bn-anthracite) !important;
-  color: #d4d8e1 !important;
+  color: #D8D8D8 !important;
   border: 1px solid var(--bn-border) !important;
 }
 
@@ -204,7 +204,7 @@ body {
 }
 
 .ctrl-input::placeholder {
-  color: #8c95a6 !important;
+  color: #949494 !important;
 }
 
 .ctrl-select option {
