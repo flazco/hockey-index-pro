@@ -22,9 +22,9 @@
       "bruins_games": 82
     }
   ],
-  "updated_utc": "2026-12-23T20:18:47Z",
+  "updated_utc": "2026-12-24T10:18:23Z",
   "calibration": {
-    "updated_utc": "2026-12-23T20:18:04Z",
+    "updated_utc": "2026-12-24T10:17:50Z",
     "graded_games": 463,
     "accuracy_pct": 57.88,
     "brier_score": 0.24058,
@@ -51,6 +51,7 @@
     "recent_games.json": 261076,
     "bruins_games_20262027.json": 527989,
     "bruins_games_20252026.json": 1236548,
-    "bruins_games_20242025.json": 1176989
+    "bruins_games_20242025.json": 1176989,
+    "vault_1924.json": 266173
   }
 }
