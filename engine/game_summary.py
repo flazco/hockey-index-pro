@@ -12,6 +12,12 @@ import polars as pl
 
 from engine.config import DATA_LAKE_DIR, NHL_API_WEB, NHL_HTML_REPORTS, PUBLIC_DATA_DIR
 
+def _loc_val(v):
+    if isinstance(v, dict):
+        return str(v.get("default") or next(iter(v.values()), "")).strip()
+    return str(v).strip() if v is not None else ""
+
+
 
 def _txt(val: Any) -> str:
     if val is None:
@@ -566,7 +572,7 @@ def _build_single_boxscore(
             per = int(pdesc.get("number") or 1)
             ptype = str(pdesc.get("periodType") or "")
             for pen in pblock.get("penalties") or []:
-                drawn = _txt(pen.get("drawnBy"))
+                drawn = _txt(_loc_val(pen.get("drawnBy")))
                 if drawn:
                     drawn_by_name[drawn.lower()] = drawn_by_name.get(drawn.lower(), 0) + 1
                 desc = str(pen.get("descKey") or "").replace("-", " ").title()
@@ -575,7 +581,7 @@ def _build_single_boxscore(
                     "label": _period_label(per, ptype),
                     "clock": str(pen.get("timeInPeriod") or "00:00"),
                     "team": _txt(pen.get("teamAbbrev")),
-                    "player": _txt(pen.get("committedByPlayer")) or "Bench",
+                    "player": _txt(_loc_val(pen.get("committedByPlayer"))) or "Bench",
                     "drawn_by": drawn,
                     "infraction": desc or str(pen.get("type") or "Minor"),
                     "minutes": int(pen.get("duration") or 2),

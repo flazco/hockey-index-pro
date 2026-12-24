@@ -4,6 +4,16 @@ import { getTeamColor, getTeamLogoUrl, NHL_TEAM_META } from "../design/teams";
 import "../design/match-center.css";
 import type { RecentGame } from "../types/artifacts";
 
+
+function cleanLocName(val: unknown): string {
+  if (val && typeof val === "object" && "default" in (val as Record<string, unknown>)) {
+    return String((val as Record<string, unknown>).default ?? "").trim();
+  }
+  const s = String(val ?? "").trim();
+  const m = s.match(/['"]default['"]\s*:\s*['"]([^'"]+)['"]/);
+  return m ? m[1] : s;
+}
+
 interface LinescorePeriod {
   period: number; label: string;
   away_goals: number; home_goals: number;
@@ -478,7 +488,7 @@ export function MatchCenter({ season, game, exportCard, onOpenPlayer }: MatchCen
                           <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
                             <strong style={{ fontFamily: "var(--font-mono)", color: "#A8A8A8" }}>#{so.sequence}</strong>
                             <img src={getTeamLogoUrl(so.team, "dark")} alt="" style={{ width: 16, height: 16 }} />
-                            <strong>{so.player}</strong>
+                            <strong>{cleanLocName(so.player)}</strong>
                             <span style={{ color: "#A8A8A8", fontSize: 11 }}>{fmtShotType(so.shot_type)}</span>
                           </span>
                           <span className={`mc-tag ${so.result === "goal" ? "gwg" : ""}`}>
@@ -557,9 +567,9 @@ export function MatchCenter({ season, game, exportCard, onOpenPlayer }: MatchCen
                         <span style={{ display: "inline-flex", alignItems: "center", gap: 7, minWidth: 0 }}>
                           <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "#ffb81c", fontWeight: 700 }}>{p.label} {p.clock}</span>
                           <img src={getTeamLogoUrl(p.team, "dark")} alt="" style={{ width: 15, height: 15 }} />
-                          <strong>{p.player}</strong>
+                          <strong>{cleanLocName(p.player)}</strong>
                           <span style={{ color: "#C4C4C4" }}>{p.infraction}</span>
-                          {p.drawn_by && <span style={{ color: "#A4A4A4", fontSize: 10.5 }}>(drawn by {p.drawn_by})</span>}
+                          {p.drawn_by && <span style={{ color: "#A4A4A4", fontSize: 10.5 }}>(drawn by {cleanLocName(p.drawn_by)})</span>}
                         </span>
                         <span className="mc-tag">{p.minutes}m</span>
                       </div>
