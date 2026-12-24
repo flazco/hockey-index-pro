@@ -822,3 +822,429 @@ export async function exportPlayerCardPng(payload: BroadcastPlayerCardPayload): 
   const slug = payload.name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
   triggerDownload(canvas, `flazco_card_${slug}_2026-27.png`);
 }
+
+
+/* ============================================================================
+   3. EXPORT 16:9 POSTGAME SCOREBOARD & xG SUMMARY (1920 x 1080)
+   ============================================================================ */
+export interface BroadcastPostgameTeam {
+  abbrev: string;
+  name: string;
+  score: number;
+  xg: number;
+  sog: number;
+  isBos?: boolean;
+}
+
+export interface BroadcastPostgamePeriod {
+  label: string;
+  leftVal: number | string;
+  rightVal: number | string;
+}
+
+export interface BroadcastPostgameMetric {
+  label: string;
+  leftDisplay: string;
+  rightDisplay: string;
+  leftNum: number;
+  rightNum: number;
+}
+
+export interface BroadcastPostgameGoalie {
+  name: string;
+  team: string;
+  saves: number;
+  shots: number;
+  svPct: number;
+  xSvPct?: number;
+  gsax: number;
+  toi?: string;
+}
+
+export interface BroadcastPostgameStar {
+  rank: number;
+  name: string;
+  team: string;
+  sweater?: number | string | null;
+  line: string;
+}
+
+export interface BroadcastPostgamePayload {
+  gameDate: string;
+  statusLabel: string;
+  venue?: string;
+  leftTeam: BroadcastPostgameTeam;
+  rightTeam: BroadcastPostgameTeam;
+  periods: BroadcastPostgamePeriod[];
+  dtwLeftPct: number;
+  dtwRightPct: number;
+  dtwTag?: string;
+  xg5v5Left?: number;
+  xg5v5Right?: number;
+  metrics: BroadcastPostgameMetric[];
+  goalies: BroadcastPostgameGoalie[];
+  stars: BroadcastPostgameStar[];
+}
+
+export async function exportPostgameBroadcastPng(payload: BroadcastPostgamePayload): Promise<void> {
+  if (document.fonts?.ready) {
+    await document.fonts.ready;
+  }
+
+  const W = 1920;
+  const H = 1080;
+  const canvas = document.createElement("canvas");
+  canvas.width = W;
+  canvas.height = H;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const leftCol = payload.leftTeam.isBos ? "#FFB81C" : "#5EA2FF";
+  const rightCol = payload.rightTeam.isBos ? "#FFB81C" : "#5EA2FF";
+
+  // Carbon background + subtle Bruins Gold / Heritage Brown glow
+  ctx.fillStyle = "#080808";
+  ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W / 2, 140, 60, W / 2, 140, 960);
+  glow.addColorStop(0, "rgba(94, 52, 29, 0.30)");
+  glow.addColorStop(0.55, "rgba(255, 184, 28, 0.05)");
+  glow.addColorStop(1, "rgba(8, 8, 8, 0)");
+  ctx.fillStyle = glow;
+  ctx.fillRect(0, 0, W, H);
+
+  // Top broadcast strip
+  ctx.fillStyle = "#FFB81C";
+  ctx.fillRect(0, 0, W, 6);
+
+  // Header
+  ctx.fillStyle = "#FFB81C";
+  ctx.font = `800 17px ${FONT_MONO}`;
+  ctx.fillText("FLAZCO OS  \u00b7  POSTGAME BROADCAST REPORT", 54, 50);
+
+  ctx.fillStyle = "#A8A8A8";
+  ctx.font = `600 15px ${FONT_MONO}`;
+  const subHead = [payload.statusLabel.toUpperCase(), payload.gameDate, payload.venue].filter(Boolean).join("  \u00b7  ");
+  ctx.fillText(subHead, 54, 76);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#FFB81C";
+  ctx.font = `700 28px ${FONT_DISPLAY}`;
+  ctx.fillText("FLAZCO  \u00b7  @florianazcon", W - 54, 54);
+  ctx.fillStyle = "#B87D56";
+  ctx.font = `700 14px ${FONT_MONO}`;
+  ctx.fillText("#NHLBruins  #Flazco", W - 54, 78);
+  ctx.textAlign = "left";
+
+  // 1. SCOREBOARD HERO BANNER (y: 98..296)
+  const heroY = 98;
+  const heroH = 198;
+  const heroGrad = ctx.createLinearGradient(54, heroY, W - 54, heroY + heroH);
+  heroGrad.addColorStop(0, "rgba(255, 184, 28, 0.09)");
+  heroGrad.addColorStop(0.5, "#101010");
+  heroGrad.addColorStop(1, "rgba(94, 162, 255, 0.09)");
+  fillStrokeBox(ctx, 54, heroY, W - 108, heroH, 16, heroGrad, "rgba(255, 184, 28, 0.30)", 1.5);
+
+  // Left Team Block
+  fillStrokeBox(ctx, 82, heroY + 34, 86, 86, 14, "#0A0A0A", leftCol, 2);
+  ctx.fillStyle = leftCol;
+  ctx.font = `700 38px ${FONT_DISPLAY}`;
+  ctx.textAlign = "center";
+  ctx.fillText(payload.leftTeam.abbrev, 125, heroY + 90);
+  ctx.textAlign = "left";
+
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `700 44px ${FONT_DISPLAY}`;
+  ctx.fillText(truncateText(ctx, payload.leftTeam.name.toUpperCase(), 380), 188, heroY + 76);
+  ctx.fillStyle = "#B4B4B4";
+  ctx.font = `600 17px ${FONT_MONO}`;
+  ctx.fillText(`${payload.leftTeam.xg.toFixed(2)} xG  \u00b7  ${payload.leftTeam.sog} SOG`, 188, heroY + 108);
+
+  // Left Score
+  ctx.fillStyle = payload.leftTeam.score >= payload.rightTeam.score ? leftCol : "#D8D8D8";
+  ctx.font = `700 108px ${FONT_DISPLAY}`;
+  ctx.textAlign = "right";
+  ctx.fillText(String(payload.leftTeam.score), 710, heroY + 124);
+
+  // Right Score
+  ctx.fillStyle = payload.rightTeam.score >= payload.leftTeam.score ? rightCol : "#D8D8D8";
+  ctx.textAlign = "left";
+  ctx.fillText(String(payload.rightTeam.score), 1210, heroY + 124);
+
+  // Right Team Block
+  fillStrokeBox(ctx, W - 168, heroY + 34, 86, 86, 14, "#0A0A0A", rightCol, 2);
+  ctx.fillStyle = rightCol;
+  ctx.font = `700 38px ${FONT_DISPLAY}`;
+  ctx.textAlign = "center";
+  ctx.fillText(payload.rightTeam.abbrev, W - 125, heroY + 90);
+
+  ctx.textAlign = "right";
+  ctx.fillStyle = "#FFFFFF";
+  ctx.font = `700 44px ${FONT_DISPLAY}`;
+  ctx.fillText(truncateText(ctx, payload.rightTeam.name.toUpperCase(), 380), W - 188, heroY + 76);
+  ctx.fillStyle = "#B4B4B4";
+  ctx.font = `600 17px ${FONT_MONO}`;
+  ctx.fillText(`${payload.rightTeam.xg.toFixed(2)} xG  \u00b7  ${payload.rightTeam.sog} SOG`, W - 188, heroY + 108);
+  ctx.textAlign = "left";
+
+  // Center Linescore Box (x: 742..1178)
+  const lsX = 746;
+  const lsW = 428;
+  fillStrokeBox(ctx, lsX, heroY + 22, lsW, heroH - 44, 12, "#090909", "rgba(255, 255, 255, 0.10)", 1);
+
+  ctx.fillStyle = "#FFB81C";
+  ctx.font = `800 12px ${FONT_MONO}`;
+  ctx.textAlign = "center";
+  ctx.fillText(payload.statusLabel.toUpperCase(), lsX + lsW / 2, heroY + 46);
+
+  const periods = payload.periods.length
+    ? payload.periods
+    : [{ label: "TOT", leftVal: payload.leftTeam.score, rightVal: payload.rightTeam.score }];
+  const colCount = periods.length;
+  const teamColW = 76;
+  const pColW = (lsW - teamColW - 24) / colCount;
+
+  // Period headers
+  ctx.fillStyle = "#8C8C8C";
+  ctx.font = `700 13px ${FONT_MONO}`;
+  periods.forEach((per, idx) => {
+    const cx = lsX + teamColW + 12 + idx * pColW + pColW / 2;
+    ctx.fillText(per.label, cx, heroY + 78);
+  });
+
+  // Divider
+  ctx.fillStyle = "rgba(255,255,255,0.08)";
+  ctx.fillRect(lsX + 14, heroY + 88, lsW - 28, 1);
+
+  // Left team row
+  ctx.textAlign = "left";
+  ctx.fillStyle = leftCol;
+  ctx.font = `800 16px ${FONT_MONO}`;
+  ctx.fillText(payload.leftTeam.abbrev, lsX + 18, heroY + 116);
+  ctx.textAlign = "center";
+  periods.forEach((per, idx) => {
+    const cx = lsX + teamColW + 12 + idx * pColW + pColW / 2;
+    ctx.fillStyle = idx === colCount - 1 ? leftCol : "#E6E6E6";
+    ctx.font = idx === colCount - 1 ? `800 18px ${FONT_MONO}` : `600 16px ${FONT_MONO}`;
+    ctx.fillText(String(per.leftVal), cx, heroY + 116);
+  });
+
+  // Right team row
+  ctx.textAlign = "left";
+  ctx.fillStyle = rightCol;
+  ctx.font = `800 16px ${FONT_MONO}`;
+  ctx.fillText(payload.rightTeam.abbrev, lsX + 18, heroY + 148);
+  ctx.textAlign = "center";
+  periods.forEach((per, idx) => {
+    const cx = lsX + teamColW + 12 + idx * pColW + pColW / 2;
+    ctx.fillStyle = idx === colCount - 1 ? rightCol : "#E6E6E6";
+    ctx.font = idx === colCount - 1 ? `800 18px ${FONT_MONO}` : `600 16px ${FONT_MONO}`;
+    ctx.fillText(String(per.rightVal), cx, heroY + 148);
+  });
+  ctx.textAlign = "left";
+
+  // 2. DESERVE-TO-WIN O'METER STRIP (y: 316..428)
+  const dtwY = 316;
+  const dtwH = 112;
+  fillStrokeBox(ctx, 54, dtwY, W - 108, dtwH, 12, "#101010", "rgba(255, 255, 255, 0.10)", 1);
+
+  ctx.fillStyle = "#A0A0A0";
+  ctx.font = `800 13px ${FONT_MONO}`;
+  ctx.fillText("DESERVE-TO-WIN O'METER (5,000 xG SIMULATIONS)", 78, dtwY + 28);
+
+  if (payload.dtwTag) {
+    ctx.font = `800 13px ${FONT_MONO}`;
+    const tagW = Math.ceil(ctx.measureText(payload.dtwTag).width) + 26;
+    fillStrokeBox(ctx, W - 78 - tagW, dtwY + 11, tagW, 26, 6, "rgba(255, 184, 28, 0.14)", "rgba(255, 184, 28, 0.40)", 1);
+    ctx.fillStyle = "#FFB81C";
+    ctx.textAlign = "center";
+    ctx.fillText(payload.dtwTag, W - 78 - tagW / 2, dtwY + 29);
+    ctx.textAlign = "left";
+  }
+
+  ctx.fillStyle = leftCol;
+  ctx.font = `700 28px ${FONT_DISPLAY}`;
+  ctx.fillText(`${payload.leftTeam.abbrev}  ${payload.dtwLeftPct.toFixed(1)}%`, 78, dtwY + 62);
+
+  ctx.fillStyle = rightCol;
+  ctx.textAlign = "right";
+  ctx.fillText(`${payload.dtwRightPct.toFixed(1)}%  ${payload.rightTeam.abbrev}`, W - 78, dtwY + 62);
+  ctx.textAlign = "left";
+
+  const barX = 78;
+  const barW = W - 156;
+  const barY = dtwY + 72;
+  const leftFrac = Math.max(0.05, Math.min(0.95, payload.dtwLeftPct / 100));
+  fillStrokeBox(ctx, barX, barY, barW, 14, 7, rightCol);
+  fillStrokeBox(ctx, barX, barY, barW * leftFrac, 14, 7, leftCol);
+  ctx.fillStyle = "#080808";
+  ctx.fillRect(barX + barW / 2 - 1, barY - 2, 2, 18);
+
+  ctx.fillStyle = "#969696";
+  ctx.font = `600 13px ${FONT_MONO}`;
+  ctx.fillText(
+    `Expected Score: ${payload.leftTeam.xg.toFixed(2)} - ${payload.rightTeam.xg.toFixed(2)}`,
+    78,
+    dtwY + 102
+  );
+  if (payload.xg5v5Left != null && payload.xg5v5Right != null) {
+    ctx.textAlign = "right";
+    ctx.fillText(
+      `5v5 xG: ${payload.xg5v5Left.toFixed(2)} - ${payload.xg5v5Right.toFixed(2)}`,
+      W - 78,
+      dtwY + 102
+    );
+    ctx.textAlign = "left";
+  }
+
+  // 3. MAIN 2-COLUMN BODY (y: 448..1002)
+  const bodyY = 448;
+  const bodyH = 554;
+  const leftPanX = 54;
+  const leftPanW = 1044;
+  const rightPanX = 1122;
+  const rightPanW = 744;
+
+  // Left Panel: Game Summary & xG Tactical Profile
+  fillStrokeBox(ctx, leftPanX, bodyY, leftPanW, bodyH, 14, "#101010", "rgba(255, 184, 28, 0.24)", 1);
+  ctx.fillStyle = "#FFB81C";
+  ctx.font = `800 15px ${FONT_MONO}`;
+  ctx.fillText("GAME SUMMARY & xG TACTICAL PROFILE", leftPanX + 24, bodyY + 34);
+  ctx.textAlign = "right";
+  ctx.fillStyle = leftCol;
+  ctx.fillText(`${payload.leftTeam.abbrev}  vs  ${payload.rightTeam.abbrev}`, leftPanX + leftPanW - 24, bodyY + 34);
+  ctx.textAlign = "left";
+
+  const metrics = payload.metrics.slice(0, 9);
+  const mStartY = bodyY + 62;
+  const mStep = Math.min(54, Math.floor((bodyH - 78) / Math.max(1, metrics.length)));
+
+  metrics.forEach((m, idx) => {
+    const ry = mStartY + idx * mStep;
+    const total = Math.max(0.0001, m.leftNum + m.rightNum);
+    const lShare = Math.max(0.06, Math.min(0.94, m.leftNum / total));
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `800 16px ${FONT_MONO}`;
+    ctx.fillText(m.leftDisplay, leftPanX + 24, ry + 16);
+
+    ctx.fillStyle = "#A8A8A8";
+    ctx.font = `700 13px ${FONT_MONO}`;
+    ctx.textAlign = "center";
+    ctx.fillText(m.label.toUpperCase(), leftPanX + leftPanW / 2, ry + 15);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `800 16px ${FONT_MONO}`;
+    ctx.textAlign = "right";
+    ctx.fillText(m.rightDisplay, leftPanX + leftPanW - 24, ry + 16);
+    ctx.textAlign = "left";
+
+    const bx = leftPanX + 24;
+    const bw = leftPanW - 48;
+    const by = ry + 24;
+    fillStrokeBox(ctx, bx, by, bw, 10, 5, rightCol);
+    fillStrokeBox(ctx, bx, by, bw * lShare, 10, 5, leftCol);
+    ctx.fillStyle = "#080808";
+    ctx.fillRect(bx + bw / 2 - 1, by - 1, 2, 12);
+  });
+
+  // Right Top Panel: Goalie Duel (GSAx & Splits)
+  const gH = 266;
+  fillStrokeBox(ctx, rightPanX, bodyY, rightPanW, gH, 14, "#101010", "rgba(184, 125, 86, 0.34)", 1);
+  ctx.fillStyle = "#E0A97E";
+  ctx.font = `800 15px ${FONT_MONO}`;
+  ctx.fillText("GOALIE DUEL  \u00b7  GSAx & EXPECTED SV%", rightPanX + 24, bodyY + 34);
+
+  payload.goalies.slice(0, 2).forEach((g, idx) => {
+    const gy = bodyY + 54 + idx * 98;
+    fillStrokeBox(ctx, rightPanX + 20, gy, rightPanW - 40, 86, 10, "#080808", "rgba(255, 255, 255, 0.09)", 1);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `700 22px ${FONT_SANS}`;
+    ctx.fillText(truncateText(ctx, g.name, 340), rightPanX + 38, gy + 34);
+
+    ctx.fillStyle = "#9A9A9A";
+    ctx.font = `600 14px ${FONT_MONO}`;
+    const toiPart = g.toi ? `  \u00b7  ${g.toi}` : "";
+    const xsvPart = g.xSvPct != null ? ` (xSV ${g.xSvPct.toFixed(3)})` : "";
+    ctx.fillText(
+      `${g.team}${toiPart}  \u00b7  ${g.saves}/${g.shots} SV  \u00b7  ${g.svPct.toFixed(3)}${xsvPart}`,
+      rightPanX + 38,
+      gy + 64
+    );
+
+    const gsaxPos = g.gsax >= 0;
+    const badgeW = 128;
+    const badgeX = rightPanX + rightPanW - 36 - badgeW;
+    fillStrokeBox(
+      ctx,
+      badgeX,
+      gy + 17,
+      badgeW,
+      52,
+      8,
+      gsaxPos ? "rgba(74, 222, 128, 0.14)" : "rgba(242, 100, 100, 0.14)",
+      gsaxPos ? "rgba(74, 222, 128, 0.45)" : "rgba(242, 100, 100, 0.45)",
+      1
+    );
+    ctx.fillStyle = "#A0A0A0";
+    ctx.font = `700 10px ${FONT_MONO}`;
+    ctx.textAlign = "center";
+    ctx.fillText("GSAx", badgeX + badgeW / 2, gy + 33);
+    ctx.fillStyle = gsaxPos ? "#4ADE80" : "#F26464";
+    ctx.font = `700 28px ${FONT_DISPLAY}`;
+    ctx.fillText(fmtSigned(g.gsax, 2), badgeX + badgeW / 2, gy + 61);
+    ctx.textAlign = "left";
+  });
+
+  // Right Bottom Panel: Three Stars of the Game
+  const sY = bodyY + gH + 22;
+  const sH = bodyH - gH - 22;
+  fillStrokeBox(ctx, rightPanX, sY, rightPanW, sH, 14, "#101010", "rgba(255, 184, 28, 0.24)", 1);
+  ctx.fillStyle = "#FFB81C";
+  ctx.font = `800 15px ${FONT_MONO}`;
+  ctx.fillText("THREE STARS OF THE GAME", rightPanX + 24, sY + 34);
+
+  payload.stars.slice(0, 3).forEach((st, idx) => {
+    const sy = sY + 52 + idx * 68;
+    fillStrokeBox(ctx, rightPanX + 20, sy, rightPanW - 40, 58, 9, "#080808", "rgba(255, 255, 255, 0.08)", 1);
+
+    fillStrokeBox(ctx, rightPanX + 32, sy + 11, 44, 36, 7, "rgba(255, 184, 28, 0.16)", "rgba(255, 184, 28, 0.42)", 1);
+    ctx.fillStyle = "#FFB81C";
+    ctx.font = `800 18px ${FONT_MONO}`;
+    ctx.textAlign = "center";
+    ctx.fillText(`${st.rank}\u2605`, rightPanX + 54, sy + 35);
+    ctx.textAlign = "left";
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = `700 19px ${FONT_SANS}`;
+    const swTxt = st.sweater != null ? ` #${st.sweater}` : "";
+    ctx.fillText(truncateText(ctx, `${st.name}${swTxt}`, 350), rightPanX + 92, sy + 28);
+
+    ctx.fillStyle = "#9A9A9A";
+    ctx.font = `600 13px ${FONT_MONO}`;
+    ctx.fillText(st.team, rightPanX + 92, sy + 48);
+
+    ctx.fillStyle = "#FFB81C";
+    ctx.font = `700 16px ${FONT_MONO}`;
+    ctx.textAlign = "right";
+    ctx.fillText(truncateText(ctx, st.line, 260), rightPanX + rightPanW - 36, sy + 35);
+    ctx.textAlign = "left";
+  });
+
+  // Footer
+  ctx.fillStyle = "rgba(255, 255, 255, 0.10)";
+  ctx.fillRect(54, H - 56, W - 108, 1);
+  ctx.fillStyle = "#969696";
+  ctx.font = `600 14px ${FONT_MONO}`;
+  ctx.fillText("FLAZCO  \u00b7  Boston Bruins & NHL Analytics OS  \u00b7  xG / GSAx Postgame Engine", 54, H - 26);
+  ctx.fillStyle = "#FFB81C";
+  ctx.textAlign = "right";
+  ctx.fillText("@florianazcon  \u00b7  #NHLBruins  #Flazco", W - 54, H - 26);
+  ctx.textAlign = "left";
+
+  const cleanDate = payload.gameDate.replace(/[^0-9-]+/g, "") || "game";
+  triggerDownload(
+    canvas,
+    `flazco_postgame_${payload.leftTeam.abbrev.toLowerCase()}_${payload.rightTeam.abbrev.toLowerCase()}_${cleanDate}.png`
+  );
+}

@@ -3,6 +3,7 @@ import { Award, BarChart3, ExternalLink, Flame, Shield, Star, Target, Users } fr
 import { getTeamColor, getTeamLogoUrl, NHL_TEAM_META } from "../design/teams";
 import "../design/match-center.css";
 import type { RecentGame } from "../types/artifacts";
+import { exportPostgameBroadcastPng } from "../export/flazcoBroadcastPng";
 
 
 function cleanLocName(val: unknown): string {
@@ -106,6 +107,175 @@ interface MatchCenterProps {
   game: RecentGame;
   exportCard: ReactNode;
   onOpenPlayer?: (nhlId: number) => void;
+}
+
+
+function triggerPostgameExport(summary: MatchSummaryPayload): void {
+  const away = summary.away_team.toUpperCase();
+  const home = summary.home_team.toUpperCase();
+  const teamMeta = NHL_TEAM_META as unknown as Record<string, { name?: string; fullName?: string }>;
+  const teamLabel = (abbr: string) => teamMeta?.[abbr]?.fullName ?? teamMeta?.[abbr]?.name ?? abbr;
+
+  const stA = summary.team_stats?.[away] ?? summary.team_stats?.away;
+  const stH = summary.team_stats?.[home] ?? summary.team_stats?.home;
+  const xgA = summary.tactical_xg?.[away] ?? summary.tactical_xg?.away;
+  const xgH = summary.tactical_xg?.[home] ?? summary.tactical_xg?.home;
+
+  const toPct = (v: number | undefined, fb = 50) => {
+    if (v == null || Number.isNaN(v)) return fb;
+    return v <= 1.01 ? v * 100 : v;
+  };
+  const toDec = (v: number | undefined, fb = 0) => {
+    if (v == null || Number.isNaN(v)) return fb;
+    return v > 1.5 ? v / 100 : v;
+  };
+
+  const awayXg = xgA?.xg ?? summary.deserve_to_win?.expected_away_goals ?? 0;
+  const homeXg = xgH?.xg ?? summary.deserve_to_win?.expected_home_goals ?? 0;
+
+  const periods = (summary.linescore ?? []).map((per) => ({
+    label: per.label,
+    leftVal: per.away_goals,
+    rightVal: per.home_goals,
+  }));
+  if (!periods.some((per) => per.label.toUpperCase() === "TOT")) {
+    periods.push({ label: "TOT", leftVal: summary.away_score, rightVal: summary.home_score });
+  }
+
+  const slotSumA = (xgA?.slot ?? 0) + (xgA?.rush ?? 0) + (xgA?.rebound ?? 0);
+  const slotSumH = (xgH?.slot ?? 0) + (xgH?.rush ?? 0) + (xgH?.rebound ?? 0);
+  const ppNumA = stA?.pp_pct ? stA.pp_pct : 1;
+  const ppNumH = stH?.pp_pct ? stH.pp_pct : 1;
+  const foA = toPct(stA?.fo_pct, 50);
+  const foH = toPct(stH?.fo_pct, 50);
+
+  const metrics = [
+    {
+      label: "Expected Goals (xG)",
+      leftDisplay: awayXg.toFixed(2),
+      rightDisplay: homeXg.toFixed(2),
+      leftNum: awayXg,
+      rightNum: homeXg,
+    },
+    {
+      label: "5v5 Expected Goals",
+      leftDisplay: (xgA?.xg_5v5 ?? 0).toFixed(2),
+      rightDisplay: (xgH?.xg_5v5 ?? 0).toFixed(2),
+      leftNum: xgA?.xg_5v5 ?? 0,
+      rightNum: xgH?.xg_5v5 ?? 0,
+    },
+    {
+      label: "High-Danger Chances (HDC)",
+      leftDisplay: String(xgA?.hd ?? 0),
+      rightDisplay: String(xgH?.hd ?? 0),
+      leftNum: xgA?.hd ?? 0,
+      rightNum: xgH?.hd ?? 0,
+    },
+    {
+      label: "Shots on Goal (SOG)",
+      leftDisplay: String(stA?.sog ?? 0),
+      rightDisplay: String(stH?.sog ?? 0),
+      leftNum: stA?.sog ?? 0,
+      rightNum: stH?.sog ?? 0,
+    },
+    {
+      label: "Slot / Rush / Rebound",
+      leftDisplay: `${xgA?.slot ?? 0}/${xgA?.rush ?? 0}/${xgA?.rebound ?? 0}`,
+      rightDisplay: `${xgH?.slot ?? 0}/${xgH?.rush ?? 0}/${xgH?.rebound ?? 0}`,
+      leftNum: slotSumA,
+      rightNum: slotSumH,
+    },
+    {
+      label: "Faceoff % (FO%)",
+      leftDisplay: `${foA.toFixed(1)}%`,
+      rightDisplay: `${foH.toFixed(1)}%`,
+      leftNum: foA,
+      rightNum: foH,
+    },
+    {
+      label: "Power Play (PP)",
+      leftDisplay: stA?.pp_str ?? "0/0",
+      rightDisplay: stH?.pp_str ?? "0/0",
+      leftNum: ppNumA,
+      rightNum: ppNumH,
+    },
+    {
+      label: "Hits",
+      leftDisplay: String(stA?.hits ?? 0),
+      rightDisplay: String(stH?.hits ?? 0),
+      leftNum: stA?.hits ?? 0,
+      rightNum: stH?.hits ?? 0,
+    },
+    {
+      label: "Blocked Shots (BLK)",
+      leftDisplay: String(stA?.blocks ?? 0),
+      rightDisplay: String(stH?.blocks ?? 0),
+      leftNum: stA?.blocks ?? 0,
+      rightNum: stH?.blocks ?? 0,
+    },
+  ];
+
+  // Un gardien principal par equipe (away en haut, home en bas)
+  const pickGoalie = (teamCode: string) =>
+    [...(summary.goalies ?? [])]
+      .filter((g) => g.team.toUpperCase() === teamCode)
+      .sort((a, b) => Number(b.starter) - Number(a.starter) || (b.toi_sec ?? 0) - (a.toi_sec ?? 0))[0];
+
+  const pickedGoalies = [pickGoalie(away), pickGoalie(home)].filter((g): g is GoalieRow => Boolean(g));
+  const goalies = (pickedGoalies.length ? pickedGoalies : (summary.goalies ?? []).slice(0, 2)).map((g) => ({
+    name: cleanLocName(g.name),
+    team: g.team.toUpperCase(),
+    saves: g.sv,
+    shots: g.sa,
+    svPct: toDec(g.sv_pct, 0),
+    xSvPct: g.xsv_pct != null ? toDec(g.xsv_pct, 0) : undefined,
+    gsax: g.gsax ?? 0,
+    toi: g.toi,
+  }));
+
+  const stars = (summary.three_stars ?? []).slice(0, 3).map((s, idx) => ({
+    rank: s.star ?? idx + 1,
+    name: cleanLocName(s.name),
+    team: s.team.toUpperCase(),
+    sweater: s.sweater,
+    line: s.stat_line ?? "",
+  }));
+
+  const pType = (summary.period_type ?? "REG").toUpperCase();
+  const statusLabel = pType === "REG" || !pType ? "FINAL" : `FINAL (${pType})`;
+  const venue = [summary.meta?.venue, summary.meta?.venue_city].filter(Boolean).join(" \u00b7 ");
+  const hasBos = away === "BOS" || home === "BOS";
+
+  void exportPostgameBroadcastPng({
+    gameDate: summary.game_date,
+    statusLabel,
+    venue: venue || undefined,
+    leftTeam: {
+      abbrev: away,
+      name: teamLabel(away),
+      score: summary.away_score,
+      xg: awayXg,
+      sog: stA?.sog ?? 0,
+      isBos: away === "BOS" || !hasBos,
+    },
+    rightTeam: {
+      abbrev: home,
+      name: teamLabel(home),
+      score: summary.home_score,
+      xg: homeXg,
+      sog: stH?.sog ?? 0,
+      isBos: home === "BOS",
+    },
+    periods,
+    dtwLeftPct: toPct(summary.deserve_to_win?.away_win_pct, 50),
+    dtwRightPct: toPct(summary.deserve_to_win?.home_win_pct, 50),
+    dtwTag: summary.deserve_to_win?.verdict,
+    xg5v5Left: xgA?.xg_5v5,
+    xg5v5Right: xgH?.xg_5v5,
+    metrics,
+    goalies,
+    stars,
+  });
 }
 
 const fmtShotType = (raw: string) =>
@@ -270,6 +440,22 @@ export function MatchCenter({ season, game, exportCard, onOpenPlayer }: MatchCen
           <button type="button" className={`mc-tab ${tab === "export" ? "active" : ""}`} onClick={() => setTab("export")}>
             <BarChart3 size={14} /> 03 · Shot Map &amp; xG Flow (Export)
           </button>
+          {summary && (
+            <button
+              type="button"
+              className="mc-tab"
+              style={{
+                background: "rgba(255, 184, 28, 0.14)",
+                borderColor: "#FFB81C",
+                color: "#FFB81C",
+                fontWeight: 700,
+              }}
+              onClick={() => triggerPostgameExport(summary)}
+              title="Download 1920x1080 Postgame Broadcast PNG for X (@florianazcon)"
+            >
+              Export PNG (X)
+            </button>
+          )}
         </div>
 
         <div className="mc-ext-links">
