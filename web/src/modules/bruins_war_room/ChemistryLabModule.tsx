@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { FzBadge, FzEmptyState, FzKpiStrip, FzPanel, FzSegmented } from "../../ui/Primitives";
+import { consumePendingChemTarget, FLAZCO_EVENTS, openPlayerHub, type InjectChemistryDetail } from "../../navigation/flazcoLink";
 import "./chemistry-lab.css";
 
 interface UnitMetrics {
@@ -187,6 +188,8 @@ export function ChemistryLabModule() {
   const [scratchIds, setScratchIds] = useState<number[]>([]);
   const [picked, setPicked] = useState<{ kind: "F" | "D" | "S"; row: number; col: number; pid: number } | null>(null);
   const [isCustomLab, setIsCustomLab] = useState(false);
+  const [injectedTargets, setInjectedTargets] = useState<SkaterMeta[]>([]);
+  const [stagedPid, setStagedPid] = useState<number | null>(null);
 
   // Ledger & WOWY inspectors
   const [selectedTrioKey, setSelectedTrioKey] = useState<string | null>(null);
@@ -220,11 +223,87 @@ export function ChemistryLabModule() {
     };
   }, []);
 
+
+  useEffect(() => {
+    if (!data) return;
+    const applyTarget = (det: InjectChemistryDetail) => {
+      const xgf60 = det.xgf60 ?? 2.65;
+      const xga60 = det.xga60 ?? 2.35;
+      const xgf_pct = det.xgf_pct ?? Number(((100 * xgf60) / (xgf60 + xga60)).toFixed(1));
+      const posRaw = (det.pos ?? "F").toUpperCase();
+      const newSkater: SkaterMeta = {
+        player_id: det.playerId,
+        name: det.name ?? `Target #${det.playerId}`,
+        pos: posRaw,
+        pos_group: posRaw === "D" ? "D" : "F",
+        shoots: (det.shoots ?? "L").toUpperCase() === "R" ? "R" : "L",
+        sweater: null,
+        headshot: det.headshot ?? null,
+        active: true,
+        ovr: det.ovr ?? 75,
+        archetype: `[${det.team ?? "NHL"} TARGET] ${det.archetype ?? "Trade Target"}`,
+        gp: det.gp ?? 0,
+        g: det.g ?? 0,
+        a: det.a ?? 0,
+        pts: det.pts ?? 0,
+        plus_minus: 0,
+        cap_hit: null,
+        s5: {
+          toi_min: 180,
+          cf: 0,
+          ca: 0,
+          cf_pct: det.cf_pct ?? xgf_pct,
+          gf: 0,
+          ga: 0,
+          xgf: 0,
+          xga: 0,
+          xgf_pct,
+          xgf60,
+          xga60,
+          ozs: 0,
+          dzs: 0,
+          ozs_pct: det.ozs_pct ?? 52,
+          att_grade: attGrade(xgf60),
+          def_grade: defGrade(xga60),
+        },
+        pp_toi_min: 0,
+        pp_xgf60: 0,
+        pk_toi_min: 0,
+        pk_xga60: 0,
+      };
+      setInjectedTargets((prev) => [...prev.filter((x) => x.player_id !== newSkater.player_id), newSkater]);
+      setScratchIds((prev) => (prev.includes(newSkater.player_id) ? prev : [...prev, newSkater.player_id]));
+      setMainTab("lineup");
+      setSitTab("ev");
+      setStagedPid(newSkater.player_id);
+    };
+
+    const pending = consumePendingChemTarget();
+    if (pending) applyTarget(pending);
+
+    const onInject = (ev: Event) => {
+      const detail = (ev as CustomEvent<InjectChemistryDetail>).detail;
+      if (detail?.playerId) applyTarget(detail);
+    };
+    window.addEventListener(FLAZCO_EVENTS.injectChemistry, onInject);
+    return () => window.removeEventListener(FLAZCO_EVENTS.injectChemistry, onInject);
+  }, [data]);
+
+  useEffect(() => {
+    if (stagedPid == null) return;
+    const idx = scratchIds.indexOf(stagedPid);
+    if (idx !== -1) {
+      setPicked({ kind: "S", row: idx, col: 0, pid: stagedPid });
+      setStagedPid(null);
+    }
+  }, [stagedPid, scratchIds]);
+
   const skaterMap = useMemo(() => {
     const m = new Map<number, SkaterMeta>();
     data?.skaters.forEach((s) => m.set(s.player_id, s));
+    injectedTargets.forEach((s) => m.set(s.player_id, s));
     return m;
-  }, [data]);
+  }, [data, injectedTargets]);
 
 
   const lastNameCounts = useMemo(() => {
@@ -373,6 +452,8 @@ export function ChemistryLabModule() {
     setDGrid(data.default_lineup.defense.map((l) => [...l.players]));
     setScratchIds([...data.default_lineup.scratches]);
     setIsCustomLab(false);
+    setInjectedTargets([]);
+    setStagedPid(null);
     setPicked(null);
     setNoteIdx(0);
   };
@@ -486,7 +567,21 @@ export function ChemistryLabModule() {
               </div>
             </div>
           </div>
-          <span className={`chem-ovr-pill ${ovrCls}`}>{p.ovr}</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 5, flexShrink: 0 }}>
+            <span
+              role="button"
+              tabIndex={0}
+              className="chem-hub-chip"
+              title="Open Player Hub"
+              onClick={(e) => {
+                e.stopPropagation();
+                openPlayerHub({ playerId: p.player_id, name: p.name, team: "BOS" });
+              }}
+            >
+              Hub
+            </span>
+            <span className={`chem-ovr-pill ${ovrCls}`}>{p.ovr}</span>
+          </div>
         </div>
         <div className="chem-tile-arch">{p.archetype}</div>
         <div className="chem-tile-stats">
@@ -998,9 +1093,12 @@ export function ChemistryLabModule() {
               </select>
             </div>
             {focusPlayer && (
-              <FzBadge tone="gold">
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <button type="button" className="chem-gm-btn" style={{ borderColor: "#FFB81C", color: "#FFB81C" }} onClick={() => openPlayerHub({ playerId: focusPlayer.player_id, name: focusPlayer.name, team: "BOS" })}>Open Player Hub →</button>
+                <FzBadge tone="gold">
                 BASELINE 5v5: {focusPlayer.s5.xgf_pct.toFixed(1)}% xGF% · {focusPlayer.s5.cf_pct.toFixed(1)}% CF% · {focusPlayer.s5.toi_min.toFixed(0)} MIN
               </FzBadge>
+              </div>
             )}
           </div>
 
@@ -1036,7 +1134,19 @@ export function ChemistryLabModule() {
                           onClick={() => setSelectedWowyKey(r.key)}
                         >
                           <td className="left">
-                            <strong style={{ color: "#FFFFFF", fontFamily: "var(--font-sans)", fontSize: 13 }}>{r.mateName}</strong>
+                            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                              <strong style={{ color: "#FFFFFF", fontFamily: "var(--font-sans)", fontSize: 13 }}>{r.mateName}</strong>
+                              <button
+                                type="button"
+                                className="chem-hub-chip"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openPlayerHub({ playerId: r.mateId, name: r.mateName, team: "BOS" });
+                                }}
+                              >
+                                Hub
+                              </button>
+                            </div>
                           </td>
                           <td className="center dim">{r.matePos}</td>
                           <td><strong>{r.together.toi_min.toFixed(1)}</strong></td>

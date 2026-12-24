@@ -420,7 +420,7 @@ export function MatchCenter({ season, game, exportCard, onOpenPlayer }: MatchCen
               <div className="mc-card">
                 <div className="mc-card-head">
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 7 }}><Target size={14} color="#ffb81c" /> SCORING SUMMARY ({summary.scoring_summary.length} goals)</span>
-                  <span style={{ color: "#A8A8A8", fontWeight: 500 }}>Click scorer → Scouting 32</span>
+                  <span style={{ color: "#A8A8A8", fontWeight: 500 }}>Click scorer &rarr; Player Hub</span>
                 </div>
                 <div className="mc-card-body">
                   {goalsByPeriod.length === 0 ? (

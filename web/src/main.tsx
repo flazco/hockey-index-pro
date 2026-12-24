@@ -6,9 +6,13 @@ import { createRoot } from "react-dom/client";
 import "./design/tokens.css";
 import { App } from "./App";
 import "./design/bruins-theme.css";
+import { PlayerHubDrawer } from "./components/PlayerHubDrawer";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <>
+      <App />
+      <PlayerHubDrawer />
+    </>
   </StrictMode>
 );

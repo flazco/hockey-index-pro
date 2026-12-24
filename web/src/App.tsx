@@ -17,6 +17,7 @@ import { PostGameModule } from "./modules/PostGameModule";
 import { SlateLedgerModule } from "./modules/SlateLedgerModule";
 import { WarModule } from "./modules/WarModule";
 import type { PlayerCardsV2Artifact } from "./modules/war_v2/types";
+import { FLAZCO_EVENTS, openPlayerHub, type StageTradeTargetDetail } from "./navigation/flazcoLink";
 import type {
   ManifestArtifact, PlayoffArtifact, RecentGamesArtifact, SlateArtifact, SpatialArtifact,
 } from "./types/artifacts";
@@ -130,9 +131,7 @@ export function App() {
 
   const handleOpenPlayer = useCallback((nhlId: number) => {
     sessionStorage.setItem("bn_focus_player_id", String(nhlId));
-    setFocusPlayerId(nhlId);
-    setWorkspace("league");
-    setLeagueView("scouting");
+    openPlayerHub({ playerId: nhlId });
   }, []);
 
   const handleSendToTrade = useCallback((nhlId: number) => {
@@ -146,6 +145,35 @@ export function App() {
     setFocusBosGameId(gameId);
     setWorkspace("bruins");
     setBruinsView("pulse");
+
+  useEffect(() => {
+    const onOpenScouting = (ev: Event) => {
+      const detail = (ev as CustomEvent<{ playerId?: number }>).detail;
+      if (!detail?.playerId) return;
+      setFocusPlayerId(detail.playerId);
+      setWorkspace("league");
+      setLeagueView("scouting");
+    };
+    const onStageTrade = (ev: Event) => {
+      const detail = (ev as CustomEvent<StageTradeTargetDetail>).detail;
+      if (!detail?.playerId) return;
+      setTradeBridge((prev) => ({ nhlId: detail.playerId, seq: (prev?.seq ?? 0) + 1 }));
+      setWorkspace("bruins");
+      setBruinsView("trade");
+    };
+    const onInjectChem = () => {
+      setWorkspace("bruins");
+      setBruinsView("chemistry");
+    };
+    window.addEventListener(FLAZCO_EVENTS.openScouting32, onOpenScouting);
+    window.addEventListener(FLAZCO_EVENTS.stageTrade, onStageTrade);
+    window.addEventListener(FLAZCO_EVENTS.injectChemistry, onInjectChem);
+    return () => {
+      window.removeEventListener(FLAZCO_EVENTS.openScouting32, onOpenScouting);
+      window.removeEventListener(FLAZCO_EVENTS.stageTrade, onStageTrade);
+      window.removeEventListener(FLAZCO_EVENTS.injectChemistry, onInjectChem);
+    };
+  }, []);
   }, [manifest]);
 
   const ready = Boolean(manifest && playoffs && slate && spatial && cardsV2 && recentGames);
