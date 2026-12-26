@@ -1,7 +1,7 @@
 {
   "schema_version": "3.4.0",
   "season": "20262027",
-  "updated_utc": "2026-12-25T10:14:37Z",
+  "updated_utc": "2026-12-26T10:02:47Z",
   "xg_sequential_v32": {
     "n_shots_train": 274392,
     "n_features": 35,

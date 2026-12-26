@@ -22,9 +22,9 @@
       "bruins_games": 82
     }
   ],
-  "updated_utc": "2026-12-25T10:15:14Z",
+  "updated_utc": "2026-12-26T10:03:17Z",
   "calibration": {
-    "updated_utc": "2026-12-25T10:14:35Z",
+    "updated_utc": "2026-12-26T10:02:45Z",
     "graded_games": 463,
     "accuracy_pct": 57.88,
     "brier_score": 0.24058,
@@ -46,12 +46,12 @@
     "spatial_profiles.json": 364955,
     "war_board.json": 410925,
     "player_cards.json": 8825531,
-    "player_cards_v2.json": 8913992,
+    "player_cards_v2.json": 8913990,
     "track_record_v3.json": 6507,
     "recent_games.json": 261076,
     "bruins_games_20262027.json": 527989,
     "bruins_games_20252026.json": 1236548,
     "bruins_games_20242025.json": 1176989,
-    "vault_1924.json": 266173
+    "vault_1924.json": 267263
   }
 }
